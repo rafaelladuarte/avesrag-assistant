@@ -28,6 +28,7 @@ from avesrag_assistant.api.guardrails import (
 )
 from avesrag_assistant.api.limites import Limitador
 from avesrag_assistant.api.limites_mongo import LimitadorMongo, UsoDiarioMongo
+from avesrag_assistant.api.metricas import GravadorMongo
 from avesrag_assistant.api.pausa import PausaArquivo, PausaComCache, PausaMongo
 from avesrag_assistant.api.sessoes import RepositorioArquivo, RepositorioMongo
 from avesrag_assistant.api.uso_diario import UsoDiario
@@ -106,6 +107,8 @@ def criar_app_do_ambiente(
 
         curadoria = Curadoria(servicos.db, voc, regras, config_dir=settings.builder_config_dir)
         curadoria.preparar()
+    metricas = GravadorMongo(servicos.db)  # DE3: a base já está no MongoDB, local ou no Atlas
+    metricas.garantir_indices()
     settings.require("OPENAI_API_KEY")
     return criar_app(
         servicos,
@@ -118,4 +121,5 @@ def criar_app_do_ambiente(
         familias=familias,
         curadoria=curadoria,
         pausa=pausa,
+        metricas=metricas,
     )

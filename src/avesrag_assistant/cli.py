@@ -1398,6 +1398,18 @@ def relatorio_beta(
     for linha in beta_conversas.linhas(resumos, nomes, minimo_conversas, minimo_pessoas):
         typer.echo(linha)
 
+    if origem == "mongo":  # DE3: a latência e o custo, da collection `metricas`
+        from avesrag_assistant.api.metricas import GravadorMongo, carregar_precos, resumo
+
+        try:
+            docs = [d for d in GravadorMongo(get_db()).ler() if d.get("convite") not in excluir]
+        except PyMongoError as e:
+            falhar(f"falha no MongoDB ({settings.MONGODB_URI}): {e}")
+        typer.echo("")
+        precos = carregar_precos(settings.CONFIG_DIR / "precos.yaml")
+        for linha in resumo(docs, config.tempo_limite_segundos, precos):
+            typer.echo(linha)
+
     typer.echo("")
     if arquivar:
         caminho = beta_conversas.gravar_arquivo(pasta / beta_conversas.ARQUIVO_RESUMOS, todos)

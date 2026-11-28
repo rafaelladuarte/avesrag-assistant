@@ -58,14 +58,49 @@ from avesrag_assistant.api.fabrica import criar_app_do_ambiente  # noqa: E402
 app = criar_app_do_ambiente()
 '''
 
-REQUIREMENTS = """fastapi
-pymongo
-pydantic>=2.13,<3
-pydantic-settings>=2.2.1,<3
-pyyaml
-requests
-openai
-"""
+# Os pacotes que o app usa na Vercel. As versões (deles e das dependências) vêm do `poetry.lock`
+# do assistant, para o deploy instalar o que foi testado (plano_ciclo3.md, D8).
+PACOTES_DO_APP = (
+    "fastapi",
+    "pymongo",
+    "pydantic",
+    "pydantic-settings",
+    "pyyaml",
+    "requests",
+    "openai",
+)
+
+
+def _nome(pacote: str) -> str:
+    return pacote.lower().replace("_", "-")
+
+
+def requisitos_fixos(lock: Path = RAIZ / "poetry.lock", pacotes=PACOTES_DO_APP) -> str:
+    """O `requirements.txt` com `nome==versão` de cada pacote e das dependências dele, pelo lock."""
+    import tomllib
+
+    dados = tomllib.loads(lock.read_text(encoding="utf-8"))
+    por_nome = {_nome(p["name"]): p for p in dados["package"]}
+    vistos: list[str] = []
+    pilha = [_nome(p) for p in pacotes]
+    while pilha:
+        nome = pilha.pop()
+        if nome in vistos:
+            continue
+        if nome not in por_nome:
+            raise SystemExit(f"{nome} não está no {lock.name}: rode poetry lock")
+        vistos.append(nome)
+        pilha += [_nome(d) for d in por_nome[nome].get("dependencies", {})]
+    linhas = []
+    for nome in sorted(vistos):
+        pacote = por_nome[nome]
+        marcador = pacote.get("markers")
+        linha = f"{nome}=={pacote['version']}"
+        if isinstance(marcador, str) and marcador:  # um dict é marcador por grupo do Poetry
+            linha += f" ; {marcador}"
+        linhas.append(linha)
+    return "\n".join(linhas) + "\n"
+
 
 VERCEL_JSON = """{
   "functions": {
@@ -123,7 +158,7 @@ def preparar(saida: Path) -> list[str]:
         shutil.copy2(BUILDER / "config" / nome, destino / nome)
     arquivos = {
         "app.py": APP_PY,
-        "requirements.txt": REQUIREMENTS,
+        "requirements.txt": requisitos_fixos(),
         "vercel.json": VERCEL_JSON,
         ".vercelignore": VERCELIGNORE,
         "LEIAME.md": LEIAME,

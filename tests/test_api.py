@@ -86,7 +86,14 @@ def _config(tmp_path, **limites):
 @pytest.fixture
 def montar(tmp_path, vocab_regras):
     def _montar(
-        moderador=None, relogio=None, extrator=None, uso=None, familias=None, pausa=None, **limites
+        moderador=None,
+        relogio=None,
+        extrator=None,
+        uso=None,
+        familias=None,
+        pausa=None,
+        metricas=None,
+        **limites,
     ):
         banco = _banco()
         banco.colecoes["species_overrides"] = ColecaoOverridesFalsa()
@@ -136,6 +143,7 @@ def montar(tmp_path, vocab_regras):
             uso_diario=uso,
             familias=familias,
             pausa=pausa,
+            metricas=metricas,
             curadoria=Curadoria(
                 banco,
                 vocab_regras[0],
@@ -1132,3 +1140,55 @@ def test_convidado_nao_escolhe_fotos(montar):
     _entrar(m, "ana")
     pedido = {"valor": [{"link": "https://www.inaturalist.org/photos/3"}]}
     assert m.cliente.put("/api/especies/sp_a/campos/midia.fotos", json=pedido).status_code == 403
+
+
+# -- métricas por mensagem (DE3, plano_ciclo3.md §3.3) --------------------------
+
+
+class GravadorFalso:
+    def __init__(self):
+        self.docs = []
+
+    def gravar(self, doc):
+        self.docs.append(dict(doc))
+
+
+def test_uma_metrica_por_mensagem_sem_o_texto(montar, caplog):
+    import json as _json
+    import logging
+
+    gravador = GravadorFalso()
+    m = montar(metricas=gravador)
+    _entrar(m)
+    sessao = _abrir(m)
+    texto = "um passarinho amarelo SEGREDO-DA-PESSOA no quintal"
+    with caplog.at_level(logging.INFO, logger="avesrag.metricas"):
+        assert _msg(m, sessao, texto).status_code == 200
+    assert len(gravador.docs) == 1
+    doc = gravador.docs[0]
+    assert doc["sessao"] == sessao and doc["convite"] == "ana" and doc["situacao"] == "ok"
+    assert {"moderacao", "c01", "busca_e_resto", "total"} <= set(doc["segundos"])
+    assert doc["segundos"]["total"] >= doc["segundos"]["c01"]
+    # nada do texto da pessoa, nem no banco nem no log
+    assert "SEGREDO" not in _json.dumps(doc, default=str)
+    linhas = [r.getMessage() for r in caplog.records if r.name == "avesrag.metricas"]
+    assert len(linhas) == 1 and "SEGREDO" not in linhas[0]
+    assert _json.loads(linhas[0])["sessao"] == sessao
+
+
+def test_sem_gravador_a_mensagem_segue_igual(montar):
+    m = montar()
+    _entrar(m)
+    sessao = _abrir(m)
+    assert _msg(m, sessao, "um passarinho amarelo").status_code == 200
+
+
+def test_falha_ao_gravar_a_metrica_nao_derruba_a_mensagem(montar):
+    class Quebrado:
+        def gravar(self, doc):
+            raise RuntimeError("banco fora")
+
+    m = montar(metricas=Quebrado())
+    _entrar(m)
+    sessao = _abrir(m)
+    assert _msg(m, sessao, "um passarinho amarelo").status_code == 200

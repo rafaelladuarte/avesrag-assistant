@@ -37,9 +37,12 @@ def test_pacote_leva_o_necessario_e_deixa_o_resto(tmp_path):
     assert not list(saida.rglob("convites.json"))
     assert not list(saida.rglob(".env*")) or all(p.name == ".env*" for p in saida.rglob(".env*"))
     assert not (saida / "reports").exists() and not (saida / "avaliacao").exists()
-    requisitos = (saida / "requirements.txt").read_text().split()
-    for pacote in ("fastapi", "pymongo", "openai", "requests"):
-        assert pacote in requisitos
+    linhas = (saida / "requirements.txt").read_text().splitlines()
+    nomes = {linha.split("==")[0] for linha in linhas}
+    for pacote in ("fastapi", "pymongo", "openai", "requests", "pydantic", "starlette"):
+        assert pacote in nomes
+    # toda linha com a versão do poetry.lock (plano_ciclo3.md, D8)
+    assert all("==" in linha for linha in linhas)
 
 
 def test_pacote_acha_o_builder_dentro_dele(tmp_path, monkeypatch):

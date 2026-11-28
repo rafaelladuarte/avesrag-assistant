@@ -9,6 +9,7 @@ sessão tem a sua trava, então duas mensagens da mesma sessão não correm junt
 from __future__ import annotations
 
 import logging
+import os
 import re
 import secrets
 import threading
@@ -37,6 +38,15 @@ from avesrag_assistant.api.guardrails import (
     limpar_entrada,
 )
 from avesrag_assistant.api.limites import Limitador
+from avesrag_assistant.api.metricas import (
+    Gravador,
+    Medicao,
+    diferenca_de_tokens,
+    publicar,
+    registro,
+    servicos_medidos,
+    tokens_agora,
+)
 from avesrag_assistant.api.pausa import Pausa
 from avesrag_assistant.api.sessoes import RepositorioSessoes
 from avesrag_assistant.api.uso_diario import UsoDiario
@@ -84,9 +94,22 @@ class CorpoVoto(BaseModel):
     voto: str
 
 
+# Na Vercel, o proxy dela calcula o IP de quem chama e sobrescreve os cabeçalhos que vêm de fora
+# (documentação "Request headers" da Vercel); `x-vercel-forwarded-for` não é trocado por um proxy
+# na frente, e `x-real-ip` é o IP calculado (plano_ciclo3.md §3.2).
+CABECALHOS_DA_VERCEL = ("x-vercel-forwarded-for", "x-real-ip")
+
+
 def _ip(request: Request) -> str:
-    """O IP de quem chama. Atrás do túnel local tudo chega de 127.0.0.1: aí vale o X-Forwarded-For."""
+    """O IP de quem chama. Na Vercel, o que o proxy dela calculou. Atrás do túnel local tudo
+    chega de 127.0.0.1: aí vale o X-Forwarded-For."""
     host = request.client.host if request.client else "desconhecido"
+    if os.environ.get("VERCEL"):
+        for cabecalho in CABECALHOS_DA_VERCEL:
+            valor = request.headers.get(cabecalho, "").split(",")[0].strip()
+            if valor:
+                return valor
+        return host
     if host in LOOPBACK:
         encaminhado = request.headers.get("x-forwarded-for", "")
         if encaminhado.strip():
@@ -107,7 +130,9 @@ def criar_app(
     familias: Mapping[str, str] | None = None,
     curadoria: Curadoria | None = None,
     pausa: Pausa | None = None,
+    metricas: Gravador | None = None,
 ) -> FastAPI:
+    """`metricas`: onde gravar a métrica de cada mensagem (DE3); sem ele, só a linha no log."""
     app = FastAPI(title="AvesRAG", docs_url=None, redoc_url=None, openapi_url=None)
     textos = config.textos
     lim = config.limites
@@ -292,16 +317,26 @@ def criar_app(
         _teto_diario()
         if not limitador.consumir_dia(f"mensagens:{convite}", lim.mensagens_por_convite_por_dia):
             raise ErroApi(429, textos.limite_mensagens_dia)
+        medicao = Medicao()
+        inicio = medicao.relogio()
         try:
-            if moderador is not None and moderador.sinaliza(texto):
+            if moderador is not None and medicao.medir("moderacao", moderador.sinaliza)(texto):
                 raise ErroApi(400, textos.moderacao)
         except ModeracaoIndisponivel:  # falha fechada (P3d): sem checagem, a mensagem não passa
             raise ErroApi(503, textos.moderacao_indisponivel) from None
-        return _processar(sessao, convite, texto, id_mensagem)
+        return _processar(sessao, convite, texto, id_mensagem, medicao, inicio)
 
     def _processar(
-        sessao: str, convite: str, texto: str, id_mensagem: str | None = None
+        sessao: str,
+        convite: str,
+        texto: str,
+        id_mensagem: str | None = None,
+        medicao: Medicao | None = None,
+        inicio: float | None = None,
     ) -> dict[str, Any]:
+        medicao = medicao or Medicao()
+        inicio = medicao.relogio() if inicio is None else inicio
+
         def rodar() -> dict[str, Any]:
             with trava_da(sessao):
                 e = _sessao_do_convite(sessao, convite)  # relê: a trava garante a ordem
@@ -309,7 +344,8 @@ def criar_app(
                     # A primeira tentativa terminou enquanto esta esperava a trava.
                     return _visao(e)
                 antes = (contador.llm, contador.embeddings)
-                orquestrador = Orquestrador(servicos, e)
+                tokens_antes = tokens_agora(servicos)
+                orquestrador = Orquestrador(servicos_medidos(servicos, medicao), e)
                 orquestrador.processar(texto)
                 e = orquestrador.estado
                 if id_mensagem is not None:
@@ -323,6 +359,19 @@ def criar_app(
                         chamadas_llm=max(contador.llm - antes[0], 0),
                         chamadas_embedding=max(contador.embeddings - antes[1], 0),
                     )
+                publicar(
+                    registro(
+                        sessao,
+                        convite,
+                        e.etapa,
+                        medicao,
+                        medicao.relogio() - inicio,
+                        max(contador.llm - antes[0], 0),
+                        max(contador.embeddings - antes[1], 0),
+                        diferenca_de_tokens(tokens_antes, tokens_agora(servicos)),
+                    ),
+                    metricas,
+                )
                 return _visao(e)
 
         futuro = executor.submit(rodar)
