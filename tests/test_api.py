@@ -85,7 +85,9 @@ def _config(tmp_path, **limites):
 
 @pytest.fixture
 def montar(tmp_path, vocab_regras):
-    def _montar(moderador=None, relogio=None, extrator=None, uso=None, familias=None, **limites):
+    def _montar(
+        moderador=None, relogio=None, extrator=None, uso=None, familias=None, pausa=None, **limites
+    ):
         banco = _banco()
         banco.colecoes["species_overrides"] = ColecaoOverridesFalsa()
         for doc in banco["species"].docs:
@@ -133,6 +135,7 @@ def montar(tmp_path, vocab_regras):
             dia=lambda: "2026-11-25",
             uso_diario=uso,
             familias=familias,
+            pausa=pausa,
             curadoria=Curadoria(
                 banco,
                 vocab_regras[0],

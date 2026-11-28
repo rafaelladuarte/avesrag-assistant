@@ -27,12 +27,19 @@ class Limites(_Base):
     chamadas_llm_por_dia: int = Field(gt=0)
 
 
+class ConfigPausa(_Base):
+    """A pausa do beta (`avesrag-assistant pausa ligar`)."""
+
+    cache_segundos: float = Field(default=5.0, ge=0)
+
+
 class ConfigSessoes(_Base):
     ttl_dias: int = Field(gt=0)
 
 
 class Textos(_Base):
     sem_convite: str
+    beta_pausado: str
     limite_ip: str
     limite_sessao: str
     limite_sessoes_dia: str
@@ -88,6 +95,7 @@ class ConfigApi(_Base):
     limites: Limites
     guardrails: ConfigGuardrails = Field(default_factory=ConfigGuardrails)
     sessoes: ConfigSessoes
+    pausa: ConfigPausa = Field(default_factory=ConfigPausa)
     exibir_textos_gerados: bool = True
     tempo_limite_segundos: float = Field(gt=0)
     textos: Textos

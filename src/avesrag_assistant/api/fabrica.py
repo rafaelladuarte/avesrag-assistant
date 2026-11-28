@@ -28,6 +28,7 @@ from avesrag_assistant.api.guardrails import (
 )
 from avesrag_assistant.api.limites import Limitador
 from avesrag_assistant.api.limites_mongo import LimitadorMongo, UsoDiarioMongo
+from avesrag_assistant.api.pausa import PausaArquivo, PausaComCache, PausaMongo
 from avesrag_assistant.api.sessoes import RepositorioArquivo, RepositorioMongo
 from avesrag_assistant.api.uso_diario import UsoDiario
 from avesrag_assistant.servicos import construir_servicos
@@ -93,6 +94,12 @@ def criar_app_do_ambiente(
     else:
         limitador = Limitador(config.limites.requisicoes_por_ip_por_minuto)
         uso_diario = UsoDiario(settings.REPORTS_DIR / "uso.tsv")
+    pausa = PausaComCache(
+        PausaMongo(servicos.db)
+        if compartilhado
+        else PausaArquivo(settings.REPORTS_DIR / "pausa.json"),
+        config.pausa.cache_segundos,
+    )
     curadoria = None
     if settings.curadoria_habilitada:
         from avesrag_assistant.api.curadoria import Curadoria
@@ -110,4 +117,5 @@ def criar_app_do_ambiente(
         uso_diario=uso_diario,
         familias=familias,
         curadoria=curadoria,
+        pausa=pausa,
     )

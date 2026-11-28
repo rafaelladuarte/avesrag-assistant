@@ -70,16 +70,33 @@ def test_ficha_publica_de_uma_especie_real(banco):
     assert especies.ficha_publica(banco, "sp_nao_existe") is None
 
 
-def test_catalogo_real_tem_as_387_aptas(banco):
+def test_catalogo_real_tem_todas_as_aptas(banco):
     from avesrag_assistant.api.config import carregar_familias
     from avesrag_assistant.settings import ROOT_DIR
 
     familias = carregar_familias(ROOT_DIR / "config" / "familias.yaml")
     itens = especies.catalogo(banco, familias)
-    assert len(itens) == 387
+    # O número de aptas muda a cada revisão das fichas (387, 419, 433...): confere com o banco.
+    assert len(itens) == banco["species"].count_documents({"_meta.dq_status": "apta"})
     assert all(i["foto"] for i in itens) and all(i["familia"] for i in itens)
     sem_nome_popular = {i["familia"] for i in itens if i["familia_popular"] == i["familia"]}
     assert sem_nome_popular == set(), (
         f"famílias sem nome popular em familias.yaml: {sem_nome_popular}"
     )
     assert [i["nome"] for i in itens] == sorted((i["nome"] for i in itens), key=str.casefold)
+
+
+def test_pausa_no_mongo_liga_le_e_desliga(banco_de_teste):
+    from avesrag_assistant.api.pausa import COLECAO, PausaComCache, PausaMongo
+
+    pausa = PausaMongo(banco_de_teste)
+    assert pausa.estado() is None and pausa.desligar() is False
+    ligada = pausa.ligar("teste de integração")
+    lida = pausa.estado()  # o pymongo devolve a data sem fuso: tem de voltar como UTC
+    assert lida.motivo == "teste de integração" and lida.desde.tzinfo is not None
+    assert abs((lida.desde - ligada.desde).total_seconds()) < 1  # a data do mongo tem milissegundos
+    assert banco_de_teste[COLECAO].count_documents({}) == 1
+    # Duas instâncias da API leem o mesmo sinalizador, cada uma com o seu cache.
+    outra = PausaComCache(PausaMongo(banco_de_teste), 0)
+    assert outra.estado().motivo == "teste de integração"
+    assert pausa.desligar() is True and outra.estado() is None

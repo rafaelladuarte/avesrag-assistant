@@ -36,6 +36,7 @@ from avesrag_assistant.api.guardrails import (
     limpar_entrada,
 )
 from avesrag_assistant.api.limites import Limitador
+from avesrag_assistant.api.pausa import Pausa
 from avesrag_assistant.api.sessoes import RepositorioSessoes
 from avesrag_assistant.api.uso_diario import UsoDiario
 from avesrag_assistant.api.visao import montar_visao
@@ -99,6 +100,7 @@ def criar_app(
     uso_diario: UsoDiario | None = None,
     familias: Mapping[str, str] | None = None,
     curadoria: Curadoria | None = None,
+    pausa: Pausa | None = None,
 ) -> FastAPI:
     app = FastAPI(title="AvesRAG", docs_url=None, redoc_url=None, openapi_url=None)
     textos = config.textos
@@ -141,7 +143,12 @@ def criar_app(
         if not limitador.permitir_ip(_ip(request)):
             raise ErroApi(429, textos.limite_ip)
 
+    def pausado() -> bool:
+        return pausa is not None and pausa.estado() is not None
+
     def convite_atual(request: Request, _: None = Depends(limite_ip)) -> str:
+        if pausado():  # vale para todos, antes de olhar o convite: nada passa enquanto durar
+            raise ErroApi(503, textos.beta_pausado)
         nome = convites.validar(request.cookies.get(COOKIE))
         if nome is None:
             raise ErroApi(401, textos.sem_convite)
@@ -190,6 +197,8 @@ def criar_app(
 
     @app.get("/entrar")
     def entrar(request: Request, c: str = "", _: None = Depends(limite_ip)) -> Response:
+        if pausado():
+            return FileResponse(WEB / "paginas" / "pausado.html", status_code=503)
         if convites.validar(c) is None:
             return FileResponse(WEB / "paginas" / "sem_convite.html", status_code=401)
         resposta = RedirectResponse("/", status_code=303)
@@ -203,6 +212,8 @@ def criar_app(
 
     @app.get("/")
     def inicio(request: Request) -> Response:
+        if pausado():
+            return FileResponse(WEB / "paginas" / "pausado.html", status_code=503)
         if convites.validar(request.cookies.get(COOKIE)) is None:
             return FileResponse(WEB / "paginas" / "sem_convite.html", status_code=401)
         return FileResponse(WEB / "static" / "index.html")
@@ -219,7 +230,7 @@ def criar_app(
 
     @app.get("/api/saude")
     def saude() -> dict[str, bool]:
-        return {"ok": True, "sessoes": repositorio.ok()}
+        return {"ok": True, "sessoes": repositorio.ok(), "pausado": pausado()}
 
     @app.post("/api/sessoes", status_code=201)
     def abrir(convite: str = Depends(convite_atual)) -> dict[str, Any]:

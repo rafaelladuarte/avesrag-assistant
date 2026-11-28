@@ -25,6 +25,7 @@ from pymongo.errors import PyMongoError
 
 from avesrag_assistant import __version__, vocabulario
 from avesrag_assistant.api.config import ConfigInvalida, carregar_api
+from avesrag_assistant.api.pausa import descrever as descrever_pausa
 from avesrag_assistant.avaliacao import beta as beta_conversas
 from avesrag_assistant.avaliacao.casos import CasosInvalidos, carregar_casos, conferir_no_banco
 from avesrag_assistant.avaliacao.escopo import (
@@ -91,6 +92,13 @@ AJUDA_SUGESTOES = (
 
 convite_app = typer.Typer(
     help="Convites do beta fechado (o token aparece uma vez; o arquivo guarda só o hash).",
+    no_args_is_help=True,
+    add_completion=False,
+    rich_markup_mode=None,
+)
+
+pausa_app = typer.Typer(
+    help="Pausa do beta: derruba o uso (503 e uma página de aviso) sem reiniciar nem refazer o deploy.",
     no_args_is_help=True,
     add_completion=False,
     rich_markup_mode=None,
@@ -765,6 +773,70 @@ def convite_revogar(nome: str = typer.Argument(..., help="O nome do convite.")) 
 
 
 app.add_typer(convite_app, name="convite")
+
+OPCAO_ONDE = typer.Option(
+    None,
+    "--onde",
+    help="Onde fica o sinalizador: mongo (a hospedagem; precisa do MONGODB_URI dela) ou arquivo "
+    "(o servir local, reports/pausa.json). Padrão: o armazenamento do ambiente.",
+)
+
+
+def _pausa_do_cli(onde: str | None):
+    from avesrag_assistant.api.pausa import PausaArquivo, PausaMongo
+
+    settings = get_settings()
+    onde = onde or settings.armazenamento
+    if onde not in ("mongo", "arquivo"):
+        falhar(f"--onde: use mongo ou arquivo (veio {onde!r})", 2)
+    try:
+        if onde == "mongo":
+            return PausaMongo(get_db()), "mongo"
+        return PausaArquivo(settings.REPORTS_DIR / "pausa.json"), "arquivo"
+    except PyMongoError as e:
+        falhar(f"falha no MongoDB ({settings.MONGODB_URI}): {e}")
+
+
+@pausa_app.command("ligar")
+def pausa_ligar(
+    motivo: str = typer.Option(
+        "", "--motivo", help="Para você lembrar depois (não aparece para ninguém)."
+    ),
+    onde: str | None = OPCAO_ONDE,
+) -> None:
+    """Pausa o beta: a API responde 503 a todos em até 5 segundos (o cache da leitura)."""
+    pausa, onde = _pausa_do_cli(onde)
+    try:
+        estado = pausa.ligar(" ".join(motivo.split())[:200])
+    except (OSError, PyMongoError) as e:
+        falhar(f"não consegui gravar a pausa ({onde}): {e}")
+    typer.echo(f"{descrever_pausa(estado)} [{onde}]")
+    typer.echo("vale em até 5 segundos em cada instância; `pausa desligar` retoma")
+
+
+@pausa_app.command("desligar")
+def pausa_desligar(onde: str | None = OPCAO_ONDE) -> None:
+    """Retoma o beta."""
+    pausa, onde = _pausa_do_cli(onde)
+    try:
+        existia = pausa.desligar()
+    except (OSError, PyMongoError) as e:
+        falhar(f"não consegui retomar ({onde}): {e}")
+    typer.echo(("beta retomado" if existia else "o beta já estava no ar") + f" [{onde}]")
+
+
+@pausa_app.command("estado")
+def pausa_estado(onde: str | None = OPCAO_ONDE) -> None:
+    """Diz se o beta está pausado."""
+    pausa, onde = _pausa_do_cli(onde)
+    try:
+        estado = pausa.estado()
+    except (OSError, ValueError, PyMongoError) as e:
+        falhar(f"não consegui ler a pausa ({onde}): {e}")
+    typer.echo(f"{descrever_pausa(estado)} [{onde}]")
+
+
+app.add_typer(pausa_app, name="pausa")
 
 
 @app.command(name="revisar-fichas")

@@ -27,4 +27,5 @@ def test_casos_reais_contra_o_banco(banco, vocab_regras):
     casos = carregar_casos(ROOT_DIR / "avaliacao" / "casos.yaml", *vocab_regras)
     conf = conferir_no_banco(banco, casos)
     assert conf.inexistentes == []
-    assert conf.inalcancaveis == frozenset({"sp_crotophaga_ani", "sp_megarynchus_pitangua"})
+    # Em 28/11 as 433 espécies ficaram aptas (antes, o anu-preto e o neinei não tinham documento).
+    assert conf.inalcancaveis == frozenset()

@@ -1,7 +1,7 @@
 # Nome popular de cada família, para o filtro do "Explorar aves" (plano_assistant4.md §5).
 # Chave: a família científica da ficha (`taxonomia.familia`). Família que faltar aqui
 # aparece com o nome científico, sem quebrar nada.
-versao: "1.0"
+versao: "1.1"  # 1.1 (28/11/2026): Platyrinchidae e Xenopidae, que ganharam espécies aptas na revisão das fichas
 familias:
   Accipitridae: Gaviões e águias
   Alcedinidae: Martins-pescadores
@@ -49,6 +49,7 @@ familias:
   Phalacrocoracidae: Biguás
   Picidae: Pica-paus
   Pipridae: Tangarás e uirapurus
+  Platyrinchidae: Patinhos
   Podicipedidae: Mergulhões
   Polioptilidae: Balança-rabos
   Psittacidae: Papagaios e periquitos
@@ -70,3 +71,4 @@ familias:
   Tyrannidae: Bem-te-vis e tiranídeos
   Tytonidae: Corujas-de-igreja
   Vireonidae: Juruvíaras e pitiguaris
+  Xenopidae: Bicos-virados
