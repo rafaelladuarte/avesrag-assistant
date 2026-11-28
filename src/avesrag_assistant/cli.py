@@ -723,6 +723,13 @@ def simular_perguntas(
         help="A semente k usa a amostra k do c04 (repetições independentes no cache), para o "
         "ruído do LLM entrar no intervalo; sem isto, todas as sementes usam a amostra 0.",
     ),
+    resugerir: bool = typer.Option(
+        False,
+        "--resugerir",
+        help="H2: depois da última resposta, o c04 sugere de novo com a descrição e as "
+        "respostas, e a busca final usa essas sugestões. Chamadas novas pela trava da cota "
+        "(o gpt-6-luna só com --pago).",
+    ),
     pago: bool = typer.Option(False, "--pago", help=AJUDA_PAGO),
     tsv: Path | None = typer.Option(
         None, "--tsv", help="Onde gravar o relatório por caso (padrão: reports/simulacao.tsv)."
@@ -732,8 +739,8 @@ def simular_perguntas(
     if uso not in (None, "calibracao", "teste"):
         falhar(f"uso desconhecido: {uso!r} (use calibracao ou teste)", 2)
     _conferir_experimento(extrator, sugestoes, prompt_c01, prompt_c04, max_sugestoes)
-    if amostra_por_semente and not sugestoes:
-        falhar("--amostra-por-semente precisa de --sugestoes", 2)
+    if (amostra_por_semente or resugerir) and not sugestoes:
+        falhar("--amostra-por-semente e --resugerir precisam de --sugestoes", 2)
     settings = get_settings()
     try:
         voc, regras = vocabulario.carregar()
@@ -773,6 +780,20 @@ def simular_perguntas(
                 f"{llm.tokens_entrada} + {llm.tokens_saida} tokens"
             )
         prior = _prior_do_ranking(settings, ranking)
+        funcao_resugerir = None
+        if resugerir:
+            novo = criar_sugestor(
+                settings,
+                voc,
+                regras,
+                prompt_path=prompt_c04,
+                fornecedor=_fornecedor_de_experimento(settings, pago),
+            )
+
+            def funcao_resugerir(texto: str) -> list[str]:
+                ids = novo.especies(texto, indice)
+                return ids[:max_sugestoes] if max_sugestoes else ids
+
         por_semente = {
             s: simular(
                 db,
@@ -788,6 +809,7 @@ def simular_perguntas(
                 calibrado,
                 recusados,
                 prior,
+                funcao_resugerir,
             )
             for s in lista_sementes
         }
@@ -817,6 +839,12 @@ def simular_perguntas(
         typer.echo(linha)
     for linha in resumo_perguntas(sims):
         typer.echo(linha)
+    if resugerir:
+        llm = novo.cache
+        typer.echo(
+            f"resugerir (H2): {llm.chamadas} chamada(s) ao LLM, "
+            f"{llm.tokens_entrada} + {llm.tokens_saida} tokens"
+        )
     entraram, sairam = entradas_e_saidas(sims)
     typer.echo(f"com as perguntas: {entraram} caso(s) entraram no top 3 e {sairam} saíram")
     caminho = tsv or settings.REPORTS_DIR / "simulacao.tsv"

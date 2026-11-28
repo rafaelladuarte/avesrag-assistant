@@ -431,3 +431,30 @@ def test_sugeridas_cortadas_no_maximo():
     assert _sugeridas_dos_casos(Sug(), casos, {}, 5)["p1"] == [f"sp_0_{i}" for i in range(5)]
     assert len(_sugeridas_dos_casos(Sug(), casos, {}, None)["p1"]) == 8
     assert _sugeridas_dos_casos(Sug(), casos, {}, 2, amostra=2)["p1"] == ["sp_2_0", "sp_2_1"]
+
+
+# ---------------------------------------------------------------------------
+# H2: sugerir de novo depois das respostas
+# ---------------------------------------------------------------------------
+
+
+def test_texto_com_respostas():
+    from avesrag_assistant.avaliacao.simulacao import Passo, texto_com_respostas
+
+    passos = [
+        Passo("cores_por_parte:dorso", 0.5, ["marrom", "cinza"]),
+        Passo("bico:comprimento", 0.3, ["muito_longo"]),
+        Passo("onde_estava", 0.2, []),  # "não sei" não entra
+        Passo("onde_estava", 0.2, ["meio_da_arvore"]),
+    ]
+    assert texto_com_respostas(" Ave escura ", passos) == (
+        "Ave escura\nRespostas a perguntas sobre a ave: costas: marrom, cinza; "
+        "bico: muito longo; onde estava: meio da arvore."
+    )
+    assert texto_com_respostas("Ave", [Passo("cauda", 0.1, [])]) is None
+
+
+def test_resugerir_precisa_das_sugestoes():
+    resultado = runner.invoke(app, ["simular", "--resugerir"])
+    assert resultado.exit_code == 2
+    assert "precisam de --sugestoes" in resultado.output

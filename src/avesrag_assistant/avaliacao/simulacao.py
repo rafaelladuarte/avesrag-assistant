@@ -20,6 +20,11 @@ Dois ruídos, e o sorteio é determinístico (a semente e o id do caso):
   ficha (a cor vizinha que a ficha não tem, a faixa de tamanho ou de bico ao
   lado, outro valor do vocabulário); com `simulacao.nao_sei`, "não sei".
 
+Com `resugerir` (H2 do `plano_recall_c04.md`), depois da última resposta o `c04` é chamado
+de novo com a descrição e as respostas numa frase (`texto_com_respostas`), e a busca final usa
+as sugestões novas; as posições antes disso ficam iguais. As respostas vêm da ficha da espécie
+certa, então o ganho medido é um teto.
+
 O relatório mostra também, por atributo, quantas respostas fizeram a esperada
 subir ou cair, e quantos casos saíram do top 3 por causa das perguntas.
 """
@@ -105,6 +110,49 @@ def valor_conflitante(
     return rng.choice(sorted(set(perto)) or fora)
 
 
+PARTES_LEGIVEIS = {
+    "cabeca": "cabeça",
+    "dorso": "costas",
+    "olho": "olho",
+    "garganta": "garganta",
+    "peito": "peito",
+    "barriga": "barriga",
+    "asas": "asas",
+    "cauda": "cauda",
+    "bico": "bico",
+    "pernas": "pernas",
+}
+ATRIBUTOS_LEGIVEIS = {"onde_estava": "onde estava", "o_que_fazia": "o que fazia"}
+
+
+def _legivel(valor: str) -> str:
+    return valor.replace("_", " ")
+
+
+def frase_da_resposta(passo: Passo) -> str | None:
+    """A resposta de um passo numa frase curta; None para "não sei"."""
+    if not passo.resposta:
+        return None
+    valores = ", ".join(_legivel(v) for v in passo.resposta)
+    atributo, _, detalhe = passo.pergunta.partition(":")
+    if atributo == "cores_por_parte":
+        return f"{PARTES_LEGIVEIS.get(detalhe, _legivel(detalhe))}: {valores}"
+    if atributo == "bico":
+        return f"bico: {valores}"
+    return f"{ATRIBUTOS_LEGIVEIS.get(atributo, _legivel(atributo))}: {valores}"
+
+
+def texto_com_respostas(descricao: str, passos: Sequence[Passo]) -> str | None:
+    """A descrição mais as respostas às perguntas; None se nenhuma resposta acrescentou nada."""
+    frases = [f for f in (frase_da_resposta(p) for p in passos) if f]
+    if not frases:
+        return None
+    return f"{descricao.strip()}\nRespostas a perguntas sobre a ave: {'; '.join(frases)}."
+
+
+Resugerir = Callable[[str], Sequence[str]]  # texto → species_id sugeridos
+
+
 def responder(
     pergunta: Pergunta,
     ficha: Atributos,
@@ -157,6 +205,7 @@ def simular_caso(
     semente: int = 0,
     calibrado: bool = False,
     prior: Callable[[str], float] | None = None,
+    resugerir: Resugerir | None = None,
 ) -> Simulado:
     perguntas = conversa.perguntas
     rng = random.Random(f"{semente}:{caso.id}")
@@ -192,7 +241,25 @@ def simular_caso(
             feitas,
         )
         if escolha is None:  # nenhuma pergunta útil: a posição fica a mesma
-            res.posicoes += [res.posicoes[-1]] * (perguntas.maximo - len(feitas))
+            faltam = perguntas.maximo - len(feitas)
+            texto = texto_com_respostas(caso.descricao, res.passos) if resugerir else None
+            if texto is not None and faltam:
+                sugeridas = list(resugerir(texto))
+                final = buscar(
+                    db,
+                    consulta,
+                    vetor,
+                    ranking,
+                    regras_bico,
+                    conversa.busca.modo,
+                    k=ate,
+                    sugeridas=sugeridas,
+                    prior=prior,
+                )
+                res.posicoes += [res.posicoes[-1]] * (faltam - 1)
+                res.posicoes.append(posicao(final, caso.esperada))
+            else:
+                res.posicoes += [res.posicoes[-1]] * faltam
             break
         resposta, tipo = responder(
             escolha.pergunta,
@@ -209,6 +276,10 @@ def simular_caso(
         atributos = aplicar_resposta(
             atributos, escolha.pergunta, resposta, vocabulario, regras_bico
         )
+        if resugerir is not None and len(feitas) == perguntas.maximo:
+            texto = texto_com_respostas(caso.descricao, res.passos)
+            if texto is not None:
+                sugeridas = list(resugerir(texto))
     return res
 
 
@@ -226,6 +297,7 @@ def simular(
     calibrado: bool = False,
     recusados: frozenset[str] = frozenset(),
     prior: Callable[[str], float] | None = None,
+    resugerir: Resugerir | None = None,
 ) -> list[Simulado]:
     """Os casos alcançáveis já filtrados pelo chamador; posições até `vetor.especies`.
 
@@ -251,6 +323,7 @@ def simular(
             semente,
             calibrado,
             prior,
+            resugerir,
         )
         for caso, vetor in zip(casos, vetores, strict=True)
     ]

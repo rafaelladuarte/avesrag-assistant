@@ -6,6 +6,7 @@ estiver no cache fica de fora (e é contado). As 50 descrições de pessoas da c
     poetry run python scripts/recall_c04.py importar     # repetições de 27/11 → cache (gpt-5.4)
     poetry run python scripts/recall_c04.py decompor     # recall @1/3/5/10, luna e gpt-5.4
     poetry run python scripts/recall_c04.py h3           # H3 offline: as vizinhas das sugeridas
+    poetry run python scripts/recall_c04.py lista        # gera o prompt da H1b (lista fechada)
 
 - **importar**: as respostas do `gpt-5.4` guardadas pelo `comparar_modelos.py` em 27/11
   (`reports/analise_falhas/modelos/c04_gpt-5.4_r{0,1,2}.json`, 31 casos, e
@@ -335,12 +336,71 @@ def cmd_h3(ctx: Contexto) -> None:
     print(texto)
 
 
+# -- lista (H1b) -------------------------------------------------------------------------------
+
+SEMENTE_LISTA = 20261128
+PROMPT_H1B = Path("prompts/experimentos/c04_h1b/c04_candidatas.yaml")
+CABECALHO_H1B = """# EXPERIMENTO do ciclo 2 (plano_ciclo2.md, etapa 2.2; plano_recall_c04.md, H1b), fora da
+# produção. Gerado por `scripts/recall_c04.py lista`: não edite à mão. É o c04 1.0 (mesmo modelo,
+# o gpt-6-luna) com a lista fechada das espécies que têm documento de busca, só pelo nome popular
+# (o primeiro de `nomes.pt`), numa ordem embaralhada de forma fixa (semente {semente}) para a
+# ordem não ancorar a escolha. {n} espécies.
+"""
+REGRA_H1B = """  Escolha as espécies só desta lista de aves da região (nomes populares, em ordem
+  aleatória), escrevendo o nome popular exatamente como na lista. Não sugira ave
+  fora dela.
+  {lista}
+
+"""
+
+
+def cmd_lista(ctx: Contexto) -> None:
+    import random
+
+    ids = sorted(ctx.db["species_retrieval_docs"].distinct("species_id", {}))
+    docs = {
+        d["species_id"]: d
+        for d in ctx.db["species"].find(
+            {"species_id": {"$in": ids}}, {"_id": 0, "species_id": 1, "nomes.pt": 1}
+        )
+    }
+    nomes = []
+    for sid in ids:
+        pt = ((docs.get(sid) or {}).get("nomes") or {}).get("pt") or []
+        if pt:
+            nomes.append(pt[0])
+    nomes = list(dict.fromkeys(nomes))
+    random.Random(SEMENTE_LISTA).shuffle(nomes)
+    lista = "; ".join(nomes).replace("{", "{{").replace("}", "}}")
+    base = (ctx.settings.CONFIG_DIR / "prompts" / "c04_candidatas.yaml").read_text(encoding="utf-8")
+    corpo = base[base.index("id: c04_candidatas") :]
+    corpo = corpo.replace('versao: "1.0"', 'versao: "2.0-h1b"', 1)
+    marca = "  Devolva até 10 espécies"
+    if corpo.count(marca) != 1:
+        raise SystemExit("o c04 1.0 mudou: não achei onde pôr a lista")
+    corpo = corpo.replace(marca, REGRA_H1B.format(lista=lista) + marca, 1)
+    destino = ctx.settings.CONFIG_DIR / PROMPT_H1B
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    destino.write_text(
+        CABECALHO_H1B.format(semente=SEMENTE_LISTA, n=len(nomes)) + corpo, encoding="utf-8"
+    )
+    sug = ctx.sugestor(destino)
+    print(f"{destino}: {len(nomes)} nomes; system com {len(sug._system)} caracteres "
+          f"(~{len(sug._system) // 3.3:.0f} tokens)")  # fmt: skip
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("cmd", choices=("importar", "decompor", "h3"))
+    p.add_argument("cmd", choices=("importar", "decompor", "h3", "lista"))
     args = p.parse_args()
     ctx = Contexto()
-    {"importar": cmd_importar, "decompor": cmd_decompor, "h3": cmd_h3}[args.cmd](ctx)
+    comandos = {
+        "importar": cmd_importar,
+        "decompor": cmd_decompor,
+        "h3": cmd_h3,
+        "lista": cmd_lista,
+    }
+    comandos[args.cmd](ctx)
 
 
 if __name__ == "__main__":
