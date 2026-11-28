@@ -59,7 +59,9 @@ def ambiente(monkeypatch, tmp_path):
 def test_buscar_reordenado_mostra_o_que_bateu(ambiente):
     _, embedder = ambiente
     atributos = json.dumps({"cores": ["amarelo"], "marcas": ["sobrancelha"]})
-    resultado = runner.invoke(app, ["buscar", "barriga amarela", "--atributos", atributos])
+    resultado = runner.invoke(
+        app, ["buscar", "barriga amarela", "--atributos", atributos, "--modo", "reordenado"]
+    )
     assert resultado.exit_code == 0, resultado.output
     linhas = resultado.output.splitlines()
     assert linhas[0] == "modo reordenado · embedding novo (7 tokens) · atributos: cores, marcas"
@@ -71,7 +73,8 @@ def test_buscar_reordenado_mostra_o_que_bateu(ambiente):
 
 def test_buscar_segunda_vez_usa_o_cache(ambiente):
     _, embedder = ambiente
-    runner.invoke(app, ["buscar", "barriga amarela"])
+    padrao = runner.invoke(app, ["buscar", "barriga amarela"])
+    assert padrao.output.startswith("modo hibrido")  # o da conversa (AS2)
     resultado = runner.invoke(app, ["buscar", "barriga amarela", "--modo", "vetor", "--k", "1"])
     assert resultado.exit_code == 0, resultado.output
     assert "embedding do cache" in resultado.output
@@ -149,10 +152,13 @@ def test_avaliar(avaliacao_falsa):
     assert resultado.exit_code == 0, resultado.output
     linhas = resultado.output.splitlines()
     assert linhas[0].startswith(
-        "3 casos · ranking 1.5 · sugestões não · posições até 40 · embedding: 1 chamada(s)"
+        "3 casos · ranking 1.5 · sugestões não · atributos anotados · posições até 40 · "
+        "embedding: 1 chamada(s)"
     )
     assert linhas[1].split()[:3] == ["modo", "grupo", "n"]
-    assert len(linhas) == 2 + 5 * 4 + 2  # 5 modos × 4 grupos
+    intervalos = [linha for linha in linhas if "IC 95%" in linha]
+    assert intervalos and all("top3" in linha for linha in intervalos)
+    assert len(linhas) - len(intervalos) == 2 + 5 * 4 + 2  # 5 modos × 4 grupos
     assert "inalcançáveis (sem documento de busca): c003 sp_incompleta" in resultado.output
     assert (tmp_path / "reports" / "avaliacao.tsv").exists()
     assert len(embedder.textos) == 3

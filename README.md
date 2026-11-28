@@ -65,7 +65,9 @@ poetry run avesrag-assistant conversar                                  # no ter
 
 # Avaliação
 poetry run avesrag-assistant avaliar --uso calibracao --modo hibrido --sugestoes
-poetry run avesrag-assistant simular --uso calibracao --sugestoes --calibrado   # perguntas, usuário simulado
+poetry run avesrag-assistant simular --uso calibracao --sugestoes --calibrado --sementes 0,1,2   # perguntas, usuário simulado
+poetry run avesrag-assistant avaliar --uso teste --origem foto --sugestoes --extrator           # o número oficial do teste
+poetry run avesrag-assistant comparar a.tsv b.tsv   # diferença pareada do top 3, com o intervalo por espécie
 
 # Beta fechado: API e página (só 127.0.0.1; túnel por fora)
 poetry run avesrag-assistant convite criar <nome> [--curadoria]   # o token aparece uma vez só
@@ -81,7 +83,7 @@ poetry run avesrag-assistant beta           # relatório do beta fechado (conver
 poetry run avesrag-assistant sortear-aves   # as aves e as fotos das sessões (já sorteadas)
 ```
 
-- `buscar` mostra as candidatas com a nota final, a nota da busca, os pontos, o bônus de sugestão e o que bateu, conflitou ou falta na ficha. Modos: `vetor`, `filtros_duros`, `reordenado` (o padrão), `hibrido` e `degradado`.
+- `buscar` mostra as candidatas com a nota final, a nota da busca, os pontos, o bônus de sugestão e o que bateu, conflitou ou falta na ficha. Modos: `vetor`, `filtros_duros`, `reordenado`, `hibrido` (o padrão, o da conversa) e `degradado`.
 - `avaliar` mostra top 1, top 3, top 10 e a posição mediana da espécie esperada por modo e grava o detalhe por caso em `reports/avaliacao.tsv` (use `--tsv` nas execuções parciais).
 - `simular` mede as perguntas com um usuário que responde pela ficha da espécie certa, com ou sem erros na proporção medida nos formulários.
 - `conversar` e `moderar` guardam cada sessão em `reports/sessoes/<id>.json`; as sessões moderadas também em `reports/sessoes_moderadas.tsv`.

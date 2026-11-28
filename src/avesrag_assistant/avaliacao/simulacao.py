@@ -36,6 +36,7 @@ from avesrag_builder.core.vocabulario import RegrasBico, Vocabulario
 from pymongo.database import Database
 
 from avesrag_assistant.avaliacao.casos import Caso
+from avesrag_assistant.avaliacao.protocolo import acerto, intervalo_por_especie
 from avesrag_assistant.avaliacao.rodar import posicao
 from avesrag_assistant.busca.cache import CacheEmbeddings
 from avesrag_assistant.busca.modelos import Consulta
@@ -221,11 +222,19 @@ def simular(
     ruido: float = 0.0,
     semente: int = 0,
     calibrado: bool = False,
+    recusados: frozenset[str] = frozenset(),
 ) -> list[Simulado]:
-    """Os casos alcançáveis já filtrados pelo chamador; posições até `vetor.especies`."""
+    """Os casos alcançáveis já filtrados pelo chamador; posições até `vetor.especies`.
+
+    `recusados`: casos que o `c01` marcou como fora do escopo (`--extrator`); ficam sem
+    posição do começo ao fim, como erro.
+    """
     vetores = cache.vetores([c.descricao for c in casos])
+    vazias = [None] * (conversa.perguntas.maximo + 1)
     return [
-        simular_caso(
+        Simulado(caso=caso, posicoes=list(vazias))
+        if caso.id in recusados
+        else simular_caso(
             db,
             caso,
             vetor,
@@ -325,3 +334,55 @@ def linhas_tsv(simulados: Sequence[Simulado]) -> list[list[str]]:
         pos = ["" if p is None else str(p) for p in s.posicoes]
         linhas.append([s.caso.id, s.caso.esperada, s.caso.origem, *pos, passos])
     return linhas
+
+
+def tabela_sementes(por_semente: Mapping[int, Sequence[Simulado]], k: int = 3) -> list[str]:
+    """Top k por grupo e número de perguntas com várias sementes (plano_ciclo1.md §3.4).
+
+    Mostra a média das sementes, a pior e a melhor, e o intervalo de 95% por bootstrap
+    por espécie sobre o acerto médio de cada caso entre as sementes.
+    """
+    sementes = sorted(por_semente)
+    if not sementes:
+        return []
+    base = por_semente[sementes[0]]
+    n_passos = max((len(s.posicoes) for s in base), default=0)
+    por_caso = {sem: {s.caso.id: s for s in por_semente[sem]} for sem in sementes}
+    linhas = [
+        f"{len(sementes)} sementes ({', '.join(map(str, sementes))}): top{k} médio, pior e melhor "
+        "semente, e o intervalo de 95% por espécie"
+    ]
+    for grupo, filtro in GRUPOS.items():
+        casos = [s.caso for s in base if filtro(s)]
+        if not casos:
+            continue
+        for i in range(n_passos):
+            taxas = [
+                sum(acerto(por_caso[sem][c.id].posicoes[i], k) for c in casos) / len(casos)
+                for sem in sementes
+            ]
+            valores = [
+                (
+                    c.esperada,
+                    sum(acerto(por_caso[sem][c.id].posicoes[i], k) for sem in sementes)
+                    / len(sementes),
+                )
+                for c in casos
+            ]
+            ic = intervalo_por_especie(valores)
+            linhas.append(
+                f"{grupo:<8} {len(casos):>3} {i:>2} perguntas: {sum(taxas) / len(taxas):.0%} "
+                f"(sementes {min(taxas):.0%} a {max(taxas):.0%}); {ic.formatar() if ic else '-'}"
+            )
+    return linhas
+
+
+def linhas_tsv_sementes(por_semente: Mapping[int, Sequence[Simulado]]) -> list[list[str]]:
+    """O TSV com uma linha por caso e semente (a coluna `semente` vem primeiro)."""
+    saida: list[list[str]] = []
+    for sem in sorted(por_semente):
+        linhas = linhas_tsv(por_semente[sem])
+        if not saida:
+            saida.append(["semente", *linhas[0]])
+        saida += [[str(sem), *linha] for linha in linhas[1:]]
+    return saida

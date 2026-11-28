@@ -95,6 +95,11 @@ def carregar_casos(
     return arquivo.casos
 
 
+def casos_da_calibracao(casos: Sequence[Caso]) -> list[Caso]:
+    """Só os casos de calibração: o que pode orientar ajuste e curadoria (plano_ciclo1.md §3.2)."""
+    return [c for c in casos if c.uso == "calibracao"]
+
+
 @dataclass(frozen=True)
 class Conferencia:
     inexistentes: list[str] = field(default_factory=list)  # fora do registry: erro

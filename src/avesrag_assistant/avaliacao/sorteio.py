@@ -2,8 +2,9 @@
 
 Regras:
 
-- **Espécies elegíveis:** com documento de busca (alcançáveis) e fora da
-  calibração do `casos.yaml` (a mesma espécie nunca em calibração e teste).
+- **Espécies elegíveis:** com documento de busca (alcançáveis), fora de todos os
+  casos do `casos.yaml` (a mesma espécie nunca em calibração e teste) e fora dos
+  CSVs de `--excluir` (as aves das sessões e dos formulários; plano_ciclo1.md §3.1).
 - **Faixas de popularidade:** tercis do número de fotos no WikiAves entre as
   elegíveis (comum, intermediária, pouco conhecida), como no formulário.
 - **Sorteio:** por faixa, com semente, no máximo `max_por_familia` espécies da
@@ -11,7 +12,10 @@ Regras:
 - **Fotos:** do iNaturalist tiradas no Brasil (`raw_inaturalist`), com licença
   aberta, e **nunca a mesma da ficha** (`midia.foto`), que aparece no cartão da
   candidata: se fosse igual, a pessoa só teria de achar a foto igual. Saem duas
-  opções por espécie, para revisão; a primeira vai para `foto_url`.
+  opções por espécie, para revisão; a primeira vai para `foto_url`. A galeria da
+  ficha (`midia.fotos`) não é excluída: ela já traz quase todas as fotos do Brasil
+  do `raw_inaturalist`, e num formulário a pessoa nunca vê a página
+  (plano_ciclo1.md §9).
 """
 
 from __future__ import annotations
@@ -150,7 +154,13 @@ def carregar_especies(db: Database, fora: set[str]) -> list[Especie]:
         d["species_id"]: d
         for d in db[SPECIES].find(
             {"species_id": {"$in": ids}},
-            {"species_id": 1, "nome_cientifico": 1, "nomes.pt": 1, "taxonomia": 1, "midia.foto": 1},
+            {
+                "species_id": 1,
+                "nome_cientifico": 1,
+                "nomes.pt": 1,
+                "taxonomia": 1,
+                "midia.foto": 1,
+            },
         )
     }
     chaves = {
@@ -190,18 +200,48 @@ def carregar_especies(db: Database, fora: set[str]) -> list[Especie]:
     return especies
 
 
-def gravar_csv(escolhidas: Sequence[Especie], path: Path, prefixo: str = "S") -> Path:
-    """O CSV no formato do `especies_formulario.csv`, com o código S1, S2…"""
+def distribuir(escolhidas: Sequence[Especie], formularios: int) -> list[tuple[int, int, Especie]]:
+    """(formulário, ordem, espécie): as sorteadas repartidas em rodízio entre os formulários.
+
+    O sorteio sai por faixa (comuns primeiro); o rodízio põe em cada formulário uma
+    mistura das faixas, em vez de um formulário só de aves comuns.
+    """
+    saida = []
+    contagem = [0] * formularios
+    for i, e in enumerate(escolhidas):
+        f = i % formularios
+        contagem[f] += 1
+        saida.append((f + 1, contagem[f], e))
+    return sorted(saida, key=lambda t: (t[0], t[1]))
+
+
+def ler_species_ids(path: Path) -> set[str]:
+    """As `species_id` de um CSV com essa coluna (para `--excluir`)."""
+    with path.open(encoding="utf-8", newline="") as fh:
+        leitor = csv.DictReader(fh)
+        if "species_id" not in (leitor.fieldnames or []):
+            raise ValueError(f"{path}: falta a coluna species_id")
+        return {linha["species_id"].strip() for linha in leitor if linha["species_id"].strip()}
+
+
+def gravar_csv(
+    escolhidas: Sequence[Especie], path: Path, prefixo: str = "S", formularios: int = 1
+) -> Path:
+    """O CSV no formato do `especies_formulario.csv`.
+
+    Com um formulário só, o código é o prefixo (`S`) e a ordem vai de 1 ao fim; com
+    mais, `T1`, `T2`…, cada um com a sua ordem (`distribuir`).
+    """
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=COLUNAS, lineterminator="\n")
         w.writeheader()
-        for i, e in enumerate(escolhidas, start=1):
+        for formulario, ordem, e in distribuir(escolhidas, max(formularios, 1)):
             f1, f2 = e.fotos[0], e.fotos[1]
             w.writerow(
                 {
-                    "formulario": prefixo,
-                    "ordem": i,
+                    "formulario": prefixo if formularios <= 1 else f"{prefixo}{formulario}",
+                    "ordem": ordem,
                     "species_id": e.species_id,
                     "nome": e.nome,
                     "nome_cientifico": e.nome_cientifico,

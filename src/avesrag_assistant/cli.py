@@ -15,7 +15,9 @@ substitui como teste com pessoas). Assistant 4: `servir` (a API e a página do b
 
 import csv
 import json
+from collections.abc import Sequence
 from pathlib import Path
+from typing import get_args
 
 import typer
 from avesrag_builder.core.vocabulario import VocabularioInvalido
@@ -27,7 +29,13 @@ from avesrag_assistant import __version__, vocabulario
 from avesrag_assistant.api.config import ConfigInvalida, carregar_api
 from avesrag_assistant.api.pausa import descrever as descrever_pausa
 from avesrag_assistant.avaliacao import beta as beta_conversas
-from avesrag_assistant.avaliacao.casos import CasosInvalidos, carregar_casos, conferir_no_banco
+from avesrag_assistant.avaliacao.casos import (
+    CasosInvalidos,
+    Origem,
+    carregar_casos,
+    casos_da_calibracao,
+    conferir_no_banco,
+)
 from avesrag_assistant.avaliacao.escopo import (
     EscopoInvalido,
     carregar_escopo,
@@ -46,7 +54,13 @@ from avesrag_assistant.avaliacao.guardrails import (
     tabela_adversarial,
     trechos_dos_prompts,
 )
-from avesrag_assistant.avaliacao.relatorio import gravar_tsv, tabela
+from avesrag_assistant.avaliacao.protocolo import (
+    atributos_do_extrator,
+    decidir,
+    diferenca_pareada,
+    ler_acertos,
+)
+from avesrag_assistant.avaliacao.relatorio import gravar_tsv, linhas_intervalo, tabela
 from avesrag_assistant.avaliacao.relatorio import inalcancaveis as relatorio_inalcancaveis
 from avesrag_assistant.avaliacao.rodar import DEGRADADO, MODOS_AVALIACAO, rodar
 from avesrag_assistant.avaliacao.sessoes import (
@@ -61,8 +75,10 @@ from avesrag_assistant.avaliacao.sessoes import linhas_do_teste as linhas_do_tes
 from avesrag_assistant.avaliacao.simulacao import (
     entradas_e_saidas,
     linhas_tsv,
+    linhas_tsv_sementes,
     resumo_perguntas,
     simular,
+    tabela_sementes,
 )
 from avesrag_assistant.avaliacao.simulacao import tabela as tabela_simulacao
 from avesrag_assistant.busca.cache import criar_cache
@@ -88,6 +104,14 @@ AJUDA_MODOS_AVALIACAO = f"Modos a avaliar (pode repetir; padrão: {', '.join(MOD
 AJUDA_SUGESTOES = (
     "Pede ao LLM (c04_candidatas) espécies para a descrição; nos modos que reordenam, "
     "elas entram como candidatas com o bônus de ranking.sugestoes."
+)
+AJUDA_ORIGEM = (
+    "Só os casos desta origem (pode repetir: foto, llm, memoria, avistamento). "
+    "O número oficial do teste usa --origem foto (plano_ciclo1.md §9.1)."
+)
+AJUDA_EXTRATOR = (
+    "Os atributos iniciais vêm do c01 sobre a descrição (pelo cache), como na conversa, "
+    "no lugar do gabarito anotado; os casos fora do escopo contam como erro."
 )
 
 convite_app = typer.Typer(
@@ -133,6 +157,46 @@ def falhar(mensagem: str, codigo: int = 1) -> None:
     raise typer.Exit(code=codigo)
 
 
+ORIGENS = get_args(Origem)
+
+
+def _filtrar_origem(casos, origens: Sequence[str]):
+    """Só os casos dessas origens (o número oficial do teste usa `--origem foto`)."""
+    if not origens:
+        return casos
+    if desconhecidas := [o for o in origens if o not in ORIGENS]:
+        falhar(f"origem desconhecida: {desconhecidas} (use {', '.join(ORIGENS)})", 2)
+    return [c for c in casos if c.origem in origens]
+
+
+def _com_extrator(settings, voc, regras, casos, ligado: bool):
+    """Com `--extrator`, os atributos vêm do c01 (pelo cache); devolve também os recusados."""
+    if not ligado:
+        return casos, frozenset()
+    extrator = criar_extrator(settings, voc, regras)
+    casos, recusados = atributos_do_extrator(casos, extrator)
+    llm = extrator.cache
+    typer.echo(
+        f"extrator: {llm.chamadas} chamada(s) ao LLM, {llm.tokens_entrada} + "
+        f"{llm.tokens_saida} tokens; {len(recusados)} caso(s) fora do escopo (contam como erro)"
+    )
+    return casos, recusados
+
+
+def _de_onde(extrator: bool) -> str:
+    return "do extrator (c01)" if extrator else "anotados"
+
+
+def _ler_sementes(texto: str) -> list[int]:
+    try:
+        sementes = [int(s) for s in texto.split(",") if s.strip()]
+    except ValueError:
+        falhar(f"--sementes: use números separados por vírgula (recebi {texto!r})", 2)
+    if not sementes or len(set(sementes)) != len(sementes):
+        falhar(f"--sementes: pelo menos uma, sem repetir (recebi {texto!r})", 2)
+    return sementes
+
+
 def formatar_candidatas(candidatas: list[Candidata]) -> list[str]:
     """Uma linha por candidata e, abaixo, o que bateu e o que conflitou."""
     linhas = []
@@ -165,9 +229,9 @@ def buscar(
         "{}", "--atributos", help="Atributos observados em JSON (AtributosObservados)."
     ),
     modo: str = typer.Option(
-        "reordenado",
+        "hibrido",
         "--modo",
-        help=f"Modo da busca: {', '.join((*MODOS, MODO_DEGRADADO))}.",
+        help=f"Modo da busca: {', '.join((*MODOS, MODO_DEGRADADO))} (padrão: o da conversa).",
     ),
     recusar: list[str] = typer.Option(
         [], "--recusar", help="species_id já recusado (pode repetir)."
@@ -249,6 +313,8 @@ def avaliar(
         None, "--tsv", help="Onde gravar o relatório por caso (padrão: reports/avaliacao.tsv)."
     ),
     sugestoes: bool = typer.Option(False, "--sugestoes", help=AJUDA_SUGESTOES),
+    origem: list[str] = typer.Option([], "--origem", help=AJUDA_ORIGEM),
+    extrator: bool = typer.Option(False, "--extrator", help=AJUDA_EXTRATOR),
     escopo: bool = typer.Option(
         False,
         "--escopo",
@@ -274,6 +340,7 @@ def avaliar(
         falhar(str(e), 2)
     if uso:
         casos = [c for c in casos if c.uso == uso]
+    casos = _filtrar_origem(casos, origem)
 
     try:
         db = get_db()
@@ -281,6 +348,7 @@ def avaliar(
         if conferencia.inexistentes:
             falhar(f"espécies esperadas fora do registry: {', '.join(conferencia.inexistentes)}", 2)
         cache = criar_cache(settings) if any(m != DEGRADADO for m in modos) else None
+        casos, recusados = _com_extrator(settings, voc, regras, casos, extrator)
         sugeridas = None
         if sugestoes:
             sugestor = criar_sugestor(settings, voc, regras)
@@ -291,7 +359,17 @@ def avaliar(
                 f"sugestões: {llm.chamadas} chamada(s) ao LLM, "
                 f"{llm.tokens_entrada} + {llm.tokens_saida} tokens"
             )
-        av = rodar(db, casos, cache, ranking, regras, modos, conferencia.inalcancaveis, sugeridas)
+        av = rodar(
+            db,
+            casos,
+            cache,
+            ranking,
+            regras,
+            modos,
+            conferencia.inalcancaveis,
+            sugeridas,
+            recusados,
+        )
     except (PromptInvalido, MissingSettingError) as e:
         falhar(str(e), 2)
     except ErroLLM as e:
@@ -303,10 +381,12 @@ def avaliar(
 
     typer.echo(
         f"{len(casos)} casos · ranking {ranking.versao} · "
-        f"sugestões {'sim' if sugestoes else 'não'} · posições até {av.ate} · "
-        f"embedding: {av.chamadas} chamada(s), {av.tokens} tokens"
+        f"sugestões {'sim' if sugestoes else 'não'} · atributos {_de_onde(extrator)} · "
+        f"posições até {av.ate} · embedding: {av.chamadas} chamada(s), {av.tokens} tokens"
     )
     for linha in tabela(av):
+        typer.echo(linha)
+    for linha in linhas_intervalo(av):
         typer.echo(linha)
     if fora := relatorio_inalcancaveis(av):
         typer.echo(f"inalcançáveis (sem documento de busca): {', '.join(fora)}")
@@ -489,7 +569,15 @@ def simular_perguntas(
         "(simulacao.conflito) e 'não sei' (simulacao.nao_sei); ignora --ruido.",
     ),
     semente: int = typer.Option(0, "--semente", help="Semente do ruído."),
+    sementes: str | None = typer.Option(
+        None,
+        "--sementes",
+        help="Várias sementes, separadas por vírgula (ex.: 0,1,2): média, pior, melhor e "
+        "intervalo; ignora --semente.",
+    ),
     sugestoes: bool = typer.Option(False, "--sugestoes", help=AJUDA_SUGESTOES),
+    origem: list[str] = typer.Option([], "--origem", help=AJUDA_ORIGEM),
+    extrator: bool = typer.Option(False, "--extrator", help=AJUDA_EXTRATOR),
     tsv: Path | None = typer.Option(
         None, "--tsv", help="Onde gravar o relatório por caso (padrão: reports/simulacao.tsv)."
     ),
@@ -507,6 +595,8 @@ def simular_perguntas(
         falhar(str(e), 2)
     if uso:
         casos = [c for c in casos if c.uso == uso]
+    casos = _filtrar_origem(casos, origem)
+    lista_sementes = _ler_sementes(sementes) if sementes is not None else [semente]
 
     try:
         db = get_db()
@@ -515,14 +605,30 @@ def simular_perguntas(
             falhar(f"espécies esperadas fora do registry: {', '.join(conferencia.inexistentes)}", 2)
         casos = [c for c in casos if c.esperada not in conferencia.inalcancaveis]
         cache = criar_cache(settings)
+        casos, recusados = _com_extrator(settings, voc, regras, casos, extrator)
         sugeridas = None
         if sugestoes:
             sugestor = criar_sugestor(settings, voc, regras)
             indice = indice_da_base(db)
             sugeridas = {c.id: sugestor.especies(c.descricao, indice) for c in casos}
-        sims = simular(
-            db, casos, cache, ranking, voc, regras, conversa, sugeridas, ruido, semente, calibrado
-        )
+        por_semente = {
+            s: simular(
+                db,
+                casos,
+                cache,
+                ranking,
+                voc,
+                regras,
+                conversa,
+                sugeridas,
+                ruido,
+                s,
+                calibrado,
+                recusados,
+            )
+            for s in lista_sementes
+        }
+        sims = por_semente[lista_sementes[0]]
     except (PromptInvalido, MissingSettingError) as e:
         falhar(str(e), 2)
     except ErroLLM as e:
@@ -535,9 +641,14 @@ def simular_perguntas(
     typer.echo(
         f"{len(casos)} casos alcançáveis · ranking {ranking.versao} · conversa {conversa.versao} · "
         f"modo {conversa.busca.modo} · sugestões {'sim' if sugestoes else 'não'} · "
-        f"ruído {'calibrado' if calibrado else f'{ruido:g}'} · semente {semente} · "
+        f"ruído {'calibrado' if calibrado else f'{ruido:g}'} · "
+        f"semente(s) {', '.join(map(str, lista_sementes))} · atributos {_de_onde(extrator)} · "
         f"posições até {ranking.vetor.especies}"
     )
+    if len(lista_sementes) > 1:
+        for linha in tabela_sementes(por_semente):
+            typer.echo(linha)
+        typer.echo(f"detalhe da semente {lista_sementes[0]}:")
     for linha in tabela_simulacao(sims):
         typer.echo(linha)
     for linha in resumo_perguntas(sims):
@@ -547,8 +658,47 @@ def simular_perguntas(
     caminho = tsv or settings.REPORTS_DIR / "simulacao.tsv"
     caminho.parent.mkdir(parents=True, exist_ok=True)
     with caminho.open("w", encoding="utf-8", newline="") as fh:
-        csv.writer(fh, delimiter="\t", lineterminator="\n").writerows(linhas_tsv(sims))
+        linhas = linhas_tsv_sementes(por_semente) if len(lista_sementes) > 1 else linhas_tsv(sims)
+        csv.writer(fh, delimiter="\t", lineterminator="\n").writerows(linhas)
     typer.echo(f"relatório: {caminho}")
+
+
+@app.command()
+def comparar(
+    a: Path = typer.Argument(..., help="Relatório de referência (TSV do avaliar ou do simular)."),
+    b: Path = typer.Argument(..., help="Relatório da variante, com os mesmos casos."),
+    coluna: str | None = typer.Option(
+        None,
+        "--coluna",
+        help="Coluna da posição (padrão: pos_hibrido no avaliar, a última pos_<n> no simular).",
+    ),
+    k: int = typer.Option(3, "--k", min=1, help="Acerto = a esperada até a posição k."),
+    origem: list[str] = typer.Option([], "--origem", help="Só os casos desta origem."),
+) -> None:
+    """Diferença pareada do top k entre dois relatórios, com o intervalo por espécie.
+
+    A regra de adoção (plano_ciclo1.md §3.4): na calibração, a variante entra se o
+    intervalo da diferença ficar todo acima de zero.
+    """
+    filtro = (lambda linha: linha.get("origem") in origem) if origem else None
+    try:
+        acertos_a, col_a = ler_acertos(a, coluna, k, filtro)
+        acertos_b, col_b = ler_acertos(b, coluna, k, filtro)
+        resultado = diferenca_pareada(acertos_a, acertos_b)
+    except (OSError, ValueError, KeyError) as e:
+        falhar(str(e), 2)
+    typer.echo(f"A: {a} ({col_a}) · B: {b} ({col_b}) · top{k}")
+    typer.echo(f"A {resultado.a:.0%} · B {resultado.b:.0%}")
+    typer.echo(f"diferença B − A: {resultado.diferenca.formatar(sinal=True)}")
+    typer.echo(
+        f"casos que melhoraram em B: {resultado.entraram} · pioraram: {resultado.sairam}"
+        + (
+            f" · fora da comparação: {resultado.so_em_a} só em A, {resultado.so_em_b} só em B"
+            if resultado.so_em_a or resultado.so_em_b
+            else ""
+        )
+    )
+    typer.echo(decidir(resultado))
 
 
 SAIR = ("sair", "fim", "tchau")
@@ -862,11 +1012,18 @@ def revisar_fichas(
         falhar(str(e), 2)
     except PyMongoError as e:
         falhar(f"falha no MongoDB ({settings.MONGODB_URI}): {e}")
+    # Só a calibração: um caso de teste que vira correção de ficha deixa de medir
+    # generalização (planos/plano_ciclo1.md §3.2).
+    calibracao = casos_da_calibracao(casos)
     observacoes = [
         revisao.Observacao(c.id, c.esperada, c.atributos, c.autoria != "llm", c.descricao)
-        for c in casos
+        for c in calibracao
         if c.atributos.informados()
     ]
+    if fora := len(casos) - len(calibracao):
+        typer.echo(
+            f"{fora} caso(s) de teste fora da revisão (as fichas do teste ficam congeladas)."
+        )
     for arquivo in sorted((settings.REPORTS_DIR / "sessoes").glob("*.json")):
         texto = arquivo.read_text(encoding="utf-8")
         try:
@@ -1015,8 +1172,17 @@ def sortear_aves(
     refazer: bool = typer.Option(
         False, "--refazer", help="Sobrescreve o CSV existente (perde a revisão das fotos)."
     ),
+    excluir: list[Path] = typer.Option(
+        [],
+        "--excluir",
+        help="CSV com a coluna species_id cujas aves ficam de fora (pode repetir).",
+    ),
+    prefixo: str = typer.Option("S", "--prefixo", help="Código do formulário (S, T…)."),
+    formularios: int = typer.Option(
+        1, "--formularios", min=1, help="Em quantos formulários repartir (T1, T2…)."
+    ),
 ) -> None:
-    """Sorteia as aves e as fotos das sessões moderadas, fora da calibração."""
+    """Sorteia aves e fotos fora dos casos de avaliação (sessões ou teste reservado)."""
     from avesrag_assistant.avaliacao import sorteio
 
     settings = get_settings()
@@ -1028,21 +1194,26 @@ def sortear_aves(
     try:
         voc, regras = vocabulario.carregar()
         casos = carregar_casos(settings.AVALIACAO_DIR / "casos.yaml", voc, regras)
-    except (VocabularioInvalido, CasosInvalidos) as e:
+        excluidas = set().union(*(sorteio.ler_species_ids(p) for p in excluir))
+    except (VocabularioInvalido, CasosInvalidos, OSError, ValueError) as e:
         falhar(str(e), 2)
-    calibracao = {c.esperada for c in casos if c.uso == "calibracao"}
+    dos_casos = {c.esperada for c in casos}
     try:
-        especies = sorteio.carregar_especies(get_db(), calibracao)
+        especies = sorteio.carregar_especies(get_db(), dos_casos | excluidas)
     except PyMongoError as e:
         falhar(f"falha no MongoDB ({settings.MONGODB_URI}): {e}")
     sorteio.tercis(especies)
     por_faixa = {"comum": comum, "intermediaria": intermediaria, "pouco_conhecida": pouco}
     escolhidas = sorteio.sortear(especies, por_faixa, semente, max_familia)
-    caminho = sorteio.gravar_csv(escolhidas, destino)
+    caminho = sorteio.gravar_csv(escolhidas, destino, prefixo, formularios)
     typer.echo(
-        f"{len(especies)} espécies elegíveis (fora das {len(calibracao)} da calibração) · "
-        f"semente {semente} · {len(escolhidas)} sorteadas"
+        f"{len(especies)} espécies elegíveis (fora das {len(dos_casos)} dos casos e de "
+        f"{len(excluidas - dos_casos)} dos CSVs excluídos) · semente {semente} · "
+        f"{len(escolhidas)} sorteadas"
     )
-    for i, e in enumerate(escolhidas, start=1):
-        typer.echo(f"S{i:<3} {e.faixa:<16} {e.fotos_wikiaves:>6}  {e.nome} ({e.nome_cientifico})")
+    for formulario, ordem, e in sorteio.distribuir(escolhidas, formularios):
+        codigo = f"{prefixo}{formulario}.{ordem}" if formularios > 1 else f"{prefixo}{ordem}"
+        typer.echo(
+            f"{codigo:<6} {e.faixa:<16} {e.fotos_wikiaves:>6}  {e.nome} ({e.nome_cientifico})"
+        )
     typer.echo(f"lista: {caminho}")

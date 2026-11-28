@@ -20,6 +20,14 @@
 # g034, g042, g044) saíram; os gerados ficam só na calibração.
 # Inalcançáveis (incompletas, sem documento de busca): sp_crotophaga_ani,
 # sp_megarynchus_pitangua.
+# 28/11/2026 (planos/plano_ciclo1.md §3.1, opção 1): o teste passa a ser as 15 aves
+# dos formulários D, E e F (descrições de pessoas a partir de foto, p051 em diante,
+# ainda em coleta). Para a mesma espécie não ficar nos dois usos, os 21 casos que
+# essas espécies já tinham foram para o teste: c001–c003, g001–g003, g006, g007,
+# g016, g017, g019, g020, g036, g037, g040, g043 e f001–f005. O número oficial do
+# teste conta só os casos `origem: foto`; os outros ficam como referência. É um
+# teste otimista: 8 das 15 aves têm correção de curadoria anterior e quase todas são
+# muito conhecidas. As fichas das 15 ficam congeladas daqui em diante (§3.2).
 versao: "1.0"
 casos:
   - id: c001
@@ -27,7 +35,7 @@ casos:
     esperada: sp_pitangus_sulphuratus # bem-te-vi
     autoria: claude
     origem: memoria
-    uso: calibracao
+    uso: teste
     atributos:
       tamanho: [pequeno, medio]
       cores_por_parte: [{ parte: barriga, cor: amarelo }]
@@ -54,7 +62,7 @@ casos:
     esperada: sp_furnarius_rufus # joão-de-barro
     autoria: claude
     origem: memoria
-    uso: calibracao
+    uso: teste
     atributos:
       cores: [marrom]
       ambiente: [parque_jardim]
@@ -67,7 +75,7 @@ casos:
     esperada: sp_furnarius_rufus # joão-de-barro
     autoria: llm
     origem: llm
-    uso: calibracao
+    uso: teste
     atributos:
       cores: [marrom]
       ambiente: [parque_jardim]
@@ -79,7 +87,7 @@ casos:
     esperada: sp_pitangus_sulphuratus # bem-te-vi
     autoria: llm
     origem: llm
-    uso: calibracao
+    uso: teste
     atributos:
       tamanho: [medio]
       cores_por_parte:
@@ -95,7 +103,7 @@ casos:
     esperada: sp_ramphastos_toco # tucanuçu
     autoria: llm
     origem: llm
-    uso: calibracao
+    uso: teste
     atributos:
       tamanho: [grande]
       cores: [preto]
@@ -133,7 +141,7 @@ casos:
     esperada: sp_thraupis_sayaca # sanhaço-cinzento
     autoria: llm
     origem: llm
-    uso: calibracao
+    uso: teste
     atributos:
       tamanho: [pequeno]
       cores: [azul, cinza]
@@ -144,7 +152,7 @@ casos:
     esperada: sp_athene_cunicularia # coruja-buraqueira
     autoria: llm
     origem: llm
-    uso: calibracao
+    uso: teste
     atributos:
       tamanho: [pequeno]
       cores: [marrom, branco]
@@ -181,7 +189,7 @@ casos:
     esperada: sp_cariama_cristata # seriema
     autoria: llm
     origem: llm
-    uso: calibracao
+    uso: teste
     atributos:
       cores: [cinza, vermelho]
       cores_por_parte: [{ parte: pernas, cor: vermelho }]
@@ -195,7 +203,7 @@ casos:
     esperada: sp_sicalis_flaveola # canário-da-terra
     autoria: llm
     origem: llm
-    uso: calibracao
+    uso: teste
     atributos:
       cores: [amarelo, laranja]
       cores_por_parte: [{ parte: cabeca, cor: laranja }]
@@ -207,7 +215,7 @@ casos:
     esperada: sp_turdus_rufiventris # sabiá-laranjeira
     autoria: llm
     origem: llm
-    uso: calibracao
+    uso: teste
     atributos:
       cores_por_parte:
         - { parte: dorso, cor: marrom }
@@ -222,7 +230,7 @@ casos:
     esperada: sp_colaptes_campestris # pica-pau-do-campo
     autoria: llm
     origem: llm
-    uso: calibracao
+    uso: teste
     atributos:
       ambiente: [pasto_plantacao]
       onde_estava: [chao]
@@ -353,7 +361,7 @@ casos:
     esperada: sp_pitangus_sulphuratus # bem-te-vi
     autoria: llm
     origem: llm
-    uso: calibracao
+    uso: teste
     atributos:
       ambiente: [parque_jardim]
       o_que_fazia: [cacando_em_voo]
@@ -363,7 +371,7 @@ casos:
     esperada: sp_thraupis_sayaca # sanhaço-cinzento
     autoria: llm
     origem: llm
-    uso: calibracao
+    uso: teste
     atributos:
       cores: [azul]
       ambiente: [parque_jardim]
@@ -395,7 +403,7 @@ casos:
     esperada: sp_athene_cunicularia # coruja-buraqueira
     autoria: llm
     origem: llm
-    uso: calibracao
+    uso: teste
     atributos:
       ambiente: [area_urbana]
       onde_estava: [chao]
@@ -418,7 +426,7 @@ casos:
     esperada: sp_colaptes_campestris # pica-pau-do-campo
     autoria: llm
     origem: llm
-    uso: calibracao
+    uso: teste
     atributos:
       cores: [bege, preto, vermelho]
       cores_por_parte: [{ parte: cabeca, cor: vermelho }]
@@ -432,7 +440,7 @@ casos:
     esperada: sp_pitangus_sulphuratus # bem-te-vi
     autoria: fumaca
     origem: memoria
-    uso: calibracao
+    uso: teste
     atributos:
       cores_por_parte: [{ parte: barriga, cor: amarelo }]
       marcas: [sobrancelha]
@@ -442,7 +450,7 @@ casos:
     esperada: sp_ramphastos_toco # tucanuçu
     autoria: fumaca
     origem: memoria
-    uso: calibracao
+    uso: teste
     atributos:
       bico: { comprimento: muito_longo }
 
@@ -461,7 +469,7 @@ casos:
     esperada: sp_rhea_americana # ema
     autoria: fumaca
     origem: memoria
-    uso: calibracao
+    uso: teste
     atributos:
       tamanho: [grande]
       ambiente: [cerrado_campo]
@@ -472,7 +480,7 @@ casos:
     esperada: sp_furnarius_rufus # joão-de-barro
     autoria: fumaca
     origem: memoria
-    uso: calibracao
+    uso: teste
     atributos:
       ambiente: [parque_jardim]
       onde_estava: [chao]

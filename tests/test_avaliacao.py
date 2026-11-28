@@ -113,6 +113,22 @@ def test_rodar_so_degradado_dispensa_o_cache(casos, ranking, vocab_regras):
     assert av.resultados[0].posicoes == {"degradado": 2}
 
 
+def test_rodar_recusados_pelo_extrator_contam_como_erro(casos, ranking, vocab_regras):
+    av = rodar(
+        BancoFalso(DOCS, FICHAS),
+        casos,
+        None,
+        ranking,
+        vocab_regras[1],
+        ["degradado"],
+        recusados=frozenset({casos[0].id}),
+    )
+    assert av.resultados[0].posicoes == {"degradado": None}
+    assert av.resultados[0].primeiras == {"degradado": []}
+    normal = rodar(BancoFalso(DOCS, FICHAS), casos, None, ranking, vocab_regras[1], ["degradado"])
+    assert [r.posicoes for r in av.resultados[1:]] == [r.posicoes for r in normal.resultados[1:]]
+
+
 def test_rodar_modo_desconhecido(casos, ranking, vocab_regras):
     with pytest.raises(ValueError, match="modos desconhecidos"):
         rodar(BancoFalso(DOCS, FICHAS), casos, None, ranking, vocab_regras[1], ["outro"])

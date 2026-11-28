@@ -14,6 +14,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+from avesrag_assistant.avaliacao.protocolo import acerto, intervalo_por_especie
 from avesrag_assistant.avaliacao.rodar import Avaliacao, ResultadoCaso
 
 TOPS = (1, 3, 10)
@@ -59,6 +60,27 @@ def tabela(av: Avaliacao) -> list[str]:
             m = metricas([r.posicoes[modo] for r in av.resultados if filtro(r)])
             tops = "".join(f" {m.tops[k]:>6.0%}" for k in TOPS)
             linhas.append(f"{modo:<14} {grupo:<12} {m.n:>3}{tops} {_fmt_mediana(m, av.ate):>8}")
+    return linhas
+
+
+# Grupos do intervalo: os da tabela e as descrições de pessoas a partir de foto (o número
+# oficial do teste, plano_ciclo1.md §9.1).
+GRUPOS_INTERVALO: dict[str, Callable[[ResultadoCaso], bool]] = {
+    **GRUPOS,
+    "teste_foto": lambda r: r.alcancavel and r.caso.uso == "teste" and r.caso.origem == "foto",
+}
+
+
+def linhas_intervalo(av: Avaliacao, k: int = 3) -> list[str]:
+    """O top k de cada modo e grupo com o intervalo de 95% por bootstrap por espécie."""
+    linhas = []
+    for modo in av.modos:
+        for grupo, filtro in GRUPOS_INTERVALO.items():
+            valores = [
+                (r.caso.esperada, acerto(r.posicoes[modo], k)) for r in av.resultados if filtro(r)
+            ]
+            if (ic := intervalo_por_especie(valores)) is not None:
+                linhas.append(f"{modo:<14} {grupo:<12} top{k} {ic.formatar()}")
     return linhas
 
 

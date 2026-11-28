@@ -2,12 +2,16 @@
 
 import csv
 
+import pytest
+
 from avesrag_assistant.avaliacao.sorteio import (
     Especie,
     Foto,
+    distribuir,
     fotos_elegiveis,
     gravar_csv,
     id_da_foto,
+    ler_species_ids,
     sortear,
     tercis,
 )
@@ -77,12 +81,72 @@ def test_gravar_csv_e_ler_na_pagina(tmp_path):
     assert list(aves) == ["S1"] and aves["S1"].species_id == "sp_x"
 
 
+def test_distribuir_mistura_as_faixas_entre_os_formularios(tmp_path):
+    escolhidas = []
+    for i, faixa in enumerate(["comum"] * 6 + ["intermediaria"] * 5 + ["pouco_conhecida"] * 4):
+        e = _especie(f"sp_{i:02}", 1000)
+        e.faixa = faixa
+        escolhidas.append(e)
+    saida = distribuir(escolhidas, 3)
+    por_formulario = {f: [e.faixa for g, _, e in saida if g == f] for f in (1, 2, 3)}
+    assert [len(v) for v in por_formulario.values()] == [5, 5, 5]
+    assert all(v.count("comum") == 2 for v in por_formulario.values())
+    assert all("pouco_conhecida" in v for v in por_formulario.values())
+    path = gravar_csv(escolhidas, tmp_path / "teste.csv", "T", 3)
+    linhas = list(csv.DictReader(path.open(encoding="utf-8")))
+    assert {linha["formulario"] for linha in linhas} == {"T1", "T2", "T3"}
+    assert [linha["ordem"] for linha in linhas if linha["formulario"] == "T2"] == list("12345")
+
+
+def test_ler_species_ids_para_excluir(tmp_path):
+    bom = tmp_path / "a.csv"
+    bom.write_text("formulario,species_id\nD,sp_a\nD, sp_b \nD,\n", encoding="utf-8")
+    assert ler_species_ids(bom) == {"sp_a", "sp_b"}
+    ruim = tmp_path / "b.csv"
+    ruim.write_text("formulario,nome\nD,ave\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="species_id"):
+        ler_species_ids(ruim)
+
+
 def test_csv_real_das_sessoes():
     from avesrag_assistant.settings import ROOT_DIR
 
     aves = carregar_aves(ROOT_DIR / "avaliacao" / "especies_sessoes.csv")
     assert len(aves) == 20
     assert all(a.foto_url.startswith("https://inaturalist-open-data") for a in aves.values())
+
+
+def test_teste_e_as_aves_dos_formularios_d_e_f(vocab_regras):
+    """O teste são as 15 aves de D, E e F (`especie_formulario_v2.csv`), e nenhuma delas
+    fica na calibração (plano_ciclo1.md §3.1, opção 1)."""
+    from avesrag_assistant.avaliacao.casos import carregar_casos
+    from avesrag_assistant.avaliacao.sorteio import ler_species_ids
+    from avesrag_assistant.settings import ROOT_DIR
+
+    pasta = ROOT_DIR / "avaliacao"
+    def_ = ler_species_ids(pasta / "especie_formulario_v2.csv")
+    assert len(def_) == 15
+    casos = carregar_casos(pasta / "casos.yaml", *vocab_regras)
+    assert not def_ & {c.esperada for c in casos if c.uso == "calibracao"}
+    assert {c.esperada for c in casos if c.uso == "teste"} <= def_
+    assert not def_ & ler_species_ids(pasta / "especies_formulario.csv")  # A, B e C
+
+
+def test_aves_da_rodada_futura_fora_de_tudo(vocab_regras):
+    """As 15 aves sorteadas para uma rodada futura de teste (T1 a T3) nunca nos casos,
+    nas sessões ou nos formulários A a F."""
+    from avesrag_assistant.avaliacao.casos import carregar_casos
+    from avesrag_assistant.avaliacao.sorteio import ler_species_ids
+    from avesrag_assistant.settings import ROOT_DIR
+
+    pasta = ROOT_DIR / "avaliacao"
+    futura = ler_species_ids(pasta / "especies_rodada_futura.csv")
+    assert len(futura) == 15
+    casos = carregar_casos(pasta / "casos.yaml", *vocab_regras)
+    assert not futura & {c.esperada for c in casos}
+    assert not futura & ler_species_ids(pasta / "especies_sessoes.csv")
+    assert not futura & ler_species_ids(pasta / "especies_formulario.csv")
+    assert not futura & ler_species_ids(pasta / "especie_formulario_v2.csv")
 
 
 def test_aves_das_sessoes_fora_da_calibracao(vocab_regras):

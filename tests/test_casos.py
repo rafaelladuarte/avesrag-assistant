@@ -30,7 +30,17 @@ def _arquivo(tmp_path, casos, texto=None):
 def test_casos_reais_carregam(vocab_regras):
     casos = carregar_casos(ROOT_DIR / "avaliacao" / "casos.yaml", *vocab_regras)
     assert len(casos) >= 30
-    assert {c.uso for c in casos} == {"calibracao", "teste"}
+    # O teste fica vazio até os casos reservados (t001…) entrarem (plano_ciclo1.md §3.1).
+    assert "calibracao" in {c.uso for c in casos}
+    assert {c.uso for c in casos} <= {"calibracao", "teste"}
+
+
+def test_so_a_calibracao_orienta_a_curadoria(tmp_path, vocab_regras):
+    from avesrag_assistant.avaliacao.casos import casos_da_calibracao
+
+    teste = {**CASO, "id": "t001", "esperada": "sp_outra", "uso": "teste"}
+    casos = carregar_casos(_arquivo(tmp_path, [CASO, teste]), *vocab_regras)
+    assert [c.id for c in casos_da_calibracao(casos)] == [CASO["id"]]
 
 
 def test_caso_sem_atributos(tmp_path, vocab_regras):

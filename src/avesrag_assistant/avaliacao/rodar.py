@@ -60,7 +60,10 @@ def rodar(
     modos: Sequence[str] = MODOS_AVALIACAO,
     inalcancaveis: frozenset[str] = frozenset(),
     sugeridas: Mapping[str, Sequence[str]] | None = None,
+    recusados: frozenset[str] = frozenset(),
 ) -> Avaliacao:
+    """`recusados`: casos que o `c01` marcou como fora do escopo (`--extrator`); ficam sem
+    posição em todos os modos, como erro, porque o sistema real recusaria a mensagem."""
     desconhecidos = [m for m in modos if m not in MODOS_AVALIACAO]
     if desconhecidos:
         raise ValueError(f"modos desconhecidos: {desconhecidos} (use {MODOS_AVALIACAO})")
@@ -81,6 +84,11 @@ def rodar(
             descricao=caso.descricao, atributos=caso.atributos, recusadas=[]
         )
         res = ResultadoCaso(caso=caso, alcancavel=caso.esperada not in inalcancaveis)
+        if caso.id in recusados:
+            res.posicoes = dict.fromkeys(modos)
+            res.primeiras = {m: [] for m in modos}
+            av.resultados.append(res)
+            continue
         for modo in modos:
             if modo == DEGRADADO:
                 candidatas = buscar_degradado(db, consulta, ranking, regras_bico, k=ate)
