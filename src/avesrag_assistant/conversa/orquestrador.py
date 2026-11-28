@@ -129,17 +129,45 @@ def _normalizar(texto: str) -> str:
     return re.sub(r"[^a-z0-9 ]", " ", sem_acento.lower()).strip()
 
 
+# "1ª" e "1º" chegam aqui como "1a" e "1o" (`_normalizar` tira o sinal do ordinal).
+ORDINAIS = {
+    "primeira": 1,
+    "primeiro": 1,
+    "1a": 1,
+    "1o": 1,
+    "segunda": 2,
+    "segundo": 2,
+    "2a": 2,
+    "2o": 2,
+    "terceira": 3,
+    "terceiro": 3,
+    "3a": 3,
+    "3o": 3,
+}
+
+
 def ler_confirmacao(texto: str) -> int | str | None:
-    """1, 2 ou 3 (a candidata), "nao", "sim" (sem dizer qual) ou None (não entendi)."""
+    """1, 2 ou 3 (a candidata), "nao", "sim" (sem dizer qual) ou None (não entendi).
+
+    A negação vem antes do número (plano_ciclo0.md §3.2): "nenhuma" em qualquer
+    posição recusa as 3, mesmo em "nenhuma das 3"; "não" junto com um número ("não
+    é a 1") não diz qual é nem que não é nenhuma, então pede de novo.
+    """
     palavras = _normalizar(texto).split()
     if not palavras:
         return None
-    numeros = [int(p) for p in palavras if p.isdigit()]
-    if len(numeros) == 1 and 1 <= numeros[0] <= APRESENTADAS:
-        return numeros[0]
-    if palavras[0] in ("nao", "n", "nenhuma", "nenhum"):
+    if "nenhuma" in palavras or "nenhum" in palavras:
         return "nao"
-    if palavras[0] in ("sim", "s", "e", "isso"):
+    numeros = {int(p) for p in palavras if p.isdigit()} | {
+        ORDINAIS[p] for p in palavras if p in ORDINAIS
+    }
+    negou = palavras[0] in ("nao", "n") or "nao" in palavras
+    if negou:
+        return None if numeros else "nao"
+    if len(numeros) == 1:
+        (numero,) = numeros
+        return numero if 1 <= numero <= APRESENTADAS else None
+    if not numeros and palavras[0] in ("sim", "s", "e", "isso"):
         return "sim"
     return None
 

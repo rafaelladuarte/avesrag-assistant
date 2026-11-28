@@ -11,10 +11,10 @@ Assistente que identifica aves do Cerrado a partir de uma descrição em texto (
 | Marco | Entrega | Situação |
 | --- | --- | --- |
 | Assistant 1 | retriever (busca vetorial + reordenação por atributos) e conjunto de avaliação | concluído |
-| Assistant 2 | extrator de atributos, sugestões de espécies, perguntas e orquestrador, pela linha de comando; página local para sessões moderadas | implementado; falta o teste com pessoas |
+| Assistant 2 | extrator de atributos, sugestões de espécies, perguntas e orquestrador, pela linha de comando; página local para sessões moderadas | implementado; o teste com pessoas é o beta fechado |
 | Assistant 3 | geocodificação, eBird como bônus no ranking e redator da resposta | — |
-| Assistant 4 | API FastAPI, guardrails e sessões | — |
-| Assistant 5 | página web | — |
+| Assistant 4 | API FastAPI, guardrails e sessões | parcial: API do beta fechado por convite, limites de uso, sessões no MongoDB com TTL, guardrails de entrada (tamanho, injeção, moderação, escopo) e a saída do `c02` conferida; falta a saída do redator `c03` |
+| Assistant 5 | página web | enxuto: conversa, cartões com foto e crédito, Explorar aves, ficha da espécie, créditos, privacidade e a curadoria das fichas por convite |
 
 ## Como funciona
 
@@ -67,6 +67,13 @@ poetry run avesrag-assistant conversar                                  # no ter
 poetry run avesrag-assistant avaliar --uso calibracao --modo hibrido --sugestoes
 poetry run avesrag-assistant simular --uso calibracao --sugestoes --calibrado   # perguntas, usuário simulado
 
+# Beta fechado: API e página (só 127.0.0.1; túnel por fora)
+poetry run avesrag-assistant convite criar <nome> [--curadoria]   # o token aparece uma vez só
+poetry run avesrag-assistant servir [--porta 8000] [--sessoes mongo|arquivo]
+poetry run avesrag-assistant pausa ligar|desligar|estado             # tira o beta do ar sem derrubar o servidor
+poetry run avesrag-assistant guardrails     # teste adversarial da API (avaliacao/guardrails.yaml)
+poetry run avesrag-assistant revisar-fichas # fichas para revisão manual → avaliacao/revisao_fichas.csv
+
 # Teste com pessoas: o beta (as sessões moderadas foram encerradas em 27/11)
 poetry run avesrag-assistant moderar        # página em http://127.0.0.1:8765/
 poetry run avesrag-assistant sessoes        # resultado das sessões moderadas (encerradas em 27/11)
@@ -91,7 +98,7 @@ Top 3 das 50 descrições escritas por pessoas (formulários), com a espécie ce
 | + 3 perguntas, usuário simulado sem erro | 70% |
 | + 3 perguntas, usuário simulado com os erros dos formulários | 56% |
 
-Esses casos foram usados para ajustar o ranking e as perguntas; o teste é feito com sessões moderadas, com outras aves. A meta do piloto (a espécie certa entre as 3 primeiras em 70% das descrições) vale para o sistema completo, com o eBird.
+Esses casos foram usados para ajustar o ranking e as perguntas, então os números são otimistas. As 18 sessões moderadas de 24/11, com outras aves e antes das correções das fichas, acertaram 22%. Depois da revisão das fichas e do bico medido (28/11), a calibração ficou em 50% sem perguntas. A meta do piloto (a espécie certa entre as 3 primeiras em 70% das descrições) vai ser medida num conjunto de teste reservado, com aves e fotos fora da calibração.
 
 ## Configuração
 

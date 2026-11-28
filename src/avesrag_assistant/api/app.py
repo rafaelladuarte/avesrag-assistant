@@ -9,6 +9,7 @@ sessão tem a sua trava, então duas mensagens da mesma sessão não correm junt
 from __future__ import annotations
 
 import logging
+import re
 import secrets
 import threading
 from collections.abc import Callable, Mapping
@@ -63,6 +64,11 @@ class ErroApi(Exception):
 
 class CorpoMensagem(BaseModel):
     texto: Any = None
+    # Gerado pela página a cada mensagem e repetido no "Tentar de novo" (plano_ciclo0.md §3.4).
+    id: Any = None
+
+
+ID_MENSAGEM = re.compile(r"[A-Za-z0-9_-]{8,64}")
 
 
 class CorpoCorrecao(BaseModel):
@@ -182,11 +188,20 @@ def criar_app(
         )
 
     def _teto_diario() -> None:
+        """Barra a mensagem quando as chamadas ao LLM de hoje chegaram ao teto (Q2).
+
+        Com o `uso_diario`, o total vem do que já foi gravado no dia: vale entre
+        reinícios (arquivo) e entre instâncias (MongoDB, na Vercel). O uso é gravado no
+        fim de cada mensagem, então as que estão em andamento ao mesmo tempo podem
+        passar um pouco do teto; o alerta de gasto da OpenAI (P2) é o limite real.
+        Sem `uso_diario`, conta pelo contador do processo.
+        """
         hoje = dia_atual()
+        gravadas = uso_diario.hoje()["chamadas_llm"] if uso_diario is not None else None
         with base_trava:
             if base_dia["dia"] != hoje:
                 base_dia.update(dia=hoje, llm=contador.llm, avisado=False)
-            usadas = contador.llm - base_dia["llm"]
+            usadas = gravadas if gravadas is not None else contador.llm - base_dia["llm"]
             if usadas >= lim.chamadas_llm_por_dia:
                 raise ErroApi(429, textos.limite_diario)
             if usadas >= 0.8 * lim.chamadas_llm_por_dia and not base_dia["avisado"]:
@@ -250,7 +265,14 @@ def criar_app(
     def mensagem(
         sessao: str, corpo: CorpoMensagem, convite: str = Depends(convite_atual)
     ) -> dict[str, Any]:
+        id_mensagem = corpo.id
+        if id_mensagem is not None and (
+            not isinstance(id_mensagem, str) or not ID_MENSAGEM.fullmatch(id_mensagem)
+        ):
+            raise ErroApi(400, textos.erro)
         e = _sessao_do_convite(sessao, convite)
+        if id_mensagem is not None and e.ultima_mensagem_id == id_mensagem:
+            return _visao(e)  # já processada: não conta limite nem chama ninguém de novo
         try:
             texto = limpar_entrada(
                 corpo.texto,
@@ -275,16 +297,23 @@ def criar_app(
                 raise ErroApi(400, textos.moderacao)
         except ModeracaoIndisponivel:  # falha fechada (P3d): sem checagem, a mensagem não passa
             raise ErroApi(503, textos.moderacao_indisponivel) from None
-        return _processar(sessao, convite, texto)
+        return _processar(sessao, convite, texto, id_mensagem)
 
-    def _processar(sessao: str, convite: str, texto: str) -> dict[str, Any]:
+    def _processar(
+        sessao: str, convite: str, texto: str, id_mensagem: str | None = None
+    ) -> dict[str, Any]:
         def rodar() -> dict[str, Any]:
             with trava_da(sessao):
                 e = _sessao_do_convite(sessao, convite)  # relê: a trava garante a ordem
+                if id_mensagem is not None and e.ultima_mensagem_id == id_mensagem:
+                    # A primeira tentativa terminou enquanto esta esperava a trava.
+                    return _visao(e)
                 antes = (contador.llm, contador.embeddings)
                 orquestrador = Orquestrador(servicos, e)
                 orquestrador.processar(texto)
                 e = orquestrador.estado
+                if id_mensagem is not None:
+                    e.ultima_mensagem_id = id_mensagem
                 e.chamadas_llm += max(contador.llm - antes[0], 0)
                 e.chamadas_embedding += max(contador.embeddings - antes[1], 0)
                 repositorio.salvar(e)

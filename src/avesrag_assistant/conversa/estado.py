@@ -76,6 +76,9 @@ class EstadoConversa(_Base):
     chamadas_llm: int = 0
     chamadas_embedding: int = 0
     voto: Literal["ajudou", "nao_ajudou"] | None = None
+    # O id que a página mandou com a última mensagem processada: a repetição do mesmo id
+    # (o "Tentar de novo" depois de um 504) devolve a conversa sem processar de novo (Q4).
+    ultima_mensagem_id: str | None = None
     criada_em: datetime = Field(default_factory=agora)
     atualizada_em: datetime = Field(default_factory=agora)
 

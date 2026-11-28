@@ -32,7 +32,7 @@
     local: "",
     ocupado: false,
     etapa: 0, // etapa do indicador de espera
-    erro: null, // { texto, repetir }
+    erro: null, // { texto, repetir: { texto, id } da mensagem a reenviar, ou null }
   };
   var timers = [];
 
@@ -132,9 +132,18 @@
 
   // -- ações --------------------------------------------------------------------
 
-  function enviar(texto) {
+  // Um id por mensagem: o "Tentar de novo" repete o mesmo, e a API não processa duas vezes
+  // a mensagem que chegou mas demorou (planos/plano_ciclo0.md §3.4).
+  function idMensagem() {
+    var bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    return Array.prototype.map.call(bytes, function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+  }
+
+  function enviar(texto, id) {
     texto = (texto || "").trim();
     if (!texto || estado.ocupado) return;
+    id = id || idMensagem();
     estado.ocupado = true;
     estado.erro = null;
     estado.tela = "conversa";
@@ -156,8 +165,8 @@
           return v.id;
         });
     passo
-      .then(function (id) {
-        return api("POST", "/api/sessoes/" + encodeURIComponent(id) + "/mensagens", { texto: texto });
+      .then(function (sessaoId) {
+        return api("POST", "/api/sessoes/" + encodeURIComponent(sessaoId) + "/mensagens", { texto: texto, id: id });
       })
       .then(function (v) {
         estado.visao = v;
@@ -169,7 +178,7 @@
           estado.visao = null;
           estado.tela = "inicio";
         }
-        estado.erro = { texto: e.message, repetir: e.status === 404 ? null : texto };
+        estado.erro = { texto: e.message, repetir: e.status === 404 ? null : { texto: texto, id: id } };
         if (estado.visao && estado.visao.mensagens.length && estado.visao.mensagens.slice(-1)[0].papel === "usuario") {
           estado.visao.mensagens.pop(); // a mensagem não chegou: sai da tela, vai para o campo
           estado.rascunho = texto;
@@ -365,7 +374,7 @@
       el(
         "div",
         { class: "acoes" },
-        e.repetir ? el("button", { class: "botao botao-pequeno", type: "button", onclick: function () { enviar(e.repetir); } }, "Tentar de novo") : null,
+        e.repetir ? el("button", { class: "botao botao-pequeno", type: "button", onclick: function () { enviar(e.repetir.texto, e.repetir.id); } }, "Tentar de novo") : null,
         el("button", { class: "link-botao", type: "button", onclick: novaConversa }, "Começar de novo")
       )
     );

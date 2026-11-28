@@ -647,6 +647,72 @@ def test_teto_diario_de_chamadas_ao_llm(montar):
     assert r.status_code == 429 and "limite de uso de hoje" in r.json()["erro"]
 
 
+class UsoFixo:
+    """Uso diário com as chamadas de hoje já gravadas (outra instância, ou antes do reinício)."""
+
+    def __init__(self, chamadas_llm):
+        self.chamadas_llm = chamadas_llm
+        self.registros = []
+
+    def registrar(self, **valores):
+        self.registros.append(valores)
+        self.chamadas_llm += valores.get("chamadas_llm", 0)
+
+    def hoje(self):
+        return {"sessoes": 0, "mensagens": 0, "chamadas_llm": self.chamadas_llm}
+
+
+def test_teto_diario_vem_do_uso_gravado_e_nao_do_processo(montar, vocab_regras):
+    chamadas = []
+
+    class ExtratorContando(ExtratorFalso):
+        def extrair(self, *a, **k):
+            chamadas.append(a[0])
+            return super().extrair(*a, **k)
+
+    m = montar(uso=UsoFixo(5), extrator=ExtratorContando(vocab_regras), chamadas_llm_por_dia=5)
+    _entrar(m)
+    sessao = _abrir(m)  # o contador deste processo está em zero
+    r = _msg(m, sessao, "uma ave pequena")
+    assert r.status_code == 429 and "limite de uso de hoje" in r.json()["erro"]
+    assert chamadas == []  # barrada antes do orquestrador
+
+
+def test_teto_diario_vale_entre_instancias(montar, vocab_regras):
+    contadores = []
+
+    class ExtratorGastando(ExtratorFalso):
+        def extrair(self, *a, **k):
+            contadores[-1].mais_llm()
+            contadores[-1].mais_llm()
+            return super().extrair(*a, **k)
+
+    uso = UsoFixo(0)  # o mesmo armazenamento para as duas (o MongoDB, na Vercel)
+    a = montar(uso=uso, extrator=ExtratorGastando(vocab_regras), chamadas_llm_por_dia=3)
+    contadores.append(a.contador)
+    _entrar(a)
+    assert _msg(a, _abrir(a), "uma ave pequena").status_code == 200
+    assert uso.chamadas_llm == 2
+    b = montar(uso=uso, extrator=ExtratorGastando(vocab_regras), chamadas_llm_por_dia=3)
+    contadores.append(b.contador)
+    _entrar(b, "bia")  # o arquivo de convites é o mesmo das duas
+    sessao = _abrir(b)
+    assert _msg(b, sessao, "uma ave pequena").status_code == 200  # 2 < 3: passa
+    r = _msg(b, sessao, "amarela")  # 4 ≥ 3, somando a outra instância
+    assert r.status_code == 429 and "limite de uso de hoje" in r.json()["erro"]
+
+
+def test_teto_diario_sobrevive_ao_reinicio(montar, tmp_path):
+    from avesrag_assistant.api.uso_diario import UsoDiario
+
+    arquivo = tmp_path / "uso.tsv"
+    UsoDiario(arquivo, dia=lambda: "2026-11-25").registrar(chamadas_llm=5)
+    m = montar(uso=UsoDiario(arquivo, dia=lambda: "2026-11-25"), chamadas_llm_por_dia=5)
+    _entrar(m)
+    r = _msg(m, _abrir(m), "uma ave pequena")
+    assert r.status_code == 429 and "limite de uso de hoje" in r.json()["erro"]
+
+
 def test_limitador_dia_e_janela():
     dia = ["a"]
     tempo = [0.0]
@@ -691,6 +757,111 @@ def test_tempo_limite_devolve_504(montar, vocab_regras):
     r = _msg(m, sessao, "uma ave pequena")
     liberar.set()
     assert r.status_code == 504 and "Demorei demais" in r.json()["erro"]
+
+
+class ExtratorContado(ExtratorFalso):
+    def __init__(self, vocab_regras, esperar=None):
+        super().__init__(vocab_regras)
+        self.esperar = esperar
+
+    def extrair(self, *a, **k):
+        if self.esperar is not None:
+            self.esperar.wait(5)
+        return super().extrair(*a, **k)
+
+
+def _msg_id(m, sessao, texto, id_mensagem):
+    return m.cliente.post(
+        f"/api/sessoes/{sessao}/mensagens", json={"texto": texto, "id": id_mensagem}
+    )
+
+
+def test_mesmo_id_nao_processa_duas_vezes(montar, vocab_regras):
+    extrator = ExtratorContado(vocab_regras)
+    m = montar(extrator=extrator, mensagens_por_convite_por_dia=2)
+    _entrar(m)
+    sessao = _abrir(m)
+    primeira = _msg_id(m, sessao, "uma ave pequena", "msg-00000001")
+    segunda = _msg_id(m, sessao, "uma ave pequena", "msg-00000001")
+    assert primeira.status_code == segunda.status_code == 200
+    assert primeira.json() == segunda.json()
+    assert len(extrator.chamadas) == 1
+    assert len([x for x in m.repo.carregar(sessao).mensagens if x.papel == "usuario"]) == 1
+    # A repetição não contou no limite do dia: ainda cabe uma mensagem nova.
+    assert _msg_id(m, sessao, "amarela", "msg-00000002").status_code == 200
+
+
+def test_ids_diferentes_com_o_mesmo_texto_sao_processados(montar, vocab_regras):
+    extrator = ExtratorContado(vocab_regras)
+    m = montar(extrator=extrator)
+    _entrar(m)
+    sessao = _abrir(m)
+    assert _msg_id(m, sessao, "uma ave pequena", "msg-00000001").status_code == 200
+    assert _msg_id(m, sessao, "uma ave pequena", "msg-00000002").status_code == 200
+    assert len(extrator.chamadas) == 2
+
+
+def test_tentar_de_novo_depois_do_504_nao_repete_a_mensagem(montar, vocab_regras):
+    liberar = threading.Event()
+    extrator = ExtratorContado(vocab_regras, esperar=liberar)
+    m = montar(extrator=extrator, tempo_limite_segundos=0.05)
+    _entrar(m)
+    sessao = _abrir(m)
+    r = _msg_id(m, sessao, "uma ave pequena", "msg-00000001")
+    assert r.status_code == 504
+    liberar.set()  # a primeira tentativa termina sozinha, depois do 504
+    for _ in range(100):  # espera a thread da primeira gravar
+        if m.repo.carregar(sessao).ultima_mensagem_id == "msg-00000001":
+            break
+        threading.Event().wait(0.02)
+    r = _msg_id(m, sessao, "uma ave pequena", "msg-00000001")
+    assert r.status_code == 200
+    assert len(extrator.chamadas) == 1
+    assert len([x for x in m.repo.carregar(sessao).mensagens if x.papel == "usuario"]) == 1
+
+
+def test_repeticao_que_chega_durante_a_primeira_espera_a_trava(montar, vocab_regras):
+    liberar = threading.Event()
+    extrator = ExtratorContado(vocab_regras, esperar=liberar)
+    m = montar(extrator=extrator, tempo_limite_segundos=2)
+    _entrar(m)
+    sessao = _abrir(m)
+    respostas = {}
+
+    def mandar(nome):
+        respostas[nome] = _msg_id(m, sessao, "uma ave pequena", "msg-00000001")
+
+    a = threading.Thread(target=mandar, args=("a",))
+    a.start()
+    for _ in range(100):  # a primeira já está dentro do orquestrador, com a trava
+        if extrator.chamadas:
+            break
+        threading.Event().wait(0.01)
+    b = threading.Thread(target=mandar, args=("b",))
+    b.start()
+    threading.Event().wait(0.1)
+    liberar.set()
+    a.join(5)
+    b.join(5)
+    assert respostas["a"].status_code == respostas["b"].status_code == 200
+    assert len(extrator.chamadas) == 1
+
+
+@pytest.mark.parametrize("id_mensagem", ["curto", "com espaço 12345", 12345678, "x" * 65])
+def test_id_de_mensagem_fora_do_padrao(montar, id_mensagem):
+    m = montar()
+    _entrar(m)
+    r = _msg_id(m, _abrir(m), "uma ave pequena", id_mensagem)
+    assert r.status_code == 400
+
+
+def test_sessao_gravada_antes_do_id_continua_lendo(tmp_path):
+    from avesrag_assistant.conversa import estado as estados
+
+    antigo = estados.EstadoConversa(id="abc123").model_dump(mode="json")
+    del antigo["ultima_mensagem_id"]
+    e = estados.EstadoConversa.model_validate(antigo)
+    assert e.ultima_mensagem_id is None
 
 
 def test_uso_da_sessao_conta_as_chamadas(montar, vocab_regras):

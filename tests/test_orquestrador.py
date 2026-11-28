@@ -357,10 +357,47 @@ def test_sugestoes_entram_na_busca(montar):
         ("4", None),
         ("1 ou 2", None),
         ("", None),
+        # A negação vem antes do número (plano_ciclo0.md §3.2).
+        ("não, nenhuma das 3", "nao"),
+        ("nao e nenhuma das 3", "nao"),
+        ("nenhuma das três", "nao"),
+        ("não é a 1", None),
+        ("é a 2, não a 1", None),
+        ("n", "nao"),
+        # Ordinais.
+        ("a segunda", 2),
+        ("é a primeira", 1),
+        ("a 3ª", 3),
+        ("terceiro", 3),
+        ("sim, a 2", 2),
+        ("a primeira ou a segunda", None),
     ],
 )
 def test_ler_confirmacao(texto, esperado):
     assert ler_confirmacao(texto) == esperado
+
+
+def test_negacao_com_numero_pede_de_novo_sem_mudar_o_estado(montar):
+    o = montar()
+    _ate_confirmacao(o)
+    antes = [c.species_id for c in o.estado.candidatas]
+    assert o.processar("não é a 1") == PEDIR_ESCOLHA
+    e = o.estado
+    assert (e.etapa, e.confirmada, e.recusadas, e.rodada_confirmacao) == (
+        "confirmacao",
+        None,
+        [],
+        0,
+    )
+    assert [c.species_id for c in e.candidatas] == antes
+
+
+def test_nenhuma_das_3_recusa_em_vez_de_confirmar_a_3(montar):
+    o = montar(banco=_banco([*ESPECIES, EXTRA]))
+    _ate_confirmacao(o)
+    o.processar("não, nenhuma das 3")
+    assert o.estado.confirmada is None
+    assert o.estado.recusadas == ["sp_a", "sp_b", "sp_c"]
 
 
 # ---------------------------------------------------------------------------

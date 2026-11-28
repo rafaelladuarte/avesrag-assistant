@@ -19,7 +19,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: rafaelladuarte/avesrag-dataset-builder
-          ref: main
+          # O commit do builder de que o assistant depende (planos/plano_ciclo0.md §3.1).
+          # Fixo de propósito: uma branch anda sozinha e quebra este CI sem mudança aqui.
+          # Toda mudança do builder que o assistant passa a usar sobe este SHA no mesmo
+          # PR do assistant. Conferir antes do push: RUNBOOK.md, "Conferir o CI do assistant".
+          ref: f1dff98127068e71e5a9e402af21e37f181db052
           path: avesrag-dataset-builder
 
       - uses: actions/setup-python@v5
