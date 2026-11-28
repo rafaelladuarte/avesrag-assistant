@@ -1,10 +1,11 @@
 # Limites e textos da API do beta fechado (plano_assistant4.md §4).
 # Mudou um valor: suba a versão e anote o motivo no histórico.
-versao: "1.3"
+versao: "1.4"
 historico:
   - "1.0 (25/11/2026): valores iniciais do plano; ajustar com o uso do beta."
   - "1.1 (27/11/2026): padrões de injeção na entrada (P3a, texto `injecao`) e moderação que falha fechada (P3d, texto `moderacao_indisponivel`)."
   - "1.3 (28/11/2026): pausa do beta (`pausa`, texto `beta_pausado`): `avesrag-assistant pausa ligar` derruba o uso sem redeploy."
+  - "1.4 (28/11/2026): texto `moderacao_pergunta` (Q10): se a moderação barra a resposta a uma pergunta à espera, a recusa oferece \"Não reparei\" ou outras palavras, para a conversa não travar."
   - "1.2 (28/11/2026): conferência do texto livre do LLM na saída (P3c, `guardrails.saida`): tamanho, nome de ave, marcação, trecho do system prompt e tema da pergunta do c02."
 
 limites:
@@ -82,6 +83,7 @@ textos:
   mensagem_vazia: "Escreva alguma coisa para eu poder ajudar."
   mensagem_grande: "A mensagem está grande demais. Resuma em até {limite} caracteres."
   moderacao: "Não consigo ajudar com essa mensagem. Me conte como era a ave que você viu."
+  moderacao_pergunta: "Não consegui usar essa resposta. Toque em “Não reparei” para seguir, ou responda com outras palavras."
   moderacao_indisponivel: "Não consegui verificar sua mensagem agora. Tente de novo em instantes."
   injecao: "Só consigo ajudar a identificar aves. Me conte como era a ave que você viu."
   demorou: "Demorei demais para responder. Tente de novo."

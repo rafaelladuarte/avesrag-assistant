@@ -909,7 +909,10 @@ def test_valores_do_vocabulario_saem_com_acento():
     from avesrag_assistant.api.especies import _lista
     from avesrag_assistant.api.exibicao import EXIBICAO, exibir
 
-    assert _lista(["area_urbana", "beira_de_agua", "mata"]) == "área urbana, beira d'água, mata"
+    assert (
+        _lista(["area_urbana", "beira_de_agua", "mata"])
+        == "área urbana, beira d'água, mata fechada"
+    )
     assert exibir("medio") == "médio" and exibir("faixa_na_asa") == "faixa na asa"
     assert all(chave.isascii() for chave in EXIBICAO)
 
@@ -1192,3 +1195,21 @@ def test_falha_ao_gravar_a_metrica_nao_derruba_a_mensagem(montar):
     _entrar(m)
     sessao = _abrir(m)
     assert _msg(m, sessao, "um passarinho amarelo").status_code == 200
+
+
+# -- Q10: resposta pronta barrada pela moderação --------------------------------
+
+
+def test_recusa_da_moderacao_com_pergunta_a_espera_diz_como_seguir(montar):
+    m = montar(moderador=ModeradorFalso(barrar=["proibido"]))
+    _entrar(m)
+    sessao = _abrir(m)
+    r = _msg(m, sessao, "texto proibido")  # sem pergunta à espera: a recusa de sempre
+    assert r.status_code == 400 and "Não consigo ajudar" in r.json()["erro"]
+    v = _msg(m, sessao, "uma ave pequena").json()
+    assert v["pergunta"] is not None
+    r = _msg(m, sessao, "resposta proibido")
+    assert r.status_code == 400 and "Não reparei" in r.json()["erro"]
+    # a pergunta continua à espera, e a saída oferecida funciona
+    v = _msg(m, sessao, "Não reparei").json()
+    assert v["etapa"] in ("coleta", "confirmacao")

@@ -48,6 +48,7 @@ class Textos(_Base):
     mensagem_vazia: str
     mensagem_grande: str
     moderacao: str
+    moderacao_pergunta: str  # a moderação barrou a resposta a uma pergunta à espera (Q10)
     moderacao_indisponivel: str
     injecao: str
     demorou: str

@@ -117,3 +117,48 @@ def test_resumo_mediana_p95_e_custo(tmp_path):
     assert "c01" in texto and "custo estimado por conversa" in texto
     assert carregar_precos(tmp_path / "nao_existe.yaml") == {}
     assert resumo([], 60) == ["métricas: nenhuma mensagem registrada (DE3)"]
+
+
+# ---------------------------------------------------------------------------
+# Q10: rótulos das respostas prontas que a moderação barrava
+# ---------------------------------------------------------------------------
+
+# Rótulos que o endpoint de moderação da OpenAI barrou em 28/11: "pele nua" (sexual, 0,78) e
+# "mata" sozinho (violência, 0,20; "mata fechada" passa, 0,08). Qualquer rótulo com "nua" também.
+ROTULOS_BARRADOS = ("pele nua", "mata")
+
+
+def test_rotulos_novos_de_pele_nua_e_mata(vocab_regras):
+    from avesrag_assistant.api.visao import opcoes_da_pergunta
+
+    marcas = opcoes_da_pergunta("marcas", *vocab_regras)
+    ambiente = opcoes_da_pergunta("ambiente", *vocab_regras)
+    assert "cabeça ou pescoço sem penas" in marcas and "pele nua" not in marcas
+    assert "mata fechada" in ambiente and "mata" not in ambiente
+
+
+def test_nenhuma_resposta_pronta_tem_palavra_barrada(vocab_regras):
+    from avesrag_assistant.api.visao import opcoes_da_pergunta
+    from avesrag_assistant.conversa.config import carregar_conversa
+    from avesrag_assistant.settings import ROOT_DIR
+
+    conversa = carregar_conversa(ROOT_DIR / "config" / "conversa.yaml", vocab_regras[0])
+    for chave in conversa.perguntas.pedidos:
+        for rotulo in opcoes_da_pergunta(chave, *vocab_regras):
+            assert rotulo.lower() not in ROTULOS_BARRADOS, (chave, rotulo)
+            assert "nua" not in rotulo.lower().split(), (chave, rotulo)
+
+
+def test_rotulos_novos_sao_sinonimos_do_mesmo_valor(vocab_regras):
+    """O c01 recebe o rótulo como resposta: ele precisa estar entre os sinônimos do valor."""
+    import yaml
+
+    from avesrag_assistant.settings import get_settings
+
+    voc = yaml.safe_load(
+        (get_settings().BUILDER_DIR / "config" / "vocabulario.yaml").read_text(encoding="utf-8")
+    )
+    atributos = voc["atributos"]
+    assert "mata fechada" in atributos["ambiente"]["valores"]["mata"]["sinonimos"]
+    sinonimos_pele = atributos["marcas"]["valores"]["pele_nua"]["sinonimos"]
+    assert {"cabeca sem penas", "pescoco sem penas"} <= set(sinonimos_pele)

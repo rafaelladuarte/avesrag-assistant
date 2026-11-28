@@ -321,7 +321,10 @@ def criar_app(
         inicio = medicao.relogio()
         try:
             if moderador is not None and medicao.medir("moderacao", moderador.sinaliza)(texto):
-                raise ErroApi(400, textos.moderacao)
+                # Com uma pergunta à espera, a recusa diz como seguir: repetir a mesma resposta
+                # daria a mesma recusa, e a conversa travaria (Q10).
+                esperando = e.etapa == "coleta" and e.pergunta is not None
+                raise ErroApi(400, textos.moderacao_pergunta if esperando else textos.moderacao)
         except ModeracaoIndisponivel:  # falha fechada (P3d): sem checagem, a mensagem não passa
             raise ErroApi(503, textos.moderacao_indisponivel) from None
         return _processar(sessao, convite, texto, id_mensagem, medicao, inicio)

@@ -3,6 +3,10 @@
 from __future__ import annotations
 
 # O vocabulário usa ids sem acento (`area_urbana`); a página mostra o texto com acento.
+# Os rótulos também são as respostas prontas das perguntas, que a página manda como mensagem e
+# passam pela moderação da OpenAI: "pele nua" saía barrada como conteúdo sexual (0,78) e "mata"
+# como violência (0,20), e a conversa travava (Q10, 28/11). Os rótulos novos foram conferidos no
+# endpoint de moderação e são sinônimos que o c01 já mapeia para o mesmo valor.
 EXIBICAO = {
     "andando_no_chao": "andando no chão",
     "area_urbana": "área urbana",
@@ -17,11 +21,13 @@ EXIBICAO = {
     "insetivoro": "insetívoro",
     "limicola_sondador": "limícola sondador",
     "mascara": "máscara",
+    "mata": "mata fechada",
     "medio": "médio",
     "meio_da_arvore": "meio da árvore",
     "na_agua": "na água",
     "nectarivoro": "nectarívoro",
     "parque_jardim": "parque ou jardim",
+    "pele_nua": "cabeça ou pescoço sem penas",
     "pasto_plantacao": "pasto ou plantação",
     "vegetacao_baixa": "vegetação baixa",
 }
