@@ -18,7 +18,7 @@ filtro, como o eBird.
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal, Self
@@ -145,6 +145,21 @@ class ConfigSugestoes(_Base):
     maximo: PositiveInt  # sugestões consideradas; a da posição i ganha bonus × (1 − i/maximo)
 
 
+class ConfigFrequencia(_Base):
+    """Prior de frequência (B16, plano_frequencia.md §5): `peso × popularidade` na nota final."""
+
+    peso: float = Field(ge=0)  # 0 desliga
+    fonte: Literal["ebird_udi", "wikiaves_fotos", "mistura"] = "ebird_udi"
+    metodo: Literal["log", "posto"] = "log"
+
+
+class ConfigCores(_Base):
+    # Com `true`, as cores informadas em `cores` são comparadas com as de `ficha.cores` e as
+    # de `ficha.cores_por_parte`: o vocabulário diz que `cores` inclui as partes nuas, mas as
+    # fichas e o prompt do `c01` nem sempre seguem isso (plano_ciclo2.md, D9).
+    inclui_partes: bool = False
+
+
 class Ranking(_Base):
     versao: str = Field(min_length=1)
     vetor: ConfigVetor
@@ -152,6 +167,16 @@ class Ranking(_Base):
     pesos: dict[str, PositiveFloat]
     hibrido: ConfigHibrido | None = None  # só o modo `hibrido` usa
     sugestoes: ConfigSugestoes | None = None  # sem a seção, as sugestões do LLM são ignoradas
+    cores: ConfigCores | None = None  # sem a seção, `cores` compara só com `ficha.cores`
+    frequencia: ConfigFrequencia | None = None  # sem a seção (ou com peso 0), sem prior
+
+    @property
+    def peso_frequencia(self) -> float:
+        return self.frequencia.peso if self.frequencia is not None else 0.0
+
+    @property
+    def cores_inclui_partes(self) -> bool:
+        return self.cores is not None and self.cores.inclui_partes
 
     @field_validator("pesos")
     @classmethod
@@ -248,10 +273,25 @@ def _itens_bico(informado: Bico, ficha: Atributos, regras_bico: RegrasBico) -> l
     return itens
 
 
+def cores_da_ficha(ficha: Atributos, inclui_partes: bool) -> list[str] | None:
+    """As cores com que `cores` é comparado: `ficha.cores` e, com `inclui_partes`, as cores
+    de `ficha.cores_por_parte` (sem repetir, na ordem). None quando a ficha não tem nenhuma."""
+    if not inclui_partes:
+        return ficha.cores
+    cores = list(ficha.cores or []) + [p.cor for p in ficha.cores_por_parte or []]
+    return list(dict.fromkeys(cores)) or None
+
+
 def _itens(
-    nome: str, atributos: AtributosObservados, ficha: Atributos, regras_bico: RegrasBico
+    nome: str,
+    atributos: AtributosObservados,
+    ficha: Atributos,
+    regras_bico: RegrasBico,
+    cores_inclui_partes: bool = False,
 ) -> list[Item]:
     valor = getattr(atributos, nome)
+    if nome == "cores":
+        return _itens_lista(valor, cores_da_ficha(ficha, cores_inclui_partes))
     if nome == "tamanho":
         return _itens_tamanho(valor, ficha.tamanho)
     if nome in ATRIBUTOS_LISTA:
@@ -293,7 +333,7 @@ def pontuar(
     return [
         _agregar(
             nome,
-            _itens(nome, atributos, ficha, regras_bico),
+            _itens(nome, atributos, ficha, regras_bico, ranking.cores_inclui_partes),
             ranking.pesos[nome],
             ranking.penalidade_conflito,
         )
@@ -362,6 +402,7 @@ class Pontuada:
     nota_final: float
     detalhes: list[DetalheAtributo] = field(default_factory=list)
     bonus: float = 0.0
+    bonus_frequencia: float = 0.0
 
 
 def reordenar(
@@ -370,10 +411,14 @@ def reordenar(
     ranking: Ranking,
     regras_bico: RegrasBico,
     bonus: Mapping[str, float] | None = None,
+    prior: Callable[[str], float] | None = None,
 ) -> list[Pontuada]:
-    """`nota_final = peso_vetor × nota normalizada + Σ pontos + bônus`, da maior para a menor.
+    """`nota_final = peso_vetor × nota normalizada + Σ pontos + bônus + bônus de frequência`,
+    da maior para a menor.
 
     `bonus`: species_id → bônus de sugerida (`bonus_das_sugeridas`).
+    `prior`: species_id → popularidade de 0 a 1 (`busca/frequencia.py`); o bônus de frequência é
+    `ranking.frequencia.peso × prior(species_id)`, e fica 0 sem prior ou com peso 0.
 
     O empate é desfeito pelo `species_id`, para o resultado ser estável.
     """
@@ -384,15 +429,18 @@ def reordenar(
         pontos = sum(d.pontos for d in detalhes)
         norm = normalizadas[e.species_id]
         extra = (bonus or {}).get(e.species_id, 0.0)
+        peso_freq = ranking.peso_frequencia
+        frequencia = peso_freq * prior(e.species_id) if prior is not None and peso_freq else 0.0
         pontuadas.append(
             Pontuada(
                 species_id=e.species_id,
                 nota_vetor=e.nota_vetor,
                 nota_vetor_normalizada=norm,
                 pontos=pontos,
-                nota_final=ranking.vetor.peso * norm + pontos + extra,
+                nota_final=ranking.vetor.peso * norm + pontos + extra + frequencia,
                 detalhes=detalhes,
                 bonus=extra,
+                bonus_frequencia=frequencia,
             )
         )
     return sorted(pontuadas, key=lambda p: (-p.nota_final, p.species_id))

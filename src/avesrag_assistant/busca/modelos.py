@@ -210,5 +210,6 @@ class Candidata(Modelo):
     )
     pontos: float
     bonus: float = 0.0  # bônus de espécie sugerida pelo LLM (ranking.sugestoes)
+    bonus_frequencia: float = 0.0  # prior de frequência (ranking.frequencia, B16)
     nota_final: float
     detalhes: list[DetalheAtributo] = Field(default_factory=list)

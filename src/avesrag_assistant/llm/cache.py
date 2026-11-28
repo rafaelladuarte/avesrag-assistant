@@ -2,7 +2,9 @@
 
 A chave é `prompt:versao:sha256(modelo, system, entrada, schema)`: a mesma
 mensagem com o mesmo prompt não chama a API de novo, e mudar a versão do prompt
-invalida. Só a resposta que passou na validação é gravada. Se a resposta não
+invalida. Com `amostra` ≥ 1, a chave ganha o sufixo `:a<amostra>`: são repetições
+independentes do mesmo pedido (o LLM não é determinístico nem a temperatura 0), e a
+amostra 0 é a chave de sempre (plano_recall_c04.md §4). Só a resposta que passou na validação é gravada. Se a resposta não
 validar, o pedido é refeito uma vez, e depois a falha sobe como `ErroLLM`
 (Modelo de Dados, regras comuns, item 3). O arquivo fica em `reports/`, fora
 do git, gravado de forma atômica.
@@ -42,17 +44,27 @@ class CacheLLM:
         self.tokens_saida = 0
 
     @staticmethod
-    def chave(prompt_id: str, versao: str, pedido: Pedido) -> str:
+    def chave(prompt_id: str, versao: str, pedido: Pedido, amostra: int = 0) -> str:
+        if amostra < 0:
+            raise ValueError(f"amostra negativa: {amostra}")
         conteudo = json.dumps(
             [pedido.modelo, pedido.system, pedido.entrada, pedido.schema],
             ensure_ascii=False,
             sort_keys=True,
         )
-        return f"{prompt_id}:{versao}:{hashlib.sha256(conteudo.encode('utf-8')).hexdigest()}"
+        base = f"{prompt_id}:{versao}:{hashlib.sha256(conteudo.encode('utf-8')).hexdigest()}"
+        return f"{base}:a{amostra}" if amostra else base
 
-    def gerar(self, prompt_id: str, versao: str, pedido: Pedido, validar: Callable[[str], T]) -> T:
+    def gerar(
+        self,
+        prompt_id: str,
+        versao: str,
+        pedido: Pedido,
+        validar: Callable[[str], T],
+        amostra: int = 0,
+    ) -> T:
         """A resposta validada: do cache, ou do fornecedor (até 2 tentativas)."""
-        chave = self.chave(prompt_id, versao, pedido)
+        chave = self.chave(prompt_id, versao, pedido, amostra)
         guardado = self.armazem.obter([chave])
         if chave in guardado:
             return validar(guardado[chave])

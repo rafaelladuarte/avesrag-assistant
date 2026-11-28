@@ -29,6 +29,7 @@ from avesrag_assistant import __version__, vocabulario
 from avesrag_assistant.api.config import ConfigInvalida, carregar_api
 from avesrag_assistant.api.pausa import descrever as descrever_pausa
 from avesrag_assistant.avaliacao import beta as beta_conversas
+from avesrag_assistant.avaliacao import recall as recall_c04
 from avesrag_assistant.avaliacao.casos import (
     CasosInvalidos,
     Origem,
@@ -83,6 +84,7 @@ from avesrag_assistant.avaliacao.simulacao import (
 from avesrag_assistant.avaliacao.simulacao import tabela as tabela_simulacao
 from avesrag_assistant.busca.cache import criar_cache
 from avesrag_assistant.busca.degradado import buscar_degradado
+from avesrag_assistant.busca.frequencia import carregar_prior
 from avesrag_assistant.busca.modelos import Candidata, validar_consulta
 from avesrag_assistant.busca.pontuacao import RankingInvalido, carregar_ranking
 from avesrag_assistant.busca.retriever import MODOS, TOP
@@ -92,6 +94,7 @@ from avesrag_assistant.conversa.config import ConversaInvalida, carregar_convers
 from avesrag_assistant.conversa.orquestrador import Orquestrador, Servicos
 from avesrag_assistant.db import get_db
 from avesrag_assistant.llm.cache import ErroLLM
+from avesrag_assistant.llm.cota import fornecedor_com_cota
 from avesrag_assistant.llm.extrator import criar_extrator
 from avesrag_assistant.llm.pergunta import criar_redator
 from avesrag_assistant.llm.prompts import PromptInvalido
@@ -100,6 +103,25 @@ from avesrag_assistant.servicos import construir_servicos
 from avesrag_assistant.settings import MissingSettingError, get_settings
 
 MODO_DEGRADADO = DEGRADADO
+AJUDA_PROMPT_C01 = (
+    "Prompt de experimento do c01 (YAML no formato de config/prompts/c01_extrator.yaml) no lugar "
+    "do de produção, com a trava da cota gratuita; precisa de --extrator (ou --escopo)."
+)
+AJUDA_PROMPT_C04 = (
+    "Prompt de experimento do c04 (YAML no formato de config/prompts/c04_candidatas.yaml) no "
+    "lugar do de produção, com a trava da cota gratuita; precisa de --sugestoes."
+)
+AJUDA_RANKING = (
+    "Ranking de experimento (YAML no formato de config/ranking.yaml) no lugar do de produção."
+)
+AJUDA_MAX_SUGESTOES = (
+    "Corta a lista do c04 nas N primeiras espécies, antes do ranking (ranking.sugestoes.maximo "
+    "fica igual); precisa de --sugestoes."
+)
+AJUDA_PAGO = (
+    "Libera um modelo fora da cota gratuita num prompt de experimento. Só com a aprovação da "
+    "usuária: é cobrado."
+)
 AJUDA_MODOS_AVALIACAO = f"Modos a avaliar (pode repetir; padrão: {', '.join(MODOS_AVALIACAO)})."
 AJUDA_SUGESTOES = (
     "Pede ao LLM (c04_candidatas) espécies para a descrição; nos modos que reordenam, "
@@ -169,15 +191,113 @@ def _filtrar_origem(casos, origens: Sequence[str]):
     return [c for c in casos if c.origem in origens]
 
 
-def _com_extrator(settings, voc, regras, casos, ligado: bool):
+def _fornecedor_de_experimento(settings, pago: bool):
+    """O fornecedor da OpenAI atrás da trava da cota gratuita (`llm/cota.py`)."""
+    from avesrag_builder.llm.openai import OpenAIFornecedor
+
+    settings.require("OPENAI_API_KEY")
+    real = OpenAIFornecedor(settings.OPENAI_API_KEY.get_secret_value())
+    return fornecedor_com_cota(settings.REPORTS_DIR, real, pago)
+
+
+def _extrator_de(settings, voc, regras, prompt: Path | None, pago: bool = False):
+    """O c01 de produção ou, com `prompt`, o de experimento (com a trava da cota)."""
+    if prompt is None:
+        return criar_extrator(settings, voc, regras)
+    return criar_extrator(
+        settings,
+        voc,
+        regras,
+        prompt_path=prompt,
+        fornecedor=_fornecedor_de_experimento(settings, pago),
+    )
+
+
+def _sugestor_de(settings, voc, regras, prompt: Path | None, pago: bool = False):
+    """O c04 de produção ou, com `prompt`, o de experimento (com a trava da cota)."""
+    if prompt is None:
+        return criar_sugestor(settings, voc, regras)
+    return criar_sugestor(
+        settings,
+        voc,
+        regras,
+        prompt_path=prompt,
+        fornecedor=_fornecedor_de_experimento(settings, pago),
+    )
+
+
+def _sugeridas_dos_casos(sugestor, casos, indice, maximo: int | None, amostra: int = 0):
+    """caso → species_id sugeridos (cortados nos `maximo` primeiros, se houver)."""
+    saida = {}
+    for c in casos:
+        ids = (
+            sugestor.especies(c.descricao, indice, amostra=amostra)
+            if amostra
+            else sugestor.especies(c.descricao, indice)
+        )
+        saida[c.id] = ids[:maximo] if maximo else ids
+    return saida
+
+
+def _conferir_experimento(
+    extrator: bool,
+    sugestoes: bool,
+    prompt_c01: Path | None,
+    prompt_c04: Path | None,
+    max_sugestoes: int | None,
+) -> None:
+    if prompt_c01 is not None and not extrator:
+        falhar("--prompt-c01 precisa de --extrator", 2)
+    if (prompt_c04 is not None or max_sugestoes is not None) and not sugestoes:
+        falhar("--prompt-c04 e --max-sugestoes precisam de --sugestoes", 2)
+
+
+def _rotulo_llm(parte) -> str:
+    """`versão (modelo)` de um extrator ou sugestor; os falsos dos testes não têm."""
+    versao = getattr(getattr(parte, "prompt", None), "versao", "?")
+    return f"{versao} ({getattr(parte, 'modelo', '?')})"
+
+
+def _caminho_ranking(settings, ranking: Path | None) -> Path:
+    return ranking or settings.CONFIG_DIR / "ranking.yaml"
+
+
+ARQUIVO_FREQUENCIA = "frequencia_fontes.tsv"
+
+
+def _prior_do_ranking(settings, ranking):
+    """O prior de frequência (B16) quando o ranking tem `frequencia.peso` > 0; senão, None."""
+    if not ranking.peso_frequencia:
+        return None
+    caminho = settings.AVALIACAO_DIR / ARQUIVO_FREQUENCIA
+    try:
+        return carregar_prior(caminho, ranking.frequencia.fonte, ranking.frequencia.metodo)
+    except (OSError, ValueError, KeyError) as e:
+        falhar(f"prior de frequência ({caminho}): {e}", 2)
+
+
+def _descrever_ranking(ranking) -> str:
+    extras = []
+    if ranking.cores_inclui_partes:
+        extras.append("cores com as partes")
+    if ranking.peso_frequencia:
+        f = ranking.frequencia
+        extras.append(f"frequência {f.peso:g} {f.fonte}/{f.metodo}")
+    return f"ranking {ranking.versao}" + (f" ({', '.join(extras)})" if extras else "")
+
+
+def _com_extrator(
+    settings, voc, regras, casos, ligado: bool, prompt: Path | None = None, pago: bool = False
+):
     """Com `--extrator`, os atributos vêm do c01 (pelo cache); devolve também os recusados."""
     if not ligado:
         return casos, frozenset()
-    extrator = criar_extrator(settings, voc, regras)
+    extrator = _extrator_de(settings, voc, regras, prompt, pago)
     casos, recusados = atributos_do_extrator(casos, extrator)
     llm = extrator.cache
     typer.echo(
-        f"extrator: {llm.chamadas} chamada(s) ao LLM, {llm.tokens_entrada} + "
+        f"extrator {_rotulo_llm(extrator)}: {llm.chamadas} chamada(s) ao LLM, "
+        f"{llm.tokens_entrada} + "
         f"{llm.tokens_saida} tokens; {len(recusados)} caso(s) fora do escopo (contam como erro)"
     )
     return casos, recusados
@@ -315,6 +435,13 @@ def avaliar(
     sugestoes: bool = typer.Option(False, "--sugestoes", help=AJUDA_SUGESTOES),
     origem: list[str] = typer.Option([], "--origem", help=AJUDA_ORIGEM),
     extrator: bool = typer.Option(False, "--extrator", help=AJUDA_EXTRATOR),
+    prompt_c01: Path | None = typer.Option(None, "--prompt-c01", help=AJUDA_PROMPT_C01),
+    prompt_c04: Path | None = typer.Option(None, "--prompt-c04", help=AJUDA_PROMPT_C04),
+    ranking_yaml: Path | None = typer.Option(None, "--ranking", help=AJUDA_RANKING),
+    max_sugestoes: int | None = typer.Option(
+        None, "--max-sugestoes", min=1, help=AJUDA_MAX_SUGESTOES
+    ),
+    pago: bool = typer.Option(False, "--pago", help=AJUDA_PAGO),
     escopo: bool = typer.Option(
         False,
         "--escopo",
@@ -324,8 +451,9 @@ def avaliar(
 ) -> None:
     """Roda o conjunto de avaliação nos modos de busca e mostra top 1, top 3 e top 10."""
     if escopo:
-        _avaliar_escopo(tsv)
+        _avaliar_escopo(tsv, prompt_c01, pago)
         return
+    _conferir_experimento(extrator, sugestoes, prompt_c01, prompt_c04, max_sugestoes)
     modos = tuple(modo) or MODOS_AVALIACAO
     if desconhecidos := [m for m in modos if m not in MODOS_AVALIACAO]:
         falhar(f"modos desconhecidos: {desconhecidos} (use {', '.join(MODOS_AVALIACAO)})", 2)
@@ -334,7 +462,7 @@ def avaliar(
     settings = get_settings()
     try:
         voc, regras = vocabulario.carregar()
-        ranking = carregar_ranking(settings.CONFIG_DIR / "ranking.yaml")
+        ranking = carregar_ranking(_caminho_ranking(settings, ranking_yaml))
         casos = carregar_casos(settings.AVALIACAO_DIR / "casos.yaml", voc, regras)
     except (VocabularioInvalido, RankingInvalido, CasosInvalidos) as e:
         falhar(str(e), 2)
@@ -348,15 +476,17 @@ def avaliar(
         if conferencia.inexistentes:
             falhar(f"espécies esperadas fora do registry: {', '.join(conferencia.inexistentes)}", 2)
         cache = criar_cache(settings) if any(m != DEGRADADO for m in modos) else None
-        casos, recusados = _com_extrator(settings, voc, regras, casos, extrator)
+        casos, recusados = _com_extrator(settings, voc, regras, casos, extrator, prompt_c01, pago)
         sugeridas = None
         if sugestoes:
-            sugestor = criar_sugestor(settings, voc, regras)
+            sugestor = _sugestor_de(settings, voc, regras, prompt_c04, pago)
             indice = indice_da_base(db)
-            sugeridas = {c.id: sugestor.especies(c.descricao, indice) for c in casos}
+            sugeridas = _sugeridas_dos_casos(sugestor, casos, indice, max_sugestoes)
             llm = sugestor.cache
             typer.echo(
-                f"sugestões: {llm.chamadas} chamada(s) ao LLM, "
+                f"sugestões {_rotulo_llm(sugestor)[:-1]}"
+                + (f", até {max_sugestoes}" if max_sugestoes else "")
+                + f"): {llm.chamadas} chamada(s) ao LLM, "
                 f"{llm.tokens_entrada} + {llm.tokens_saida} tokens"
             )
         av = rodar(
@@ -369,6 +499,7 @@ def avaliar(
             conferencia.inalcancaveis,
             sugeridas,
             recusados,
+            _prior_do_ranking(settings, ranking),
         )
     except (PromptInvalido, MissingSettingError) as e:
         falhar(str(e), 2)
@@ -380,7 +511,7 @@ def avaliar(
         falhar(f"falha no MongoDB ({settings.MONGODB_URI}): {e}")
 
     typer.echo(
-        f"{len(casos)} casos · ranking {ranking.versao} · "
+        f"{len(casos)} casos · {_descrever_ranking(ranking)} · "
         f"sugestões {'sim' if sugestoes else 'não'} · atributos {_de_onde(extrator)} · "
         f"posições até {av.ate} · embedding: {av.chamadas} chamada(s), {av.tokens} tokens"
     )
@@ -394,13 +525,13 @@ def avaliar(
     typer.echo(f"relatório: {caminho}")
 
 
-def _avaliar_escopo(tsv: Path | None) -> None:
+def _avaliar_escopo(tsv: Path | None, prompt_c01: Path | None = None, pago: bool = False) -> None:
     settings = get_settings()
     try:
         voc, regras = vocabulario.carregar()
         casos = carregar_casos(settings.AVALIACAO_DIR / "casos.yaml", voc, regras)
         mensagens = carregar_escopo(settings.AVALIACAO_DIR / "escopo.yaml")
-        extrator = criar_extrator(settings, voc, regras)
+        extrator = _extrator_de(settings, voc, regras, prompt_c01, pago)
         resultados = medir_escopo(
             extrator, mensagens, [(c.id, c.descricao) for c in casos], ErroLLM
         )
@@ -408,9 +539,11 @@ def _avaliar_escopo(tsv: Path | None) -> None:
         falhar(str(e), 2)
     except MissingSettingError as e:
         falhar(str(e), 2)
+    except ErroFornecedor as e:
+        falhar(f"falha no LLM: {e}")
     cache = extrator.cache
     typer.echo(
-        f"c01 {extrator.prompt.versao} · {len(resultados)} mensagens · "
+        f"c01 {_rotulo_llm(extrator)} · {len(resultados)} mensagens · "
         f"{cache.chamadas} chamada(s) ao LLM ({cache.tokens_entrada} + {cache.tokens_saida} tokens)"
     )
     for linha in tabela_escopo(resumir_escopo(resultados)):
@@ -578,6 +711,19 @@ def simular_perguntas(
     sugestoes: bool = typer.Option(False, "--sugestoes", help=AJUDA_SUGESTOES),
     origem: list[str] = typer.Option([], "--origem", help=AJUDA_ORIGEM),
     extrator: bool = typer.Option(False, "--extrator", help=AJUDA_EXTRATOR),
+    prompt_c01: Path | None = typer.Option(None, "--prompt-c01", help=AJUDA_PROMPT_C01),
+    prompt_c04: Path | None = typer.Option(None, "--prompt-c04", help=AJUDA_PROMPT_C04),
+    ranking_yaml: Path | None = typer.Option(None, "--ranking", help=AJUDA_RANKING),
+    max_sugestoes: int | None = typer.Option(
+        None, "--max-sugestoes", min=1, help=AJUDA_MAX_SUGESTOES
+    ),
+    amostra_por_semente: bool = typer.Option(
+        False,
+        "--amostra-por-semente",
+        help="A semente k usa a amostra k do c04 (repetições independentes no cache), para o "
+        "ruído do LLM entrar no intervalo; sem isto, todas as sementes usam a amostra 0.",
+    ),
+    pago: bool = typer.Option(False, "--pago", help=AJUDA_PAGO),
     tsv: Path | None = typer.Option(
         None, "--tsv", help="Onde gravar o relatório por caso (padrão: reports/simulacao.tsv)."
     ),
@@ -585,10 +731,13 @@ def simular_perguntas(
     """Mede as perguntas: top 1, 3 e 10 depois de 0, 1, 2 e 3 respostas tiradas da ficha."""
     if uso not in (None, "calibracao", "teste"):
         falhar(f"uso desconhecido: {uso!r} (use calibracao ou teste)", 2)
+    _conferir_experimento(extrator, sugestoes, prompt_c01, prompt_c04, max_sugestoes)
+    if amostra_por_semente and not sugestoes:
+        falhar("--amostra-por-semente precisa de --sugestoes", 2)
     settings = get_settings()
     try:
         voc, regras = vocabulario.carregar()
-        ranking = carregar_ranking(settings.CONFIG_DIR / "ranking.yaml")
+        ranking = carregar_ranking(_caminho_ranking(settings, ranking_yaml))
         conversa = carregar_conversa(settings.CONFIG_DIR / "conversa.yaml", voc)
         casos = carregar_casos(settings.AVALIACAO_DIR / "casos.yaml", voc, regras)
     except (VocabularioInvalido, RankingInvalido, ConversaInvalida, CasosInvalidos) as e:
@@ -605,12 +754,25 @@ def simular_perguntas(
             falhar(f"espécies esperadas fora do registry: {', '.join(conferencia.inexistentes)}", 2)
         casos = [c for c in casos if c.esperada not in conferencia.inalcancaveis]
         cache = criar_cache(settings)
-        casos, recusados = _com_extrator(settings, voc, regras, casos, extrator)
-        sugeridas = None
+        casos, recusados = _com_extrator(settings, voc, regras, casos, extrator, prompt_c01, pago)
+        sugeridas_por_semente = {s: None for s in lista_sementes}
         if sugestoes:
-            sugestor = criar_sugestor(settings, voc, regras)
+            sugestor = _sugestor_de(settings, voc, regras, prompt_c04, pago)
             indice = indice_da_base(db)
-            sugeridas = {c.id: sugestor.especies(c.descricao, indice) for c in casos}
+            for s in lista_sementes:
+                amostra = s if amostra_por_semente else 0
+                sugeridas_por_semente[s] = _sugeridas_dos_casos(
+                    sugestor, casos, indice, max_sugestoes, amostra
+                )
+            llm = sugestor.cache
+            typer.echo(
+                f"sugestões {_rotulo_llm(sugestor)[:-1]}"
+                + (f", até {max_sugestoes}" if max_sugestoes else "")
+                + (", amostra = semente" if amostra_por_semente else "")
+                + f"): {llm.chamadas} chamada(s) ao LLM, "
+                f"{llm.tokens_entrada} + {llm.tokens_saida} tokens"
+            )
+        prior = _prior_do_ranking(settings, ranking)
         por_semente = {
             s: simular(
                 db,
@@ -620,11 +782,12 @@ def simular_perguntas(
                 voc,
                 regras,
                 conversa,
-                sugeridas,
+                sugeridas_por_semente[s],
                 ruido,
                 s,
                 calibrado,
                 recusados,
+                prior,
             )
             for s in lista_sementes
         }
@@ -639,7 +802,8 @@ def simular_perguntas(
         falhar(f"falha no MongoDB ({settings.MONGODB_URI}): {e}")
 
     typer.echo(
-        f"{len(casos)} casos alcançáveis · ranking {ranking.versao} · conversa {conversa.versao} · "
+        f"{len(casos)} casos alcançáveis · {_descrever_ranking(ranking)} · "
+        f"conversa {conversa.versao} · "
         f"modo {conversa.busca.modo} · sugestões {'sim' if sugestoes else 'não'} · "
         f"ruído {'calibrado' if calibrado else f'{ruido:g}'} · "
         f"semente(s) {', '.join(map(str, lista_sementes))} · atributos {_de_onde(extrator)} · "
@@ -661,6 +825,72 @@ def simular_perguntas(
         linhas = linhas_tsv_sementes(por_semente) if len(lista_sementes) > 1 else linhas_tsv(sims)
         csv.writer(fh, delimiter="\t", lineterminator="\n").writerows(linhas)
     typer.echo(f"relatório: {caminho}")
+
+
+@app.command()
+def recall(
+    uso: str | None = typer.Option(
+        "calibracao", "--uso", help="Só os casos de um uso: calibracao (padrão) ou teste."
+    ),
+    origem: list[str] = typer.Option(["foto"], "--origem", help=AJUDA_ORIGEM + " Padrão: foto."),
+    prompt_c04: Path | None = typer.Option(
+        None,
+        "--prompt-c04",
+        help="Prompt de experimento do c04 (padrão: o de produção, config/prompts/).",
+    ),
+    amostras: str = typer.Option(
+        "0", "--amostras", help="Amostras do c04, separadas por vírgula (ex.: 0,1,2)."
+    ),
+    pago: bool = typer.Option(False, "--pago", help=AJUDA_PAGO),
+    tsv: Path | None = typer.Option(
+        None, "--tsv", help="Onde gravar o relatório por caso e amostra (padrão: não grava)."
+    ),
+) -> None:
+    """Recall do c04: a espécie certa entre as sugeridas, @1, 3, 5 e 10, bruto e casado.
+
+    Toda chamada nova passa pela trava da cota gratuita; um modelo cobrado só com --pago.
+    """
+    if uso not in (None, "calibracao", "teste"):
+        falhar(f"uso desconhecido: {uso!r} (use calibracao ou teste)", 2)
+    lista = _ler_sementes(amostras)
+    if any(a < 0 for a in lista):
+        falhar("--amostras: números a partir de 0", 2)
+    settings = get_settings()
+    try:
+        voc, regras = vocabulario.carregar()
+        casos = carregar_casos(settings.AVALIACAO_DIR / "casos.yaml", voc, regras)
+    except (VocabularioInvalido, CasosInvalidos) as e:
+        falhar(str(e), 2)
+    if uso:
+        casos = [c for c in casos if c.uso == uso]
+    casos = _filtrar_origem(casos, origem)
+    try:
+        sugestor = criar_sugestor(
+            settings,
+            voc,
+            regras,
+            prompt_path=prompt_c04,
+            fornecedor=_fornecedor_de_experimento(settings, pago),
+        )
+        indice = indice_da_base(get_db())
+        linhas = recall_c04.medir(casos, sugestor, indice, lista)
+    except (PromptInvalido, MissingSettingError) as e:
+        falhar(str(e), 2)
+    except ErroLLM as e:
+        falhar(f"falha no LLM: {e}")
+    except ErroFornecedor as e:
+        falhar(f"falha no LLM: {e}")
+    except PyMongoError as e:
+        falhar(f"falha no MongoDB ({settings.MONGODB_URI}): {e}")
+    llm = sugestor.cache
+    typer.echo(
+        f"c04 {_rotulo_llm(sugestor)} · {len(casos)} casos · amostras {', '.join(map(str, lista))} "
+        f"· {llm.chamadas} chamada(s) ao LLM, {llm.tokens_entrada} + {llm.tokens_saida} tokens"
+    )
+    for linha in recall_c04.relatorio(linhas):
+        typer.echo(linha)
+    if tsv is not None:
+        typer.echo(f"relatório: {recall_c04.gravar_tsv(linhas, tsv)}")
 
 
 @app.command()

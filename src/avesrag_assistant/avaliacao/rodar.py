@@ -9,7 +9,7 @@ LLM), os modos que reordenam recebem as sugestões, como na conversa.
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 
 from avesrag_builder.core.vocabulario import RegrasBico
@@ -61,6 +61,7 @@ def rodar(
     inalcancaveis: frozenset[str] = frozenset(),
     sugeridas: Mapping[str, Sequence[str]] | None = None,
     recusados: frozenset[str] = frozenset(),
+    prior: Callable[[str], float] | None = None,
 ) -> Avaliacao:
     """`recusados`: casos que o `c01` marcou como fora do escopo (`--extrator`); ficam sem
     posição em todos os modos, como erro, porque o sistema real recusaria a mensagem."""
@@ -102,6 +103,7 @@ def rodar(
                     modo,
                     k=ate,
                     sugeridas=(sugeridas or {}).get(caso.id, ()),
+                    prior=prior,
                 )
             res.posicoes[modo] = posicao(candidatas, caso.esperada)
             res.primeiras[modo] = [c.species_id for c in candidatas[:PRIMEIRAS]]

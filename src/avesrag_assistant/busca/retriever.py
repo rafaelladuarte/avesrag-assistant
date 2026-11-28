@@ -25,7 +25,7 @@ com a base) entram como candidatas (origem `llm`) e ganham o bônus de
 from __future__ import annotations
 
 import logging
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Literal
 
@@ -283,6 +283,7 @@ def montar_candidatas(
     regras_bico: RegrasBico,
     k: int = TOP,
     bonus: Mapping[str, float] | None = None,
+    prior: Callable[[str], float] | None = None,
 ) -> list[Candidata]:
     """Acertos da busca → fichas → reordenação → as `k` primeiras como `Candidata`.
 
@@ -297,7 +298,7 @@ def montar_candidatas(
     entradas = [Entrada(a.species_id, a.nota, fichas[a.species_id].atributos) for a in acertos]
     por_id = {a.species_id: a for a in acertos}
     candidatas = []
-    for p in reordenar(entradas, atributos, ranking, regras_bico, bonus)[:k]:
+    for p in reordenar(entradas, atributos, ranking, regras_bico, bonus, prior)[:k]:
         ficha = fichas[p.species_id]
         candidatas.append(
             Candidata(
@@ -310,6 +311,7 @@ def montar_candidatas(
                 origem=por_id[p.species_id].origem,
                 pontos=p.pontos,
                 bonus=p.bonus,
+                bonus_frequencia=p.bonus_frequencia,
                 nota_final=p.nota_final,
                 detalhes=p.detalhes,
             )
@@ -326,11 +328,13 @@ def buscar(
     modo: Modo = "reordenado",
     k: int = TOP,
     sugeridas: Sequence[str] = (),
+    prior: Callable[[str], float] | None = None,
 ) -> list[Candidata]:
     """As `k` espécies candidatas para a consulta, no modo pedido.
 
     `sugeridas`: species_id sugeridos pelo LLM, do mais provável para o menos; só
-    os modos que reordenam os usam.
+    os modos que reordenam os usam. `prior`: a popularidade de cada espécie (B16), com o
+    peso de `ranking.frequencia`; só os modos que reordenam a usam.
     """
     if modo not in MODOS:
         raise ValueError(f"modo desconhecido: {modo!r} (use {', '.join(MODOS)})")
@@ -351,4 +355,5 @@ def buscar(
         extras = buscar_sugeridas(db, vetor, ranking, sugeridas, consulta.recusadas)
         acertos = unir(acertos, extras)
         bonus = bonus_das_sugeridas(sugeridas, ranking)
-    return montar_candidatas(db, acertos, atributos, ranking, regras_bico, k, bonus)
+    prior_usado = prior if reordena else None
+    return montar_candidatas(db, acertos, atributos, ranking, regras_bico, k, bonus, prior_usado)

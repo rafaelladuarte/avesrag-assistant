@@ -10,9 +10,10 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
+from pathlib import Path
 
 from avesrag_builder.core.vocabulario import RegrasBico, Vocabulario
-from avesrag_builder.llm.base import Pedido
+from avesrag_builder.llm.base import Fornecedor, Pedido
 
 from avesrag_assistant.armazem import Armazem
 from avesrag_assistant.busca.modelos import AtributosObservados, validar_atributos
@@ -116,12 +117,18 @@ def criar_extrator(
     vocabulario: Vocabulario,
     regras_bico: RegrasBico,
     armazem: Armazem | None = None,
+    prompt_path: Path | None = None,
+    fornecedor: Fornecedor | None = None,
 ) -> Extrator:
-    """Extrator com o prompt do `config/prompts/`, o fornecedor da OpenAI e o cache em `reports/`."""
+    """Extrator com o prompt do `config/prompts/` (ou `prompt_path`, um experimento), o
+    fornecedor da OpenAI (ou o recebido) e o cache em `reports/`."""
     from avesrag_builder.llm.openai import OpenAIFornecedor
 
-    prompt = carregar_prompt(settings.CONFIG_DIR / "prompts" / "c01_extrator.yaml", vocabulario)
-    settings.require("OPENAI_API_KEY")
-    fornecedor = OpenAIFornecedor(settings.OPENAI_API_KEY.get_secret_value())
+    prompt = carregar_prompt(
+        prompt_path or settings.CONFIG_DIR / "prompts" / "c01_extrator.yaml", vocabulario
+    )
+    if fornecedor is None:
+        settings.require("OPENAI_API_KEY")
+        fornecedor = OpenAIFornecedor(settings.OPENAI_API_KEY.get_secret_value())
     cache = CacheLLM(armazem or settings.REPORTS_DIR / ARQUIVO_PADRAO, fornecedor)
     return Extrator(prompt, cache, vocabulario, regras_bico, settings.LLM_MODEL)

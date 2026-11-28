@@ -237,7 +237,7 @@ def test_buscar_com_sugestoes(ambiente, sugestor):
 def test_avaliar_com_sugestoes(avaliacao_falsa, sugestor):
     resultado = runner.invoke(app, ["avaliar", "--sugestoes", "--modo", "hibrido"])
     assert resultado.exit_code == 0, resultado.output
-    assert "sugestões: 1 chamada(s) ao LLM, 10 + 5 tokens" in resultado.output
+    assert "): 1 chamada(s) ao LLM, 10 + 5 tokens" in resultado.output
     assert "sugestões sim" in resultado.output
     assert len(sugestor.mensagens) == 3
 

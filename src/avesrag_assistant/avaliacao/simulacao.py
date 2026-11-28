@@ -28,7 +28,7 @@ from __future__ import annotations
 
 import math
 import random
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 
 from avesrag_builder.core.models import Atributos
@@ -156,6 +156,7 @@ def simular_caso(
     ruido: float = 0.0,
     semente: int = 0,
     calibrado: bool = False,
+    prior: Callable[[str], float] | None = None,
 ) -> Simulado:
     perguntas = conversa.perguntas
     rng = random.Random(f"{semente}:{caso.id}")
@@ -176,6 +177,7 @@ def simular_caso(
             conversa.busca.modo,
             k=ate,
             sugeridas=sugeridas,
+            prior=prior,
         )
         res.posicoes.append(posicao(candidatas, caso.esperada))
         if len(feitas) == perguntas.maximo:
@@ -223,6 +225,7 @@ def simular(
     semente: int = 0,
     calibrado: bool = False,
     recusados: frozenset[str] = frozenset(),
+    prior: Callable[[str], float] | None = None,
 ) -> list[Simulado]:
     """Os casos alcançáveis já filtrados pelo chamador; posições até `vetor.especies`.
 
@@ -247,6 +250,7 @@ def simular(
             ruido,
             semente,
             calibrado,
+            prior,
         )
         for caso, vetor in zip(casos, vetores, strict=True)
     ]

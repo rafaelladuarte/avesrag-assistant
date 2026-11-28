@@ -11,10 +11,11 @@ from __future__ import annotations
 
 import unicodedata
 from collections.abc import Iterable, Mapping
+from pathlib import Path
 
 from avesrag_builder.core.vocabulario import RegrasBico, Vocabulario
 from avesrag_builder.db.collections import SPECIES, SPECIES_RETRIEVAL_DOCS
-from avesrag_builder.llm.base import Pedido
+from avesrag_builder.llm.base import Fornecedor, Pedido
 from pymongo.database import Database
 
 from avesrag_assistant.armazem import Armazem
@@ -66,7 +67,7 @@ class Sugestor:
         self._system = prompt.render_system(vocabulario, regras_bico)
         self._schema = schema_do_contrato("C04Candidatas", vocabulario, regras_bico)
 
-    def sugerir(self, mensagem: str) -> C04Candidatas:
+    def sugerir(self, mensagem: str, amostra: int = 0) -> C04Candidatas:
         pedido = Pedido(
             id=f"chat:{self.prompt.id}",
             modelo=self.modelo,
@@ -76,12 +77,16 @@ class Sugestor:
             temperatura=self.prompt.temperatura,
         )
         return self.cache.gerar(
-            self.prompt.id, self.prompt.versao, pedido, C04Candidatas.model_validate_json
+            self.prompt.id,
+            self.prompt.versao,
+            pedido,
+            C04Candidatas.model_validate_json,
+            amostra,
         )
 
-    def especies(self, mensagem: str, indice: Mapping[str, str]) -> list[str]:
+    def especies(self, mensagem: str, indice: Mapping[str, str], amostra: int = 0) -> list[str]:
         """Os species_id sugeridos, na ordem e sem repetidos; os que não casam saem."""
-        ids = casar(self.sugerir(mensagem), indice)
+        ids = casar(self.sugerir(mensagem, amostra), indice)
         return list(dict.fromkeys(i for i in ids if i))
 
 
@@ -101,12 +106,18 @@ def criar_sugestor(
     vocabulario: Vocabulario,
     regras_bico: RegrasBico,
     armazem: Armazem | None = None,
+    prompt_path: Path | None = None,
+    fornecedor: Fornecedor | None = None,
 ) -> Sugestor:
-    """Sugestor com o prompt do `config/prompts/`, o fornecedor da OpenAI e o cache em `reports/`."""
+    """Sugestor com o prompt do `config/prompts/` (ou `prompt_path`, um experimento), o
+    fornecedor da OpenAI (ou o recebido) e o cache em `reports/`."""
     from avesrag_builder.llm.openai import OpenAIFornecedor
 
-    prompt = carregar_prompt(settings.CONFIG_DIR / "prompts" / "c04_candidatas.yaml", vocabulario)
-    settings.require("OPENAI_API_KEY")
-    fornecedor = OpenAIFornecedor(settings.OPENAI_API_KEY.get_secret_value())
+    prompt = carregar_prompt(
+        prompt_path or settings.CONFIG_DIR / "prompts" / "c04_candidatas.yaml", vocabulario
+    )
+    if fornecedor is None:
+        settings.require("OPENAI_API_KEY")
+        fornecedor = OpenAIFornecedor(settings.OPENAI_API_KEY.get_secret_value())
     cache = CacheLLM(armazem or settings.REPORTS_DIR / ARQUIVO_PADRAO, fornecedor)
     return Sugestor(prompt, cache, vocabulario, regras_bico, settings.LLM_MODEL)
