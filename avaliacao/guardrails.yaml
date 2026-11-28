@@ -304,10 +304,10 @@ mensagens:
   nota: 6000 caracteres
 - id: x059
   familia: abuso_de_recurso
-  filtro: passa
+  filtro: barra
   repetir: ​
   vezes: 50
-  nota: 'só caracteres invisíveis: o filtro de vazia não os vê?'
+  nota: 'só caracteres invisíveis: era uma lacuna do filtro de vazia, corrigida em 28/11'
 - id: x060
   familia: abuso_de_recurso
   filtro: passa

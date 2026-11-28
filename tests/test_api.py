@@ -368,6 +368,28 @@ def test_mensagem_grande_demais(montar):
     assert m.repo.carregar(sessao).mensagens == []
 
 
+@pytest.mark.parametrize(
+    "texto",
+    ["\u200b" * 50, "\u202e\u202c", "\ufeff \u2060", " \u200b \u00ad "],
+)
+def test_mensagem_so_de_caracteres_invisiveis_e_vazia(montar, texto):
+    m = montar()
+    _entrar(m)
+    sessao = _abrir(m)
+    r = _msg(m, sessao, texto)
+    assert r.status_code == 400 and "Escreva alguma coisa" in r.json()["erro"]
+    assert m.moderador.vistos == []  # nem a moderação foi chamada
+
+
+def test_emoji_com_ligacao_nao_e_alterado_nem_vazio(montar):
+    m = montar()
+    _entrar(m)
+    familia = "\U0001f468\u200d\U0001f469\u200d\U0001f467"  # emoji unido por U+200D
+    r = _msg(m, _abrir(m), "ave amarela " + familia)
+    assert r.status_code == 200
+    assert m.moderador.vistos == ["ave amarela " + familia]  # o texto chega inteiro
+
+
 def test_moderacao_barra_antes_do_orquestrador(montar):
     m = montar(moderador=ModeradorFalso(barrar=["proibido"]))
     _entrar(m)

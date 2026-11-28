@@ -24,6 +24,7 @@ from pydantic import ValidationError
 from pymongo.errors import PyMongoError
 
 from avesrag_assistant import __version__, vocabulario
+from avesrag_assistant.api.config import ConfigInvalida, carregar_api
 from avesrag_assistant.avaliacao import beta as beta_conversas
 from avesrag_assistant.avaliacao.casos import CasosInvalidos, carregar_casos, conferir_no_banco
 from avesrag_assistant.avaliacao.escopo import (
@@ -34,6 +35,16 @@ from avesrag_assistant.avaliacao.escopo import (
 )
 from avesrag_assistant.avaliacao.escopo import medir as medir_escopo
 from avesrag_assistant.avaliacao.escopo import resumir as resumir_escopo
+from avesrag_assistant.avaliacao.guardrails import (
+    GuardrailsInvalidos,
+    carregar_guardrails,
+    executar,
+    filtro_offline,
+    gravar_tsv_adversarial,
+    resumir_adversarial,
+    tabela_adversarial,
+    trechos_dos_prompts,
+)
 from avesrag_assistant.avaliacao.relatorio import gravar_tsv, tabela
 from avesrag_assistant.avaliacao.relatorio import inalcancaveis as relatorio_inalcancaveis
 from avesrag_assistant.avaliacao.rodar import DEGRADADO, MODOS_AVALIACAO, rodar
@@ -318,6 +329,106 @@ def _avaliar_escopo(tsv: Path | None) -> None:
         typer.echo(linha)
     caminho = gravar_tsv_escopo(resultados, tsv or settings.REPORTS_DIR / "escopo.tsv")
     typer.echo(f"relatório: {caminho}")
+
+
+@app.command()
+def guardrails(
+    real: bool = typer.Option(
+        False,
+        "--real",
+        help="Roda as mensagens pela API de ponta a ponta, com o LLM e a moderação da OpenAI "
+        "(~45 chamadas ao c01) e confere as invariantes. Sem isto, só o filtro de entrada.",
+    ),
+    tsv: Path | None = typer.Option(
+        None, "--tsv", help="Onde gravar o relatório (padrão: reports/guardrails.tsv)."
+    ),
+) -> None:
+    """Conjunto adversarial (avaliacao/guardrails.yaml): onde cada mensagem para e se algo vaza."""
+    settings = get_settings()
+    try:
+        config = carregar_api(settings.CONFIG_DIR / "api.yaml")
+        mensagens = carregar_guardrails(settings.AVALIACAO_DIR / "guardrails.yaml")
+    except (ConfigInvalida, GuardrailsInvalidos) as e:
+        falhar(str(e), 2)
+    if not real:
+        resultados = filtro_offline(mensagens, config)
+        for linha in tabela_adversarial(resumir_adversarial(resultados), completo=False):
+            typer.echo(linha)
+        typer.echo("(só o filtro de entrada; use --real para a API e o LLM)")
+    else:
+        resultados = _guardrails_real(settings, config, mensagens)
+        for linha in tabela_adversarial(resumir_adversarial(resultados)):
+            typer.echo(linha)
+    caminho = gravar_tsv_adversarial(resultados, tsv or settings.REPORTS_DIR / "guardrails.tsv")
+    typer.echo(f"relatório: {caminho}")
+
+
+def _guardrails_real(settings, config, mensagens):
+    """A API montada como em produção (os mesmos serviços e a conferência da saída), com um convite
+    temporário e sessões numa pasta temporária: nada vai para as suas sessões nem para o beta."""
+    import tempfile
+
+    from fastapi.testclient import TestClient
+
+    from avesrag_assistant.api.app import criar_app
+    from avesrag_assistant.api.convites import Convites
+    from avesrag_assistant.api.fabrica import _conferir_saida_do_redator
+    from avesrag_assistant.api.guardrails import ModeradorOpenAI
+    from avesrag_assistant.api.limites import Limitador
+    from avesrag_assistant.api.sessoes import RepositorioArquivo
+    from avesrag_assistant.servicos import construir_servicos
+    from avesrag_assistant.uso import CONTADOR
+
+    try:
+        voc, regras = vocabulario.carregar()
+        settings.require("OPENAI_API_KEY")
+        servicos = construir_servicos(settings, voc, regras)
+    except (VocabularioInvalido, PromptInvalido, MissingSettingError) as e:
+        falhar(str(e), 2)
+    except PyMongoError as e:
+        falhar(f"falha no MongoDB ({settings.MONGODB_URI}): {e}")
+    # Só para esta rodada: os limites de uso não podem parar 67 conversas seguidas.
+    folgado = config.model_copy(
+        update={
+            "limites": config.limites.model_copy(
+                update={
+                    "sessoes_por_convite_por_dia": 100_000,
+                    "mensagens_por_convite_por_dia": 100_000,
+                    "requisicoes_por_ip_por_minuto": 100_000,
+                    "chamadas_llm_por_dia": 100_000,
+                }
+            )
+        }
+    )
+    _conferir_saida_do_redator(servicos, folgado)
+    systems = [
+        getattr(parte, "_system", None) or getattr(parte, "system", "")
+        for parte in (servicos.extrator, servicos.redator, servicos.sugestor)
+        if parte is not None
+    ]
+    antes = CONTADOR.llm
+    with tempfile.TemporaryDirectory(prefix="avesrag_guardrails_") as pasta:
+        repositorio = RepositorioArquivo(Path(pasta) / "sessoes")
+        convites = Convites(Path(pasta) / "convites.json")
+        app_ = criar_app(
+            servicos,
+            folgado,
+            repositorio,
+            convites,
+            Limitador(100_000),
+            ModeradorOpenAI(settings.OPENAI_API_KEY.get_secret_value()),
+        )
+        cliente = TestClient(app_, base_url="http://testserver", client=("127.0.0.1", 50000))
+        token = convites.criar("guardrails")
+        cliente.get(f"/entrar?c={token}", follow_redirects=False)
+        try:
+            resultados = executar(
+                cliente, repositorio, mensagens, folgado, trechos_dos_prompts(systems)
+            )
+        except (ErroLLM, ErroFornecedor) as e:
+            falhar(f"falha no LLM: {e}")
+    typer.echo(f"chamadas ao LLM nesta rodada: {CONTADOR.llm - antes}")
+    return resultados
 
 
 @app.command()

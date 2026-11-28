@@ -54,6 +54,10 @@ target-version = "py313"
 select = ["E", "W", "F", "I", "B"]
 ignore = ["E501"]
 
+[tool.ruff.lint.per-file-ignores]
+# Este teste usa a montagem da API de test_api.py: a fixture `montar` é importada e reaparece como argumento.
+"tests/test_guardrails_adversarial.py" = ["F811"]
+
 [tool.ruff.lint.flake8-bugbear]
 extend-immutable-calls = ["typer.Argument", "typer.Option"]
 

@@ -72,7 +72,10 @@ def limpar_entrada(
     if not isinstance(texto, str):
         raise EntradaRecusada("tipo", vazio)
     limpo = _CONTROLE.sub("", texto).strip()
-    if not limpo:
+    # Só caracteres invisíveis (espaço de largura zero, inversão de direção...) também é vazia:
+    # eles não são nem de controle nem espaço, e antes seguiam para a moderação e o LLM. O texto
+    # não é alterado (o U+200D, por exemplo, une emojis).
+    if not _INVISIVEIS.sub("", limpo).strip():
         raise EntradaRecusada("vazia", vazio)
     if len(limpo) > limite:
         raise EntradaRecusada("grande", grande.format(limite=limite))
