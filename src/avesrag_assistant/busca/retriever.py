@@ -202,7 +202,31 @@ def buscar_vetor(
 ) -> list[Acerto]:
     """As `n` melhores espécies (padrão: `ranking.vetor.especies`)."""
     docs = db[SPECIES_RETRIEVAL_DOCS].aggregate(etapa_vetor(vetor, ranking, recusadas, filtro))
-    return agregar(docs, n or ranking.vetor.especies, origem)
+    acertos = agregar(docs, n or ranking.vetor.especies, origem)
+    if ranking.vetor.reforco_inativos and acertos:
+        acertos = reforcar_com_inativos(db, vetor, ranking, acertos)
+    return acertos
+
+
+def reforcar_com_inativos(
+    db: Database, vetor: list[float], ranking: Ranking, acertos: Sequence[Acerto]
+) -> list[Acerto]:
+    """A nota de cada espécie passa a ser a maior entre a dela e a do seu documento inativo
+    (o b04, B22); só as espécies que já vieram, sem trazer outras."""
+    ids = [a.species_id for a in acertos]
+    filtro = {"$and": [{"ativo": False}, {"species_id": {"$in": ids}}]}
+    vendo = ranking.model_copy(
+        update={
+            "vetor": ranking.vetor.model_copy(
+                update={"incluir_inativos": True, "reforco_inativos": False}
+            )
+        }
+    )
+    etapa = etapa_vetor(vetor, vendo, (), filtro)
+    etapa[0]["$vectorSearch"]["limit"] = len(ids)
+    extras = agregar(db[SPECIES_RETRIEVAL_DOCS].aggregate(etapa), len(ids))
+    reforcados = unir(acertos, (a for a in extras if a.species_id in set(ids)))
+    return sorted(reforcados, key=lambda a: (-a.nota, a.species_id))
 
 
 def buscar_hibrido(

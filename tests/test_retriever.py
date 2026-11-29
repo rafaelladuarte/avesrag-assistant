@@ -384,3 +384,34 @@ def test_sugerida_recusada_nao_volta(consulta, ranking, vocab_regras):
     c = consulta().model_copy(update={"recusadas": ["sp_rara"]})
     saida = buscar(db, c, [0.1], ranking, vocab_regras[1], sugeridas=["sp_rara"])
     assert "sp_rara" not in [x.species_id for x in saida]
+
+
+def test_reforco_dos_inativos_so_sobe_a_nota_de_quem_ja_veio(consulta, ranking, vocab_regras):
+    reforco = ranking.model_copy(
+        update={"vetor": ranking.vetor.model_copy(update={"reforco_inativos": True})}
+    )
+
+    def responder(pipeline):
+        filtro = pipeline[0]["$vectorSearch"].get("filter")
+        if {"ativo": False} in (filtro or {}).get("$and", []):  # a segunda busca, só inativos
+            return [
+                {"species_id": "sp_cinza", "dominio": "descricao_imagem", "nota": 0.95},
+                {"species_id": "sp_nova", "dominio": "descricao_imagem", "nota": 0.99},
+            ]
+        return DOCS
+
+    db = BancoFalso(DOCS, FICHAS)
+    db[SPECIES_RETRIEVAL_DOCS].responder = responder
+    saida = buscar(db, consulta(), [0.1], reforco, vocab_regras[1], modo="vetor")
+    assert [x.species_id for x in saida] == ["sp_cinza", "sp_verde", "sp_amarela"]
+    segunda = db[SPECIES_RETRIEVAL_DOCS].pipelines[1][0]["$vectorSearch"]
+    assert segunda["filter"]["$and"][1] == {
+        "species_id": {"$in": ["sp_verde", "sp_sem_ficha", "sp_amarela", "sp_cinza"]}
+    }
+
+
+def test_incluir_e_reforcar_nao_valem_juntos(ranking):
+    with pytest.raises(ValueError, match="não valem juntos"):
+        ranking.vetor.model_validate(
+            {**ranking.vetor.model_dump(), "incluir_inativos": True, "reforco_inativos": True}
+        )

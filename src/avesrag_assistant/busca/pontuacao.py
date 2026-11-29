@@ -85,11 +85,16 @@ class ConfigVetor(_Base):
     # true: a busca vê também os documentos com `ativo: false` (o `descricao_imagem` do b04,
     # B22). Só nos rankings de experimento, até a medição decidir.
     incluir_inativos: bool = False
+    # true: a busca roda só com os ativos e, depois, os documentos inativos só podem subir a
+    # nota das espécies que já vieram (a maior nota vale); não trazem espécies novas.
+    reforco_inativos: bool = False
 
     @model_validator(mode="after")
     def _ordem(self) -> Self:
         if not self.especies <= self.documentos <= self.candidatos:
             raise ValueError("esperado especies ≤ documentos ≤ candidatos")
+        if self.incluir_inativos and self.reforco_inativos:
+            raise ValueError("incluir_inativos e reforco_inativos não valem juntos")
         return self
 
 
