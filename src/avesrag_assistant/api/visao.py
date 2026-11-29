@@ -7,6 +7,7 @@ código, não do LLM.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping
 from typing import Any
 
@@ -15,10 +16,25 @@ from avesrag_builder.core.vocabulario import RegrasBico, Vocabulario
 from avesrag_assistant.api.exibicao import exibir
 from avesrag_assistant.api.guardrails import conferir_visao
 from avesrag_assistant.conversa.estado import EstadoConversa
-from avesrag_assistant.conversa.orquestrador import ROTULOS
+from avesrag_assistant.conversa.orquestrador import PEDIR_ESCOLHA, ROTULOS
 
 SAUDACAO = "Olá! Me conte como era a ave, do jeito que você contaria para um amigo."
 NAO_REPAREI = "Não reparei"
+_LINHA_CANDIDATA = re.compile(r"^\d+\. (.+?) \(")
+
+
+def texto_para_tela(texto: str) -> str:
+    """A lista das candidatas feita para o terminal vira um resumo (V1, plano_telas.md §10.2).
+
+    Na página, as candidatas aparecem em cartões; depois da escolha, o texto do terminal ("Responda
+    com o número (1, 2 ou 3)") ficava no histórico."""
+    if not texto.rstrip().endswith(PEDIR_ESCOLHA):
+        return texto
+    nomes = [m.group(1) for linha in texto.splitlines() if (m := _LINHA_CANDIDATA.match(linha))]
+    if not nomes:
+        return "Mostrei as candidatas."
+    lista = nomes[0] if len(nomes) == 1 else ", ".join(nomes[:-1]) + " e " + nomes[-1]
+    return f"Mostrei {len(nomes)} candidata{'s' if len(nomes) > 1 else ''}: {lista}."
 
 
 def opcoes_da_pergunta(chave: str, vocabulario: Vocabulario, regras: RegrasBico) -> list[str]:
@@ -89,7 +105,13 @@ def montar_visao(
         "id": e.id,
         "etapa": e.etapa,
         "mensagens": [{"papel": "assistente", "texto": SAUDACAO}]
-        + [{"papel": m.papel, "texto": m.texto} for m in e.mensagens],
+        + [
+            {
+                "papel": m.papel,
+                "texto": texto_para_tela(m.texto) if m.papel == "assistente" else m.texto,
+            }
+            for m in e.mensagens
+        ],
         "pergunta": pergunta,
         "candidatas": candidatas,
         "confirmada": confirmada,

@@ -235,12 +235,14 @@ CAMPOS_ESPECIE = {
     "textos",
     "como_reconhecer",
     "ficha",
+    "confusoes",
     "url_wikiaves",
 }
 CAMPOS_CATALOGO = {"species_id", "nome", "nome_cientifico", "familia", "familia_popular", "foto"}
 CAMPOS_TEXTO = {"chave", "titulo", "texto", "origem"}
 CAMPOS_ILUSTRACAO = {"url", "credito", "link", "rotulo"}
 CAMPOS_ITEM = {"rotulo", "valor"}
+CAMPOS_CONFUSAO = {"species_id", "nome", "diferenca"}
 
 
 class SaidaInvalida(RuntimeError):
@@ -281,6 +283,8 @@ def conferir_especie(e: dict[str, Any]) -> dict[str, Any]:
     for lista in ("como_reconhecer", "ficha"):
         for item in e.get(lista) or []:
             _conferir(item, CAMPOS_ITEM, lista)
+    for item in e.get("confusoes") or []:
+        _conferir(item, CAMPOS_CONFUSAO, "confusões")
     return e
 
 

@@ -13,7 +13,7 @@ import os
 import re
 import secrets
 import threading
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as TempoEsgotado
 from pathlib import Path
@@ -131,8 +131,10 @@ def criar_app(
     curadoria: Curadoria | None = None,
     pausa: Pausa | None = None,
     metricas: Gravador | None = None,
+    confusoes: Mapping[str, Sequence[Mapping[str, str]]] | None = None,
 ) -> FastAPI:
-    """`metricas`: onde gravar a métrica de cada mensagem (DE3); sem ele, só a linha no log."""
+    """`metricas`: onde gravar a métrica de cada mensagem (DE3); sem ele, só a linha no log.
+    `confusoes`: o "Pode ser confundido com" de cada espécie (A5.1); sem ele, a seção some."""
     app = FastAPI(title="AvesRAG", docs_url=None, redoc_url=None, openapi_url=None)
     textos = config.textos
     lim = config.limites
@@ -443,7 +445,12 @@ def criar_app(
 
     @app.get("/api/especies/{species_id}")
     def especie(species_id: str, _: str = Depends(convite_atual)) -> dict[str, Any]:
-        ficha = especies.ficha_publica(servicos.db, species_id, config.exibir_textos_gerados)
+        ficha = especies.ficha_publica(
+            servicos.db,
+            species_id,
+            config.exibir_textos_gerados,
+            (confusoes or {}).get(species_id, ()),
+        )
         if ficha is None:
             raise ErroApi(404, textos.especie_nao_encontrada)
         return ficha
@@ -451,6 +458,14 @@ def criar_app(
     @app.get("/api/eu")
     def quem_sou(convite: str = Depends(convite_atual)) -> dict[str, str]:
         return {"papel": convites.papel_de(convite)}
+
+    @app.get("/api/escopo")
+    def escopo(_: str = Depends(convite_atual)) -> dict[str, Any]:
+        """Quantas aves a busca conhece (P15), para o aviso da página não ficar desatualizado."""
+        with catalogo_trava:
+            if "especies" not in catalogo_pronto:
+                catalogo_pronto["especies"] = especies.quantas_na_busca(servicos.db)
+            return {"especies": catalogo_pronto["especies"], "regiao": "Uberlândia (MG)"}
 
     @app.get("/api/especies/{species_id}/edicao")
     def campos_da_ficha(species_id: str, _: str = Depends(curador_atual)) -> dict[str, Any]:

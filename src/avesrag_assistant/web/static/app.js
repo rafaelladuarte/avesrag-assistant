@@ -15,8 +15,10 @@
     visao: null, // a última resposta da API
     tela: "inicio", // inicio | conversa | detalhe
     detalhe: null,
+    vindoDe: [], // { species_id, nome } das aves abertas antes, pelo "Pode ser confundido com"
     origem: "candidatas", // de onde veio o detalhe: candidatas | explorar
     catalogo: null, // as espécies do "Explorar aves", carregadas uma vez
+    escopo: null, // { especies, regiao }: quantas aves a busca conhece (P15)
     busca: "",
     familia: null,
     papel: null, // "curadoria" libera a edição da ficha
@@ -55,6 +57,24 @@
     }
     for (var i = 2; i < arguments.length; i++) juntar(arguments[i]);
     return no;
+  }
+
+  // V2 (plano_telas.md §10.2): o nome com a inicial maiúscula, como no template ("Bem-te-vi");
+  // a base guarda os nomes como o WikiAves, em minúscula.
+  function nomeProprio(n) {
+    return n ? n.charAt(0).toUpperCase() + n.slice(1) : n;
+  }
+  function ajustarVisao(v) {
+    if (v) {
+      (v.candidatas || []).forEach(function (c) { c.nome = nomeProprio(c.nome); });
+      if (v.confirmada) v.confirmada.nome = nomeProprio(v.confirmada.nome);
+    }
+    return v;
+  }
+  function ajustarDetalhe(d) {
+    d.nome = nomeProprio(d.nome);
+    (d.confusoes || []).forEach(function (c) { c.nome = nomeProprio(c.nome); });
+    return d;
   }
 
   function icone(caminhos, tam) {
@@ -157,10 +177,11 @@
     }
     aoEsperar();
     desenhar();
+    rolarParaUltimo();
     var passo = estado.visao && estado.visao.id
       ? Promise.resolve(estado.visao.id)
       : api("POST", "/api/sessoes").then(function (v) {
-          estado.visao = v;
+          estado.visao = ajustarVisao(v);
           guardar(v.id);
           return v.id;
         });
@@ -169,7 +190,7 @@
         return api("POST", "/api/sessoes/" + encodeURIComponent(sessaoId) + "/mensagens", { texto: texto, id: id });
       })
       .then(function (v) {
-        estado.visao = v;
+        estado.visao = ajustarVisao(v);
         estado.rascunho = "";
       })
       .catch(function (e) {
@@ -189,8 +210,22 @@
         limparTimers();
         desenhar();
         var alvo = document.querySelector("[data-foco]");
-        if (alvo) alvo.focus();
+        if (alvo) alvo.focus({ preventScroll: true });
+        rolarParaUltimo();
       });
+  }
+
+  // V6 (plano_telas.md §10.2): a cada resposta, e ao voltar da ficha, a tela vai até a pergunta,
+  // as candidatas ou o resultado novo, em vez de ficar no topo da conversa.
+  function rolarParaUltimo() {
+    if (estado.tela !== "conversa") return;
+    var alvos = raiz.querySelectorAll(".conversa > .pergunta, .conversa > .candidatas, .conversa > .espera, .conversa > .erro");
+    var alvo = alvos[alvos.length - 1];
+    if (!alvo || !alvo.scrollIntoView) return;
+    var calmo = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // as candidatas são altas: começam no topo; a pergunta e a espera ficam no meio, com o balão de antes à vista
+    var bloco = alvo.classList.contains("candidatas") ? "start" : "center";
+    alvo.scrollIntoView({ block: bloco, behavior: calmo ? "auto" : "smooth" });
   }
 
   function novaConversa() {
@@ -208,6 +243,7 @@
 
   function abrirDetalhe(speciesId, origem) {
     estado.origem = origem;
+    estado.vindoDe = []; // as aves de onde a pessoa veio pelo "Pode ser confundido com"
     location.hash = "especie/" + encodeURIComponent(speciesId); // o hashchange carrega e desenha
   }
 
@@ -218,7 +254,9 @@
         if (!estado.detalhe || estado.detalhe.species_id !== d.species_id) {
           estado.edicao = null; estado.editando = false; estado.campoAberto = null; estado.avisoCuradoria = null;
         }
-        estado.detalhe = d;
+        var topo = estado.vindoDe[estado.vindoDe.length - 1];
+        if (topo && topo.species_id === d.species_id) estado.vindoDe.pop(); // voltou pelo navegador
+        estado.detalhe = ajustarDetalhe(d);
         estado.tela = "detalhe";
         if (estado.origem === "fila") carregarTextoWa(d.species_id);
         desenhar();
@@ -303,6 +341,7 @@
   function carregarCatalogo() {
     if (estado.catalogo) return Promise.resolve();
     return api("GET", "/api/especies").then(function (itens) {
+      itens.forEach(function (e) { e.nome = nomeProprio(e.nome); });
       estado.catalogo = itens;
     });
   }
@@ -335,13 +374,14 @@
       estado.tela = telaDaConversa();
       estado.erro = null;
       desenhar();
+      rolarParaUltimo();
     }
   }
 
   function votar(voto) {
     api("POST", "/api/sessoes/" + encodeURIComponent(estado.visao.id) + "/voto", { voto: voto })
       .then(function (v) {
-        estado.visao = v;
+        estado.visao = ajustarVisao(v);
         desenhar();
       })
       .catch(function (e) {
@@ -352,15 +392,20 @@
 
   // -- peças --------------------------------------------------------------------
 
+  function textoDoEscopo() {
+    var e = estado.escopo;
+    return (e
+      ? "Este teste conhece as " + e.especies + " aves registradas em " + e.regiao + "."
+      : "Este teste conhece as aves registradas em Uberlândia (MG).") +
+      " Se você viu a ave em outro lugar, ela pode não estar entre elas.";
+  }
+
   function aviso() {
     return el(
       "div",
       { class: "escopo", role: "note" },
       icone(["M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z", "M12 7.5v3", "M12 13h.01"], 20),
-      el("span", {
-        texto:
-          "Conheço 387 aves de Uberlândia (MG). Se você viu a ave em outro lugar, as sugestões podem estar erradas.",
-      })
+      el("span", { class: "texto-escopo", texto: textoDoEscopo() })
     );
   }
 
@@ -516,7 +561,7 @@
     return el(
       "form",
       { class: "enviar", onsubmit: function (ev) { ev.preventDefault(); enviar(entrada.value); } },
-      el("div", { class: "campo" }, el("label", { for: "msg", texto: "Sua resposta" }), entrada),
+      el("div", { class: "campo" }, el("label", { for: "msg", class: "so-leitor", texto: "Sua resposta" }), entrada),
       el("button", { type: "submit", "aria-label": "Enviar", disabled: estado.ocupado || sem }, icone(SETA, 20))
     );
   }
@@ -553,7 +598,7 @@
             el("div", { class: "passo" }, el("span", { texto: "Pergunta " + p.numero + " de " + p.de + ", no máximo" }), pontos),
             el("p", { class: "texto", texto: p.texto }),
             el("div", { class: "opcoes" }, p.opcoes.map(function (o) {
-              return el("button", { class: "opcao", type: "button", onclick: function () { enviar(o); } }, o);
+              return el("button", { class: o === "Não reparei" ? "opcao neutra" : "opcao", type: "button", onclick: function () { enviar(o); } }, o);
             })))
         );
         corpo.appendChild(campoMensagem("Ou responda com suas palavras"));
@@ -645,7 +690,7 @@
     estado.campoAberto = null;
     estado.avisoCuradoria = { erro: false, texto: texto };
     return api("GET", "/api/especies/" + encodeURIComponent(edicao.species_id)).then(function (d) {
-      estado.detalhe = d; // a ficha pública já mostra o valor novo
+      estado.detalhe = ajustarDetalhe(d); // a ficha pública já mostra o valor novo
     });
   }
 
@@ -856,48 +901,91 @@
     };
     var fotos = el("section", { class: "fotos", "aria-label": "Fotos e ilustração" });
     (d.fotos || []).forEach(function (f, i) {
-      fotos.appendChild(el("figure", {}, foto(f, d.nome + (i ? ", foto " + (i + 1) : ""))));
+      fotos.appendChild(el("figure", {},
+        el("div", { class: "foto" }, el("img", { src: f.url, alt: d.nome + (i ? ", foto " + (i + 1) : ""), loading: "lazy", referrerpolicy: "no-referrer" })),
+        el("figcaption", {}, el("a", { href: f.link, target: "_blank", rel: "noopener noreferrer" }, f.credito))));
     });
     if (d.ilustracao) {
       var fi = el("div", { class: "foto" }, el("img", { src: d.ilustracao.url, alt: "Ilustração de " + d.nome, loading: "lazy", referrerpolicy: "no-referrer" }));
       fotos.appendChild(el("figure", {}, fi,
         el("figcaption", {}, d.ilustracao.rotulo + " · ", el("a", { href: d.ilustracao.link, target: "_blank", rel: "noopener noreferrer" }, "fonte"))));
     }
-    var voltarTexto = deFila ? "Voltar para a fila de revisão" : deExplorar ? "Voltar para Explorar aves" : v && v.etapa === "fim" ? "Voltar" : "Voltar para as candidatas";
+    var anterior = estado.vindoDe[estado.vindoDe.length - 1];
+    var voltarTexto = anterior ? "Voltar para " + anterior.nome
+      : deFila ? "Voltar para a fila de revisão" : deExplorar ? "Voltar para Explorar aves" : v && v.etapa === "fim" ? "Voltar" : "Voltar para as candidatas";
+    var voltar = function () {
+      if (anterior) location.hash = "especie/" + encodeURIComponent(anterior.species_id);
+      else location.hash = deFila ? "revisao" : deExplorar ? "explorar" : "";
+    };
+    // A5.1: as vizinhas com o que as separa; o nome abre a ficha dela para comparar as fotos
+    var confusoes = (d.confusoes || []).length
+      ? el("div", { class: "confusoes" }, el("h2", { texto: "Pode ser confundido com" }),
+          el("ul", {}, d.confusoes.map(function (c) {
+            return el("li", {},
+              el("a", { href: "#especie/" + encodeURIComponent(c.species_id), onclick: function () {
+                estado.vindoDe.push({ species_id: d.species_id, nome: d.nome });
+              } }, c.nome),
+              ", que " + c.diferenca);
+          })))
+      : null;
+    var candidata = !deExplorar && v && v.etapa === "confirmacao"
+      ? (v.candidatas || []).find(function (c) { return c.species_id === d.species_id; })
+      : null;
+    var escolher = function () {
+      history.replaceState(null, "", location.pathname); // sai do #especie sem passar pelo hashchange
+      enviar(String(candidata.numero));
+    };
+    var botoesTopo = candidata
+      ? el("div", { class: "botoes" },
+          el("button", { class: "botao", type: "button", onclick: escolher }, "É essa"),
+          el("button", { class: "botao-contorno botao-alto", type: "button", onclick: function () { location.hash = ""; } }, "Ver as outras candidatas"))
+      : deExplorar ? el("button", { class: "botao-contorno botao-alto", type: "button", onclick: novaConversa }, "Identificar uma ave") : null;
+    // V3: a ordem do template (Descrição, Como reconhecer, Comportamento, Voz, Pode ser confundido)
+    var texto = function (x) {
+      return el("div", {},
+        el("h2", { texto: x.titulo }),
+        el("p", { class: "descricao", texto: x.texto }),
+        x.origem === "manual"
+          ? el("p", { class: "restantes", texto: "Texto escrito pela equipe do AvesRAG." })
+          : el("p", { class: "restantes" }, "Resumo gerado por IA a partir de textos do ",
+              d.url_wikiaves ? el("a", { href: d.url_wikiaves, target: "_blank", rel: "noopener noreferrer" }, "WikiAves") : "WikiAves", "."));
+    };
+    var textos = d.textos || [];
+    var primeiro = textos.filter(function (x) { return x.chave === "descricao"; }).map(texto);
+    var demais = textos.filter(function (x) { return x.chave !== "descricao"; }).map(texto);
+    // V9: Como reconhecer numa grade de 2 colunas, com uma linha acima de cada item
+    var reconhecer = d.como_reconhecer.length
+      ? el("div", {}, el("h2", { texto: "Como reconhecer" }),
+          el("dl", { class: "reconhecer" }, d.como_reconhecer.map(function (i) {
+            return el("div", {}, el("dt", { texto: i.rotulo }), el("dd", { texto: i.valor }));
+          })))
+      : null;
     var cabecaDeNomes = el("span", { class: "cient" },
       d.nome_cientifico + (d.familia ? ", da família " + d.familia : "") + (d.nome_en ? " · em inglês, " + d.nome_en : ""));
     return el("div", { class: "detalhe" },
-      el("button", { class: "link-botao voltar", type: "button", onclick: function () { location.hash = deFila ? "revisao" : deExplorar ? "explorar" : ""; } },
+      el("button", { class: "link-botao voltar", type: "button", onclick: voltar },
         icone(VOLTAR, 18), voltarTexto),
-      confirmada ? el("div", { class: "confirmada" }, icone(["M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z", "m8 12 3 3 5-6"], 22),
+      confirmada ? el("div", { class: "confirmada" }, icone(["M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z", "m8 12 3 3 5-6"], 24),
         el("span", { texto: "Identificação confirmada: " + d.nome + "." }),
-        el("button", { class: "link-botao", type: "button", onclick: novaConversa }, "Identificar outra ave")) : null,
+        el("button", { class: "botao-branco", type: "button", onclick: novaConversa }, "Identificar outra ave")) : null,
       blocoErro(),
       painelRevisao(),
       painelCuradoria(),
       painelTextoWa(),
       el("section", { class: "topo" },
-        el("div", { class: "nome" }, el("h1", { texto: d.nome }), cabecaDeNomes),
-        deExplorar ? el("button", { class: "botao botao-pequeno", type: "button", onclick: novaConversa }, "Identificar uma ave") : null),
+        el("div", { class: "nome" },
+          candidata ? el("span", { class: "selo-candidata", texto: candidata.numero + "ª de " + v.candidatas.length + " candidatas" }) : null,
+          el("h1", { texto: d.nome }), cabecaDeNomes),
+        botoesTopo),
       fotos,
       el("div", { class: "colunas" },
-        el("section", {},
-          (d.textos || []).map(function (x) {
-            return el("div", {},
-              el("h2", { texto: x.titulo }),
-              el("p", { class: "descricao", texto: x.texto }),
-              x.origem === "manual"
-                ? el("p", { class: "restantes", texto: "Texto escrito pela equipe do AvesRAG." })
-                : el("p", { class: "restantes" }, "Resumo gerado por IA a partir de textos do ",
-                    d.url_wikiaves ? el("a", { href: d.url_wikiaves, target: "_blank", rel: "noopener noreferrer" }, "WikiAves") : "WikiAves", "."));
-          }),
-          d.como_reconhecer.length ? el("div", {}, el("h2", { texto: "Como reconhecer" }), itens(d.como_reconhecer)) : null,
-          el("div", { class: "fontes" }, el("h2", { texto: "Fontes" }),
-            el("ul", {},
-              d.url_wikiaves ? el("li", {}, el("a", { href: d.url_wikiaves, target: "_blank", rel: "noopener noreferrer" }, "WikiAves"), ": página da espécie") : null,
-              el("li", { texto: "AVONET, BIRDBASE, CBRO e eBird, para medidas, dieta, nomes e taxonomia" })),
-            el("p", { texto: "As fotos pertencem aos seus autores e aparecem com crédito e link para a origem." }))),
-        el("aside", {}, el("h2", { texto: "Ficha" }), d.ficha.length ? itens(d.ficha) : el("p", { texto: "Sem dados na ficha." })))
+        el("section", {}, primeiro, reconhecer, demais, confusoes),
+        el("aside", {}, el("h2", { texto: "Ficha" }), d.ficha.length ? itens(d.ficha) : el("p", { texto: "Sem dados na ficha." }))),
+      el("section", { class: "fontes" }, el("h2", { texto: "Fontes" }),
+        el("ul", {},
+          d.url_wikiaves ? el("li", {}, el("a", { href: d.url_wikiaves, target: "_blank", rel: "noopener noreferrer" }, "WikiAves"), ": página da espécie") : null,
+          el("li", { texto: "AVONET, BIRDBASE, CBRO e eBird, para medidas, dieta, nomes e taxonomia" })),
+        el("p", { texto: "As fotos pertencem aos seus autores e aparecem com crédito e link para a origem." }))
     );
   }
 
@@ -1065,13 +1153,18 @@
 
   // (a fila de revisão abre em #revisao, só com o papel de curadoria)
   // o papel do convite decide se a ficha mostra a curadoria (o servidor confere de novo)
+  // só troca o texto do aviso: redesenhar a tela apagaria o que a pessoa já começou a digitar
+  api("GET", "/api/escopo").then(function (e) {
+    estado.escopo = e;
+    Array.prototype.forEach.call(document.querySelectorAll(".texto-escopo"), function (n) { n.textContent = textoDoEscopo(); });
+  }).catch(function () {});
   api("GET", "/api/eu").then(function (e) { estado.papel = e.papel; if (estado.tela === "detalhe" || estado.tela === "explorar") desenhar(); }).catch(function () {});
 
   // retoma a sessão ao recarregar a página (e abre a tela do hash, se houver)
   var id = lembrada();
   if (id) {
     api("GET", "/api/sessoes/" + encodeURIComponent(id))
-      .then(function (v) { estado.visao = v; })
+      .then(function (v) { estado.visao = ajustarVisao(v); })
       .catch(function () { guardar(null); })
       .then(aplicarHash);
   } else {

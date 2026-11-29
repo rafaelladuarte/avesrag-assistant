@@ -1,0 +1,4752 @@
+# Gerado pelo `avesrag-assistant confusoes` (planos/plano_telas.md §3). Não edite:
+# as correções vão em config/confusoes.yaml (seção `manual`), e o comando roda de novo.
+versao_config: '1.0'
+gerado_em: '2026-11-29T09:42:24-03:00'
+especies:
+  sp_accipiter_bicolor:
+  - species_id: sp_accipiter_striatus
+    nome: tauató-miúdo
+    diferenca: é menor e tem capuz
+    origem: gerada
+    nota: 2.747
+  - species_id: sp_buteo_nitidus
+    nome: gavião-pedrês
+    diferenca: tem anel em volta do olho
+    origem: gerada
+    nota: 2.734
+  sp_accipiter_striatus:
+  - species_id: sp_phibalura_flavirostris
+    nome: tesourinha-da-mata
+    diferenca: é menor e tem o bico mais fino
+    origem: gerada
+    nota: 2.53
+  - species_id: sp_turdus_subalaris
+    nome: sabiá-ferreiro
+    diferenca: é menor e tem o bico mais fino
+    origem: gerada
+    nota: 2.324
+  sp_actitis_macularius:
+  - species_id: sp_nannochordeiles_pusillus
+    nome: bacurauzinho
+    diferenca: é maior e tem o peito marrom
+    origem: gerada
+    nota: 1.931
+  - species_id: sp_synallaxis_frontalis
+    nome: petrim
+    diferenca: tem o peito cinza
+    origem: gerada
+    nota: 1.774
+  sp_agelasticus_cyanopus:
+  - species_id: sp_knipolegus_cyanirostris
+    nome: maria-preta-de-bico-azulado
+    diferenca: é menor e tem o bico bem mais fino
+    origem: gerada
+    nota: 2.272
+  - species_id: sp_arremon_flavirostris
+    nome: tico-tico-de-bico-amarelo
+    diferenca: é menor e tem o bico mais curto
+    origem: gerada
+    nota: 2.165
+  sp_alipiopsitta_xanthops:
+  - species_id: sp_eupsittula_aurea
+    nome: periquito-rei
+    diferenca: tem a cabeça verde
+    origem: gerada
+    nota: 1.524
+  - species_id: sp_amazona_amazonica
+    nome: curica
+    diferenca: é maior e tem o bico cinza
+    origem: gerada
+    nota: 1.509
+  sp_alopochelidon_fucata:
+  - species_id: sp_cantorchilus_leucotis
+    nome: garrinchão-de-barriga-vermelha
+    diferenca: é maior e tem o bico mais longo
+    origem: gerada
+    nota: 2.005
+  - species_id: sp_euscarthmus_rufomarginatus
+    nome: maria-corruíra
+    diferenca: tem o bico mais longo e mais grosso
+    origem: gerada
+    nota: 1.802
+  sp_amaurolimnas_concolor:
+  - species_id: sp_rufirallus_viridis
+    nome: sanã-castanha
+    diferenca: é menor e tem o bico mais curto
+    origem: gerada
+    nota: 2.507
+  - species_id: sp_turdus_rufiventris
+    nome: sabiá-laranjeira
+    diferenca: tem as pernas rosa
+    origem: gerada
+    nota: 2.038
+  sp_amazona_aestiva:
+  - species_id: sp_amazona_amazonica
+    nome: curica
+    diferenca: tem o bico cinza
+    origem: gerada
+    nota: 2.762
+  - species_id: sp_aratinga_auricapillus
+    nome: jandaia-de-testa-vermelha
+    diferenca: é menor e tem o bico mais longo
+    origem: gerada
+    nota: 2.76
+  sp_amazona_amazonica:
+  - species_id: sp_aratinga_auricapillus
+    nome: jandaia-de-testa-vermelha
+    diferenca: tem o bico mais longo e o bico preto
+    origem: gerada
+    nota: 2.819
+  - species_id: sp_amazona_aestiva
+    nome: papagaio-verdadeiro
+    diferenca: tem o bico preto
+    origem: gerada
+    nota: 2.762
+  sp_amazona_vinacea:
+  - species_id: sp_pionus_maximiliani
+    nome: maitaca-verde
+    diferenca: é menor
+    origem: gerada
+    nota: 2.599
+  - species_id: sp_thectocercus_acuticaudatus
+    nome: aratinga-de-testa-azul
+    diferenca: tem o bico mais longo
+    origem: gerada
+    nota: 1.938
+  sp_amazonetta_brasiliensis:
+  - species_id: sp_dendrocygna_autumnalis
+    nome: marreca-cabocla
+    diferenca: tem o bico mais longo e mais grosso
+    origem: gerada
+    nota: 0.489
+  - species_id: sp_saltator_similis
+    nome: trinca-ferro
+    diferenca: tem o bico mais longo e bem mais grosso
+    origem: gerada
+    nota: 0.162
+  sp_ammodramus_humeralis:
+  - species_id: sp_arremon_flavirostris
+    nome: tico-tico-de-bico-amarelo
+    diferenca: é maior e tem coleira
+    origem: gerada
+    nota: 2.4
+  - species_id: sp_formicivora_rufa
+    nome: papa-formiga-vermelho
+    diferenca: tem o bico mais longo e bem mais fino e branco na cauda
+    origem: gerada
+    nota: 2.093
+  sp_anhima_cornuta:
+  - species_id: sp_anhinga_anhinga
+    nome: biguatinga
+    diferenca: tem o bico mais longo e a cauda longa
+    origem: gerada
+    nota: 1.158
+  - species_id: sp_ciconia_maguari
+    nome: maguari
+    diferenca: tem o bico bem mais longo e mais grosso
+    origem: gerada
+    nota: 0.839
+  sp_anhinga_anhinga:
+  - species_id: sp_crax_fasciolata
+    nome: mutum-de-penacho
+    diferenca: tem o bico mais curto e o peito preto
+    origem: gerada
+    nota: 1.586
+  - species_id: sp_nannopterum_brasilianum
+    nome: biguá
+    diferenca: é menor e tem sobrancelha
+    origem: gerada
+    nota: 1.476
+  sp_anthracothorax_nigricollis:
+  - species_id: sp_thalurania_glaucopis
+    nome: beija-flor-de-fronte-violeta
+    diferenca: tem a cauda azul e branco na cauda
+    origem: gerada
+    nota: 2.749
+  - species_id: sp_colibri_serrirostris
+    nome: beija-flor-de-orelha-violeta
+    diferenca: é maior e tem o peito roxo
+    origem: gerada
+    nota: 2.565
+  sp_anthus_chii:
+  - species_id: sp_formicivora_rufa
+    nome: papa-formiga-vermelho
+    diferenca: tem sobrancelha
+    origem: gerada
+    nota: 1.938
+  - species_id: sp_ammodramus_humeralis
+    nome: tico-tico-do-campo
+    diferenca: tem sobrancelha
+    origem: gerada
+    nota: 1.933
+  sp_antilophia_galeata:
+  - species_id: sp_paroaria_dominicana
+    nome: cardeal-do-nordeste
+    diferenca: é maior e tem o bico mais longo e bem mais grosso
+    origem: gerada
+    nota: 2.642
+  - species_id: sp_pipra_fasciicauda
+    nome: uirapuru-laranja
+    diferenca: é menor e tem o bico mais longo
+    origem: gerada
+    nota: 2.385
+  sp_antrostomus_rufus:
+  - species_id: sp_lurocalis_semitorquatus
+    nome: tuju
+    diferenca: tem o bico mais curto e a cauda curta
+    origem: gerada
+    nota: 1.782
+  - species_id: sp_nyctidromus_albicollis
+    nome: bacurau
+    diferenca: tem o bico mais curto
+    origem: gerada
+    nota: 1.576
+  sp_anumbius_annumbi:
+  - species_id: sp_furnarius_rufus
+    nome: joão-de-barro
+    diferenca: tem o dorso marrom
+    origem: gerada
+    nota: 3.04
+  - species_id: sp_synallaxis_scutata
+    nome: estrelinha-preta
+    diferenca: é menor e tem o bico mais curto
+    origem: gerada
+    nota: 2.942
+  sp_aphantochroa_cirrochloris:
+  - species_id: sp_hylocharis_chrysura
+    nome: beija-flor-dourado
+    diferenca: é menor e tem o bico vermelho
+    origem: gerada
+    nota: 2.628
+  - species_id: sp_phaethornis_ruber
+    nome: rabo-branco-rubro
+    diferenca: é menor e tem as asas pretas
+    origem: gerada
+    nota: 2.606
+  sp_ara_ararauna:
+  - species_id: sp_nannopterum_brasilianum
+    nome: biguá
+    diferenca: é menor e tem o bico bem mais fino
+    origem: gerada
+    nota: 1.575
+  - species_id: sp_spizaetus_tyrannus
+    nome: gavião-pega-macaco
+    diferenca: é menor e tem o bico mais curto e bem mais fino
+    origem: gerada
+    nota: 1.438
+  sp_ara_chloropterus:
+  - species_id: sp_ara_ararauna
+    nome: arara-canindé
+    diferenca: tem a barriga amarela
+    origem: gerada
+    nota: 1.667
+  - species_id: sp_nycticorax_nycticorax
+    nome: socó-dorminhoco
+    diferenca: é bem menor e tem o bico mais longo e bem mais fino
+    origem: gerada
+    nota: 0.708
+  sp_aramides_cajaneus:
+  - species_id: sp_aramides_saracura
+    nome: saracura-do-mato
+    diferenca: tem o bico mais grosso e o peito cinza
+    origem: gerada
+    nota: 3.19
+  - species_id: sp_amaurolimnas_concolor
+    nome: saracura-lisa
+    diferenca: é bem menor e tem a garganta vermelha
+    origem: gerada
+    nota: 2.47
+  sp_aramides_saracura:
+  - species_id: sp_aramides_cajaneus
+    nome: saracura-três-potes
+    diferenca: tem o bico mais fino e o peito marrom
+    origem: gerada
+    nota: 3.14
+  - species_id: sp_pteroglossus_aracari
+    nome: araçari-de-bico-branco
+    diferenca: é maior e tem o bico bem mais longo e bem mais grosso
+    origem: gerada
+    nota: 1.971
+  sp_aramus_guarauna:
+  - species_id: sp_eurypyga_helias
+    nome: pavãozinho-do-pará
+    diferenca: é menor e tem o bico preto e marrom
+    origem: gerada
+    nota: 1.775
+  - species_id: sp_crax_fasciolata
+    nome: mutum-de-penacho
+    diferenca: tem o bico bem mais curto e as pernas cinza
+    origem: gerada
+    nota: 1.675
+  sp_aratinga_auricapillus:
+  - species_id: sp_diopsittaca_nobilis
+    nome: maracanã-pequena
+    diferenca: tem a cabeça azul
+    origem: gerada
+    nota: 2.966
+  - species_id: sp_amazona_amazonica
+    nome: curica
+    diferenca: tem o bico mais curto e o bico cinza
+    origem: gerada
+    nota: 2.723
+  sp_ardea_alba:
+  - species_id: sp_ardea_cocoi
+    nome: garça-moura
+    diferenca: é maior e tem o bico mais grosso
+    origem: gerada
+    nota: 2.429
+  - species_id: sp_egretta_thula
+    nome: garça-branca-pequena
+    diferenca: é menor e tem o bico mais fino
+    origem: gerada
+    nota: 2.305
+  sp_ardea_cocoi:
+  - species_id: sp_ardea_alba
+    nome: garça-branca-grande
+    diferenca: é menor e tem o bico mais fino
+    origem: gerada
+    nota: 2.119
+  - species_id: sp_crax_fasciolata
+    nome: mutum-de-penacho
+    diferenca: é menor e tem o bico bem mais curto e bem mais fino
+    origem: gerada
+    nota: 1.337
+  sp_arremon_flavirostris:
+  - species_id: sp_turdus_subalaris
+    nome: sabiá-ferreiro
+    diferenca: é maior e tem o bico bem mais fino
+    origem: gerada
+    nota: 2.691
+  - species_id: sp_zonotrichia_capensis
+    nome: tico-tico
+    diferenca: tem a cabeça cinza e topete
+    origem: gerada
+    nota: 2.518
+  sp_arremon_semitorquatus:
+  - species_id: sp_melanopareia_torquata
+    nome: meia-lua-do-cerrado
+    diferenca: tem o bico bem mais fino e máscara
+    origem: gerada
+    nota: 2.566
+  - species_id: sp_sporophila_caerulescens
+    nome: coleirinho
+    diferenca: é menor e tem o bico cinza e amarelo
+    origem: gerada
+    nota: 2.416
+  sp_arundinicola_leucocephala:
+  - species_id: sp_knipolegus_cyanirostris
+    nome: maria-preta-de-bico-azulado
+    diferenca: tem o bico mais fino
+    origem: gerada
+    nota: 2.932
+  - species_id: sp_sporophila_lineola
+    nome: bigodinho
+    diferenca: é menor e tem o bico mais curto e mais grosso
+    origem: gerada
+    nota: 2.676
+  sp_asio_clamator:
+  - species_id: sp_pulsatrix_koeniswaldiana
+    nome: murucututu-de-barriga-amarela
+    diferenca: tem o bico mais grosso e a barriga amarela
+    origem: gerada
+    nota: 2.796
+  - species_id: sp_athene_cunicularia
+    nome: coruja-buraqueira
+    diferenca: é bem menor e tem o bico mais grosso
+    origem: gerada
+    nota: 2.627
+  sp_asio_flammeus:
+  - species_id: sp_athene_cunicularia
+    nome: coruja-buraqueira
+    diferenca: é bem menor e tem o bico mais grosso
+    origem: gerada
+    nota: 2.606
+  - species_id: sp_strix_virgata
+    nome: coruja-do-mato
+    diferenca: tem o olho marrom e sobrancelha
+    origem: gerada
+    nota: 2.479
+  sp_asio_stygius:
+  - species_id: sp_asio_clamator
+    nome: coruja-orelhuda
+    diferenca: tem o olho marrom
+    origem: gerada
+    nota: 1.37
+  - species_id: sp_strix_virgata
+    nome: coruja-do-mato
+    diferenca: tem o olho marrom
+    origem: gerada
+    nota: 1.319
+  sp_athene_cunicularia:
+  - species_id: sp_megascops_choliba
+    nome: corujinha-do-mato
+    diferenca: tem o bico mais fino e o peito cinza
+    origem: gerada
+    nota: 2.747
+  - species_id: sp_glaucidium_brasilianum
+    nome: caburé
+    diferenca: é bem menor e tem a barriga branca
+    origem: gerada
+    nota: 2.339
+  sp_baryphthengus_ruficapillus:
+  - species_id: sp_momotus_momota
+    nome: udu-de-coroa-azul
+    diferenca: tem a cauda azul
+    origem: gerada
+    nota: 2.931
+  - species_id: sp_pteroglossus_castanotis
+    nome: araçari-castanho
+    diferenca: tem a garganta preta e anel em volta do olho
+    origem: gerada
+    nota: 1.823
+  sp_basileuterus_culicivorus:
+  - species_id: sp_myiothlypis_leucophrys
+    nome: pula-pula-de-sobrancelha
+    diferenca: é maior e tem o bico mais curto e mais fino
+    origem: gerada
+    nota: 2.237
+  - species_id: sp_camptostoma_obsoletum
+    nome: risadinha
+    diferenca: é menor e tem o bico mais curto e mais fino
+    origem: gerada
+    nota: 1.853
+  sp_brachygalba_lugubris:
+  - species_id: sp_myiozetetes_similis
+    nome: bentevizinho-de-penacho-vermelho
+    diferenca: tem o bico bem mais curto e mais fino e o peito amarelo
+    origem: gerada
+    nota: 2.326
+  - species_id: sp_arremon_flavirostris
+    nome: tico-tico-de-bico-amarelo
+    diferenca: tem o bico bem mais curto e mais grosso e a cabeça preta
+    origem: gerada
+    nota: 2.278
+  sp_brotogeris_chiriri:
+  - species_id: sp_aratinga_auricapillus
+    nome: jandaia-de-testa-vermelha
+    diferenca: é maior e tem o bico mais longo
+    origem: gerada
+    nota: 2.358
+  - species_id: sp_psittacara_leucophthalmus
+    nome: periquitão
+    diferenca: é maior e tem o olho branco e laranja
+    origem: gerada
+    nota: 2.352
+  sp_bubulcus_ibis:
+  - species_id: sp_pilherodius_pileatus
+    nome: garça-real
+    diferenca: tem o bico mais grosso e a cabeça preta
+    origem: gerada
+    nota: 1.847
+  - species_id: sp_egretta_thula
+    nome: garça-branca-pequena
+    diferenca: tem o bico preto
+    origem: gerada
+    nota: 1.819
+  sp_busarellus_nigricollis:
+  - species_id: sp_rostrhamus_sociabilis
+    nome: gavião-caramujeiro
+    diferenca: tem o bico mais fino e a cabeça bege
+    origem: gerada
+    nota: 2.689
+  - species_id: sp_rupornis_magnirostris
+    nome: gavião-carijó
+    diferenca: é menor e tem a cabeça cinza e marrom
+    origem: gerada
+    nota: 2.661
+  sp_buteo_albonotatus:
+  - species_id: sp_buteo_nitidus
+    nome: gavião-pedrês
+    diferenca: é menor e tem anel em volta do olho
+    origem: gerada
+    nota: 3.156
+  - species_id: sp_elanus_leucurus
+    nome: gavião-peneira
+    diferenca: é menor e tem o bico mais fino
+    origem: gerada
+    nota: 2.998
+  sp_buteo_brachyurus:
+  - species_id: sp_rupornis_magnirostris
+    nome: gavião-carijó
+    diferenca: tem a cabeça cinza e marrom e branco na cauda
+    origem: gerada
+    nota: 2.523
+  - species_id: sp_buteo_albonotatus
+    nome: gavião-urubu
+    diferenca: é maior e tem branco na cauda
+    origem: gerada
+    nota: 2.459
+  sp_buteo_nitidus:
+  - species_id: sp_elanus_leucurus
+    nome: gavião-peneira
+    diferenca: tem o bico mais fino e o olho vermelho
+    origem: gerada
+    nota: 3.448
+  - species_id: sp_rupornis_magnirostris
+    nome: gavião-carijó
+    diferenca: tem as pernas brancas
+    origem: gerada
+    nota: 3.097
+  sp_butorides_striata:
+  - species_id: sp_porphyrio_martinica
+    nome: frango-d'água-azul
+    diferenca: tem o bico bem mais curto
+    origem: gerada
+    nota: 1.213
+  - species_id: sp_phaetusa_simplex
+    nome: trinta-réis-grande
+    diferenca: tem o bico mais grosso e a cauda bifurcada
+    origem: gerada
+    nota: 1.115
+  sp_cacicus_cela:
+  - species_id: sp_molothrus_oryzivorus
+    nome: iraúna-grande
+    diferenca: é maior e tem o bico mais fino
+    origem: gerada
+    nota: 1.65
+  - species_id: sp_molothrus_bonariensis
+    nome: chupim
+    diferenca: é menor
+    origem: gerada
+    nota: 1.622
+  sp_cacicus_haemorrhous:
+  - species_id: sp_gnorimopsar_chopi
+    nome: pássaro-preto
+    diferenca: tem o bico mais fino e o olho preto
+    origem: gerada
+    nota: 2.216
+  - species_id: sp_chrysomus_ruficapillus
+    nome: garibaldi
+    diferenca: é menor
+    origem: gerada
+    nota: 2.152
+  sp_cairina_moschata:
+  - species_id: sp_crax_fasciolata
+    nome: mutum-de-penacho
+    diferenca: tem o bico amarelo e é listrado
+    origem: gerada
+    nota: 1.721
+  - species_id: sp_theristicus_caudatus
+    nome: curicaca
+    diferenca: é menor e tem o bico bem mais longo
+    origem: gerada
+    nota: 1.486
+  sp_calliphlox_amethystina:
+  - species_id: sp_thalurania_furcata
+    nome: beija-flor-tesoura-verde
+    diferenca: tem a garganta verde
+    origem: gerada
+    nota: 2.504
+  - species_id: sp_heliactin_bilophus
+    nome: chifre-de-ouro
+    diferenca: tem a garganta preta e a cauda longa
+    origem: gerada
+    nota: 2.108
+  sp_campephilus_melanoleucos:
+  - species_id: sp_dryocopus_lineatus
+    nome: pica-pau-de-banda-branca
+    diferenca: tem o olho branco
+    origem: gerada
+    nota: 3.515
+  - species_id: sp_campephilus_robustus
+    nome: pica-pau-rei
+    diferenca: tem o bico mais longo e o peito branco
+    origem: gerada
+    nota: 3.147
+  sp_campephilus_robustus:
+  - species_id: sp_dryocopus_lineatus
+    nome: pica-pau-de-banda-branca
+    diferenca: tem o bico mais curto e o peito preto
+    origem: gerada
+    nota: 3.64
+  - species_id: sp_colaptes_campestris
+    nome: pica-pau-do-campo
+    diferenca: tem o bico mais curto e a cabeça amarela
+    origem: gerada
+    nota: 3.456
+  sp_camptostoma_obsoletum:
+  - species_id: sp_serpophaga_subcristata
+    nome: alegrinho
+    diferenca: tem o bico mais longo e topete
+    origem: gerada
+    nota: 3.036
+  - species_id: sp_myiopagis_gaimardii
+    nome: maria-pechim
+    diferenca: é maior e tem anel em volta do olho
+    origem: gerada
+    nota: 2.735
+  sp_campylorhamphus_trochilirostris:
+  - species_id: sp_pheugopedius_genibarbis
+    nome: garrinchão-pai-avô
+    diferenca: é menor e tem o bico bem mais curto e mais grosso
+    origem: gerada
+    nota: 1.394
+  - species_id: sp_mackenziaena_severa
+    nome: borralhara
+    diferenca: tem o bico bem mais curto e bem mais grosso e topete
+    origem: gerada
+    nota: 0.309
+  sp_cantorchilus_leucotis:
+  - species_id: sp_myiozetetes_cayanensis
+    nome: bentevizinho-de-asa-ferrugínea
+    diferenca: tem o bico mais curto
+    origem: gerada
+    nota: 2.616
+  - species_id: sp_anumbius_annumbi
+    nome: cochicho
+    diferenca: é maior e é pintado
+    origem: gerada
+    nota: 2.592
+  sp_cantorchilus_longirostris:
+  - species_id: sp_cantorchilus_leucotis
+    nome: garrinchão-de-barriga-vermelha
+    diferenca: tem o bico mais curto e o peito bege
+    origem: gerada
+    nota: 2.56
+  - species_id: sp_phacellodomus_ruber
+    nome: graveteiro
+    diferenca: é maior e tem o bico mais curto
+    origem: gerada
+    nota: 2.208
+  sp_caracara_plancus:
+  - species_id: sp_milvago_chimachima
+    nome: carrapateiro
+    diferenca: é menor e tem o bico mais fino
+    origem: gerada
+    nota: 2.313
+  - species_id: sp_falco_femoralis
+    nome: falcão-de-coleira
+    diferenca: é menor e tem o bico mais fino
+    origem: gerada
+    nota: 2.281
+  sp_cariama_cristata:
+  - species_id: sp_spizaetus_tyrannus
+    nome: gavião-pega-macaco
+    diferenca: é menor e tem o bico mais curto e mais grosso
+    origem: gerada
+    nota: 1.623
+  - species_id: sp_platalea_ajaja
+    nome: colhereiro
+    diferenca: tem o bico bem mais longo e o bico cinza
+    origem: gerada
+    nota: 0.884
+  sp_casiornis_rufus:
+  - species_id: sp_knipolegus_nigerrimus
+    nome: maria-preta-de-garganta-vermelha
+    diferenca: tem o bico branco e é listrado
+    origem: gerada
+    nota: 3.01
+  - species_id: sp_paroaria_dominicana
+    nome: cardeal-do-nordeste
+    diferenca: tem o bico mais grosso e é pintado
+    origem: gerada
+    nota: 2.748
+  sp_cathartes_aura:
+  - species_id: sp_sarcoramphus_papa
+    nome: urubu-rei
+    diferenca: tem o bico mais grosso e a cabeça branca
+    origem: gerada
+    nota: 2.004
+  - species_id: sp_cathartes_burrovianus
+    nome: urubu-de-cabeça-amarela
+    diferenca: é menor e tem a cabeça branca
+    origem: gerada
+    nota: 1.881
+  sp_cathartes_burrovianus:
+  - species_id: sp_cathartes_aura
+    nome: urubu-de-cabeça-vermelha
+    diferenca: é maior e tem a cabeça vermelha
+    origem: gerada
+    nota: 1.931
+  - species_id: sp_busarellus_nigricollis
+    nome: gavião-belo
+    diferenca: tem o bico mais grosso e as pernas rosa
+    origem: gerada
+    nota: 1.452
+  sp_catharus_fuscescens:
+  - species_id: sp_synallaxis_frontalis
+    nome: petrim
+    diferenca: é menor e tem o peito cinza
+    origem: gerada
+    nota: 2.462
+  - species_id: sp_turdus_rufiventris
+    nome: sabiá-laranjeira
+    diferenca: é maior e tem a barriga vermelha
+    origem: gerada
+    nota: 2.398
+  sp_celeus_flavescens:
+  - species_id: sp_colaptes_campestris
+    nome: pica-pau-do-campo
+    diferenca: tem capuz
+    origem: gerada
+    nota: 2.598
+  - species_id: sp_melanerpes_flavifrons
+    nome: benedito-de-testa-amarela
+    diferenca: é menor
+    origem: gerada
+    nota: 2.532
+  sp_certhiaxis_cinnamomeus:
+  - species_id: sp_synallaxis_albescens
+    nome: uí-pi
+    diferenca: é maior
+    origem: gerada
+    nota: 1.592
+  - species_id: sp_lochmias_nematura
+    nome: joão-porca
+    diferenca: tem o bico mais longo
+    origem: gerada
+    nota: 1.479
+  sp_chaetura_meridionalis:
+  - species_id: sp_synallaxis_ruficapilla
+    nome: pichororé
+    diferenca: é maior e tem o bico mais longo
+    origem: gerada
+    nota: 1.667
+  - species_id: sp_mionectes_rufiventris
+    nome: abre-asa-de-cabeça-cinza
+    diferenca: tem o bico mais longo
+    origem: gerada
+    nota: 1.538
+  sp_charitospiza_eucosma:
+  - species_id: sp_sporophila_collaris
+    nome: coleiro-do-brejo
+    diferenca: tem o bico mais grosso e a garganta de outra cor
+    origem: gerada
+    nota: 2.906
+  - species_id: sp_sporophila_angolensis
+    nome: curió
+    diferenca: tem o bico mais grosso e o dorso preto
+    origem: gerada
+    nota: 2.517
+  sp_chelidoptera_tenebrosa:
+  - species_id: sp_coereba_flaveola
+    nome: cambacica
+    diferenca: é menor
+    origem: gerada
+    nota: 2.153
+  - species_id: sp_myiozetetes_similis
+    nome: bentevizinho-de-penacho-vermelho
+    diferenca: tem o bico mais fino
+    origem: gerada
+    nota: 2.008
+  sp_chionomesa_fimbriata:
+  - species_id: sp_hylocharis_chrysura
+    nome: beija-flor-dourado
+    diferenca: tem a barriga cinza
+    origem: gerada
+    nota: 2.584
+  - species_id: sp_polytmus_guainumbi
+    nome: beija-flor-de-bico-curvo
+    diferenca: tem sobrancelha
+    origem: gerada
+    nota: 2.571
+  sp_chionomesa_lactea:
+  - species_id: sp_thalurania_furcata
+    nome: beija-flor-tesoura-verde
+    diferenca: tem a garganta verde
+    origem: gerada
+    nota: 2.528
+  - species_id: sp_chionomesa_fimbriata
+    nome: beija-flor-de-garganta-verde
+    diferenca: tem o peito verde
+    origem: gerada
+    nota: 2.264
+  sp_chloroceryle_amazona:
+  - species_id: sp_galbula_ruficauda
+    nome: ariramba-de-cauda-ruiva
+    diferenca: é menor e tem o peito verde
+    origem: gerada
+    nota: 2.228
+  - species_id: sp_turdus_subalaris
+    nome: sabiá-ferreiro
+    diferenca: é menor e tem o bico bem mais curto e bem mais fino
+    origem: gerada
+    nota: 2.072
+  sp_chloroceryle_americana:
+  - species_id: sp_pachyramphus_polychopterus
+    nome: caneleiro-preto
+    diferenca: é menor e tem o bico bem mais curto e mais fino
+    origem: gerada
+    nota: 2.146
+  - species_id: sp_micropygia_schomburgkii
+    nome: maxalalagá
+    diferenca: é menor e tem o bico bem mais curto e bem mais fino
+    origem: gerada
+    nota: 2.0
+  sp_chlorostilbon_lucidus:
+  - species_id: sp_thalurania_glaucopis
+    nome: beija-flor-de-fronte-violeta
+    diferenca: é maior e tem o bico preto
+    origem: gerada
+    nota: 3.06
+  - species_id: sp_hylocharis_chrysura
+    nome: beija-flor-dourado
+    diferenca: tem a cauda verde
+    origem: gerada
+    nota: 2.497
+  sp_chondrohierax_uncinatus:
+  - species_id: sp_circus_buffoni
+    nome: gavião-do-banhado
+    diferenca: tem o bico mais fino e sobrancelha
+    origem: gerada
+    nota: 2.98
+  - species_id: sp_accipiter_striatus
+    nome: tauató-miúdo
+    diferenca: é bem menor e tem o bico mais fino
+    origem: gerada
+    nota: 2.878
+  sp_chordeiles_acutipennis:
+  - species_id: sp_hydropsalis_parvula
+    nome: bacurau-chintã
+    diferenca: tem faixa na asa
+    origem: gerada
+    nota: 3.33
+  - species_id: sp_nyctidromus_albicollis
+    nome: bacurau
+    diferenca: é listrado
+    origem: gerada
+    nota: 2.67
+  sp_chordeiles_minor:
+  - species_id: sp_hydropsalis_parvula
+    nome: bacurau-chintã
+    diferenca: tem faixa na asa
+    origem: gerada
+    nota: 3.142
+  - species_id: sp_nyctidromus_albicollis
+    nome: bacurau
+    diferenca: é listrado
+    origem: gerada
+    nota: 2.359
+  sp_chrysolampis_mosquitus:
+  - species_id: sp_heliomaster_squamosus
+    nome: bico-reto-de-banda-branca
+    diferenca: é maior
+    origem: gerada
+    nota: 2.515
+  - species_id: sp_lophornis_magnificus
+    nome: topetinho-vermelho
+    diferenca: é menor
+    origem: gerada
+    nota: 2.416
+  sp_chrysomus_ruficapillus:
+  - species_id: sp_anumbius_annumbi
+    nome: cochicho
+    diferenca: tem o bico bem mais fino e a garganta branca
+    origem: gerada
+    nota: 2.293
+  - species_id: sp_thamnophilus_palliatus
+    nome: choca-listrada
+    diferenca: tem o bico mais fino e topete
+    origem: gerada
+    nota: 2.066
+  sp_chrysuronia_versicolor:
+  - species_id: sp_hylocharis_chrysura
+    nome: beija-flor-dourado
+    diferenca: tem a barriga cinza
+    origem: gerada
+    nota: 1.656
+  - species_id: sp_lophornis_magnificus
+    nome: topetinho-vermelho
+    diferenca: é menor e tem a cauda marrom
+    origem: gerada
+    nota: 1.65
+  sp_ciconia_maguari:
+  - species_id: sp_jabiru_mycteria
+    nome: tuiuiú
+    diferenca: tem o bico mais grosso e a cauda branca
+    origem: gerada
+    nota: 2.745
+  - species_id: sp_sarcoramphus_papa
+    nome: urubu-rei
+    diferenca: tem o bico bem mais curto e o olho branco
+    origem: gerada
+    nota: 1.811
+  sp_circus_buffoni:
+  - species_id: sp_rupornis_magnirostris
+    nome: gavião-carijó
+    diferenca: é menor e tem branco na cauda
+    origem: gerada
+    nota: 2.889
+  - species_id: sp_leptodon_cayanensis
+    nome: gavião-gato
+    diferenca: tem as asas pretas e branco na cauda
+    origem: gerada
+    nota: 2.881
+  sp_cissopis_leverianus:
+  - species_id: sp_donacobius_atricapilla
+    nome: japacanim
+    diferenca: é menor e tem o bico mais longo e mais fino
+    origem: gerada
+    nota: 2.368
+  - species_id: sp_emberizoides_herbicola
+    nome: canário-do-campo
+    diferenca: é menor e tem a cabeça cinza
+    origem: gerada
+    nota: 2.352
+  sp_cistothorus_platensis:
+  - species_id: sp_phyllomyias_fasciatus
+    nome: piolhinho
+    diferenca: tem o bico mais curto e sobrancelha
+    origem: gerada
+    nota: 2.019
+  - species_id: sp_formicivora_rufa
+    nome: papa-formiga-vermelho
+    diferenca: é maior e tem sobrancelha
+    origem: gerada
+    nota: 1.845
+  sp_claravis_pretiosa:
+  - species_id: sp_columbina_minuta
+    nome: rolinha-de-asa-canela
+    diferenca: é menor
+    origem: gerada
+    nota: 3.294
+  - species_id: sp_columbina_talpacoti
+    nome: rolinha-roxa
+    diferenca: é menor
+    origem: gerada
+    nota: 3.171
+  sp_clibanornis_rectirostris:
+  - species_id: sp_phacellodomus_ruber
+    nome: graveteiro
+    diferenca: tem o bico mais fino
+    origem: gerada
+    nota: 2.739
+  - species_id: sp_synallaxis_spixi
+    nome: joão-teneném
+    diferenca: é menor e tem o bico mais fino
+    origem: gerada
+    nota: 2.396
+  sp_cnemotriccus_fuscatus:
+  - species_id: sp_elaenia_flavogaster
+    nome: guaracava-de-barriga-amarela
+    diferenca: tem o bico mais curto e topete
+    origem: gerada
+    nota: 2.724
+  - species_id: sp_serpophaga_subcristata
+    nome: alegrinho
+    diferenca: é menor e tem topete
+    origem: gerada
+    nota: 2.556
+  sp_coccyzus_americanus:
+  - species_id: sp_lurocalis_semitorquatus
+    nome: tuju
+    diferenca: tem o bico mais curto e mais fino e a garganta de outra cor
+    origem: gerada
+    nota: 2.131
+  - species_id: sp_melanerpes_candidus
+    nome: pica-pau-branco
+    diferenca: tem máscara
+    origem: gerada
+    nota: 2.08
+  sp_coccyzus_melacoryphus:
+  - species_id: sp_cissopis_leverianus
+    nome: tietinga
+    diferenca: tem o bico mais curto e a barriga branca
+    origem: gerada
+    nota: 1.283
+  - species_id: sp_mimus_saturninus
+    nome: sabiá-do-campo
+    diferenca: tem o bico mais fino e a barriga branca
+    origem: gerada
+    nota: 1.234
+  sp_coereba_flaveola:
+  - species_id: sp_sporophila_collaris
+    nome: coleiro-do-brejo
+    diferenca: tem o bico mais curto e mais grosso e a garganta branca
+    origem: gerada
+    nota: 2.797
+  - species_id: sp_hemithraupis_guira
+    nome: saíra-de-papo-preto
+    diferenca: tem a garganta preta e coleira
+    origem: gerada
+    nota: 2.639
+  sp_colaptes_campestris:
+  - species_id: sp_campephilus_robustus
+    nome: pica-pau-rei
+    diferenca: tem o bico mais longo e a cabeça vermelha
+    origem: gerada
+    nota: 3.196
+  - species_id: sp_dryocopus_lineatus
+    nome: pica-pau-de-banda-branca
+    diferenca: tem a cabeça preta e vermelha e topete
+    origem: gerada
+    nota: 2.817
+  sp_colaptes_melanochloros:
+  - species_id: sp_colaptes_campestris
+    nome: pica-pau-do-campo
+    diferenca: tem o bico mais grosso e a cabeça amarela
+    origem: gerada
+    nota: 2.631
+  - species_id: sp_campephilus_robustus
+    nome: pica-pau-rei
+    diferenca: é maior e tem o bico mais longo e mais grosso
+    origem: gerada
+    nota: 2.383
+  sp_colibri_serrirostris:
+  - species_id: sp_thalurania_glaucopis
+    nome: beija-flor-de-fronte-violeta
+    diferenca: é menor e tem a cauda azul
+    origem: gerada
+    nota: 2.668
+  - species_id: sp_eupetomena_macroura
+    nome: beija-flor-tesoura
+    diferenca: tem o peito azul e a cauda bifurcada
+    origem: gerada
+    nota: 2.49
+  sp_colonia_colonus:
+  - species_id: sp_gubernetes_yetapa
+    nome: tesoura-do-brejo
+    diferenca: tem o bico mais longo e mais grosso e coleira
+    origem: gerada
+    nota: 2.381
+  - species_id: sp_pitangus_sulphuratus
+    nome: bem-te-vi
+    diferenca: tem o bico mais longo e mais grosso e o dorso marrom
+    origem: gerada
+    nota: 2.127
+  sp_columba_livia:
+  - species_id: sp_patagioenas_cayennensis
+    nome: pomba-galega
+    diferenca: é menor
+    origem: gerada
+    nota: 1.725
+  - species_id: sp_patagioenas_plumbea
+    nome: pomba-amargosa
+    diferenca: tem o olho branco
+    origem: gerada
+    nota: 1.42
+  sp_columbina_minuta:
+  - species_id: sp_leistes_superciliaris
+    nome: polícia-inglesa-do-sul
+    diferenca: tem o bico mais longo e bem mais grosso
+    origem: gerada
+    nota: 2.199
+  - species_id: sp_columbina_squammata
+    nome: rolinha-fogo-apagou
+    diferenca: é maior e tem o peito cinza
+    origem: gerada
+    nota: 2.192
+  sp_columbina_picui:
+  - species_id: sp_columbina_squammata
+    nome: rolinha-fogo-apagou
+    diferenca: é maior e tem o olho preto
+    origem: gerada
+    nota: 1.556
+  - species_id: sp_columbina_talpacoti
+    nome: rolinha-roxa
+    diferenca: é pintado
+    origem: gerada
+    nota: 1.289
+  sp_columbina_squammata:
+  - species_id: sp_columbina_talpacoti
+    nome: rolinha-roxa
+    diferenca: é menor e tem a cauda branca
+    origem: gerada
+    nota: 2.289
+  - species_id: sp_columbina_minuta
+    nome: rolinha-de-asa-canela
+    diferenca: é menor e tem o peito vermelho
+    origem: gerada
+    nota: 2.207
+  sp_columbina_talpacoti:
+  - species_id: sp_columbina_squammata
+    nome: rolinha-fogo-apagou
+    diferenca: é maior e tem a cauda preta
+    origem: gerada
+    nota: 2.279
+  - species_id: sp_actitis_macularius
+    nome: maçarico-pintado
+    diferenca: tem o bico mais longo e faixa na asa
+    origem: gerada
+    nota: 2.107
+  sp_conirostrum_speciosum:
+  - species_id: sp_coereba_flaveola
+    nome: cambacica
+    diferenca: tem o dorso marrom e a garganta de outra cor
+    origem: gerada
+    nota: 2.825
+  - species_id: sp_hemithraupis_guira
+    nome: saíra-de-papo-preto
+    diferenca: tem a cabeça verde e coleira
+    origem: gerada
+    nota: 2.798
+  sp_conopias_trivirgatus:
+  - species_id: sp_euscarthmus_rufomarginatus
+    nome: maria-corruíra
+    diferenca: tem a cabeça marrom
+    origem: gerada
+    nota: 2.319
+  - species_id: sp_myiozetetes_cayanensis
+    nome: bentevizinho-de-asa-ferrugínea
+    diferenca: tem a cabeça marrom
+    origem: gerada
+    nota: 2.163
+  sp_conopophaga_lineata:
+  - species_id: sp_arundinicola_leucocephala
+    nome: freirinha
+    diferenca: tem o bico mais grosso
+    origem: gerada
+    nota: 1.547
+  - species_id: sp_sporophila_leucoptera
+    nome: chorão
+    diferenca: tem o bico mais curto e bem mais grosso
+    origem: gerada
+    nota: 1.547
+  sp_contopus_cinereus:
+  - species_id: sp_serpophaga_subcristata
+    nome: alegrinho
+    diferenca: é menor e tem a barriga amarela
+    origem: gerada
+    nota: 3.004
+  - species_id: sp_camptostoma_obsoletum
+    nome: risadinha
+    diferenca: é menor e tem o bico mais curto
+    origem: gerada
+    nota: 2.904
+  sp_coragyps_atratus:
+  - species_id: sp_sarcoramphus_papa
+    nome: urubu-rei
+    diferenca: é maior e tem o bico mais grosso
+    origem: gerada
+    nota: 2.181
+  - species_id: sp_cairina_moschata
+    nome: pato-do-mato
+    diferenca: é maior e tem topete
+    origem: gerada
+    nota: 1.57
+  sp_coryphospingus_cucullatus:
+  - species_id: sp_tachyphonus_coronatus
+    nome: tiê-preto
+    diferenca: é maior
+    origem: gerada
+    nota: 2.959
+  - species_id: sp_paroaria_dominicana
+    nome: cardeal-do-nordeste
+    diferenca: é maior e é pintado
+    origem: gerada
+    nota: 2.788
+  sp_corythopis_delalandi:
+  - species_id: sp_tolmomyias_flaviventris
+    nome: bico-chato-amarelo
+    diferenca: tem o bico mais curto e mais grosso e o peito amarelo
+    origem: gerada
+    nota: 1.04
+  - species_id: sp_saltatricula_atricollis
+    nome: batuqueiro
+    diferenca: tem o bico bem mais grosso e máscara
+    origem: gerada
+    nota: 0.807
+  sp_cranioleuca_vulpina:
+  - species_id: sp_lochmias_nematura
+    nome: joão-porca
+    diferenca: tem o bico mais longo e é pintado
+    origem: gerada
+    nota: 2.55
+  - species_id: sp_synallaxis_scutata
+    nome: estrelinha-preta
+    diferenca: tem o bico mais curto
+    origem: gerada
+    nota: 2.03
+  sp_crax_fasciolata:
+  - species_id: sp_cairina_moschata
+    nome: pato-do-mato
+    diferenca: tem o bico preto e anel em volta do olho
+    origem: gerada
+    nota: 1.714
+  - species_id: sp_ardea_cocoi
+    nome: garça-moura
+    diferenca: é maior e tem o bico bem mais longo e bem mais grosso
+    origem: gerada
+    nota: 1.488
+  sp_crotophaga_ani:
+  - species_id: sp_tapera_naevia
+    nome: saci
+    diferenca: é menor e tem o bico mais curto e mais fino
+    origem: gerada
+    nota: 1.961
+  - species_id: sp_monasa_nigrifrons
+    nome: chora-chuva-preto
+    diferenca: é menor e tem o bico mais longo
+    origem: gerada
+    nota: 1.714
+  sp_crotophaga_major:
+  - species_id: sp_patagioenas_plumbea
+    nome: pomba-amargosa
+    diferenca: é menor e tem o bico bem mais curto e bem mais fino
+    origem: gerada
+    nota: 1.725
+  - species_id: sp_diopsittaca_nobilis
+    nome: maracanã-pequena
+    diferenca: é menor e tem o bico mais curto
+    origem: gerada
+    nota: 1.459
+  sp_crypturellus_obsoletus:
+  - species_id: sp_rhynchotus_rufescens
+    nome: perdiz
+    diferenca: é maior e tem a barriga marrom
+    origem: gerada
+    nota: 2.191
+  - species_id: sp_crypturellus_tataupa
+    nome: inhambu-chintã
+    diferenca: é menor e tem a barriga cinza
+    origem: gerada
+    nota: 1.588
+  sp_crypturellus_parvirostris:
+  - species_id: sp_rhynchotus_rufescens
+    nome: perdiz
+    diferenca: tem a barriga marrom
+    origem: gerada
+    nota: 1.909
+  - species_id: sp_crypturellus_tataupa
+    nome: inhambu-chintã
+    diferenca: tem a cabeça cinza
+    origem: gerada
+    nota: 1.906
+  sp_crypturellus_tataupa:
+  - species_id: sp_crypturellus_parvirostris
+    nome: inhambu-chororó
+    diferenca: tem a cabeça azul
+    origem: gerada
+    nota: 1.863
+  - species_id: sp_columbina_talpacoti
+    nome: rolinha-roxa
+    diferenca: é menor
+    origem: gerada
+    nota: 1.75
+  sp_crypturellus_undulatus:
+  - species_id: sp_accipiter_bicolor
+    nome: gavião-bombachinha-grande
+    diferenca: tem o bico mais grosso
+    origem: gerada
+    nota: 1.261
+  - species_id: sp_rhynchotus_rufescens
+    nome: perdiz
+    diferenca: é maior e tem o olho verde
+    origem: gerada
+    nota: 0.994
+  sp_cyanerpes_cyaneus:
+  - species_id: sp_pipraeidea_melanonota
+    nome: saíra-viúva
+    diferenca: é maior e tem o bico bem mais curto e mais grosso
+    origem: gerada
+    nota: 2.597
+  - species_id: sp_tersina_viridis
+    nome: saí-andorinha
+    diferenca: é maior e tem o bico bem mais curto
+    origem: gerada
+    nota: 2.351
+  sp_cyanocorax_chrysops:
+  - species_id: sp_cyanocorax_cristatellus
+    nome: gralha-do-campo
+    diferenca: tem o olho preto
+    origem: gerada
+    nota: 3.407
+  - species_id: sp_mimus_saturninus
+    nome: sabiá-do-campo
+    diferenca: é menor e tem o bico bem mais fino
+    origem: gerada
+    nota: 2.04
+  sp_cyanocorax_cristatellus:
+  - species_id: sp_cyanocorax_chrysops
+    nome: gralha-picaça
+    diferenca: tem o olho amarelo
+    origem: gerada
+    nota: 3.417
+  - species_id: sp_rostrhamus_sociabilis
+    nome: gavião-caramujeiro
+    diferenca: tem o bico mais curto e bem mais fino e a cabeça bege
+    origem: gerada
+    nota: 1.88
+  sp_cyanocorax_cyanopogon:
+  - species_id: sp_cyanocorax_cristatellus
+    nome: gralha-do-campo
+    diferenca: tem o bico mais grosso e topete
+    origem: gerada
+    nota: 1.525
+  - species_id: sp_myiodynastes_maculatus
+    nome: bem-te-vi-rajado
+    diferenca: tem o bico mais grosso e é listrado
+    origem: gerada
+    nota: 1.13
+  sp_cyanoloxia_brissonii:
+  - species_id: sp_pipraeidea_melanonota
+    nome: saíra-viúva
+    diferenca: tem o bico mais fino e a barriga amarela
+    origem: gerada
+    nota: 2.108
+  - species_id: sp_tersina_viridis
+    nome: saí-andorinha
+    diferenca: tem o bico bem mais fino e a barriga branca
+    origem: gerada
+    nota: 1.719
+  sp_cyclarhis_gujanensis:
+  - species_id: sp_coereba_flaveola
+    nome: cambacica
+    diferenca: é bem menor e tem o bico mais fino
+    origem: gerada
+    nota: 2.678
+  - species_id: sp_myiozetetes_similis
+    nome: bentevizinho-de-penacho-vermelho
+    diferenca: tem o bico bem mais fino e a cabeça marrom
+    origem: gerada
+    nota: 2.604
+  sp_cypseloides_fumigatus:
+  - species_id: sp_chelidoptera_tenebrosa
+    nome: urubuzinho
+    diferenca: tem o bico mais longo e mais grosso
+    origem: gerada
+    nota: 1.33
+  - species_id: sp_panyptila_cayennensis
+    nome: andorinhão-estofador
+    diferenca: tem a cauda bifurcada
+    origem: gerada
+    nota: 1.168
+  sp_cypseloides_senex:
+  - species_id: sp_arundinicola_leucocephala
+    nome: freirinha
+    diferenca: é menor e tem o bico mais longo e mais grosso
+    origem: gerada
+    nota: 0.045
+  - species_id: sp_pheugopedius_genibarbis
+    nome: garrinchão-pai-avô
+    diferenca: tem o bico mais longo e mais grosso e a cabeça cinza
+    origem: gerada
+    nota: 0.017
+  sp_cypsnagra_hirundinacea:
+  - species_id: sp_sporophila_angolensis
+    nome: curió
+    diferenca: é menor e tem o bico mais curto e mais grosso
+    origem: gerada
+    nota: 2.605
+  - species_id: sp_thamnophilus_torquatus
+    nome: choca-de-asa-vermelha
+    diferenca: tem topete
+    origem: gerada
+    nota: 2.509
+  sp_dacnis_cayana:
+  - species_id: sp_tersina_viridis
+    nome: saí-andorinha
+    diferenca: é maior e tem o bico mais curto e mais fino
+    origem: gerada
+    nota: 2.431
+  - species_id: sp_volatinia_jacarina
+    nome: tiziu
+    diferenca: tem o bico mais curto e mais grosso e a cabeça preta
+    origem: gerada
+    nota: 2.404
+  sp_dendrocincla_turdina:
+  - species_id: sp_sittasomus_griseicapillus
+    nome: arapaçu-verde
+    diferenca: tem o bico mais curto e mais fino
+    origem: gerada
+    nota: 2.52
+  - species_id: sp_anumbius_annumbi
+    nome: cochicho
+    diferenca: tem o bico mais curto e mais fino e a garganta branca
+    origem: gerada
+    nota: 2.517
+  sp_dendrocolaptes_platyrostris:
+  - species_id: sp_lurocalis_semitorquatus
+    nome: tuju
+    diferenca: tem o bico bem mais curto e mais fino e a cauda marrom
+    origem: gerada
+    nota: 2.423
+  - species_id: sp_emberizoides_herbicola
+    nome: canário-do-campo
+    diferenca: é menor e tem o bico bem mais curto
+    origem: gerada
+    nota: 2.384
+  sp_dendrocygna_autumnalis:
+  - species_id: sp_dryocopus_lineatus
+    nome: pica-pau-de-banda-branca
+    diferenca: é menor e tem a cabeça preta e vermelha
+    origem: gerada
+    nota: 1.651
+  - species_id: sp_elanus_leucurus
+    nome: gavião-peneira
+    diferenca: é menor e tem o bico mais curto e mais fino
+    origem: gerada
+    nota: 1.62
+  sp_dendrocygna_viduata:
+  - species_id: sp_dryocopus_lineatus
+    nome: pica-pau-de-banda-branca
+    diferenca: tem o bico mais longo e mais grosso e topete
+    origem: gerada
+    nota: 1.605
+  - species_id: sp_rhynchotus_rufescens
+    nome: perdiz
+    diferenca: tem o peito marrom e topete
+    origem: gerada
+    nota: 1.58
+  sp_diopsittaca_nobilis:
+  - species_id: sp_aratinga_auricapillus
+    nome: jandaia-de-testa-vermelha
+    diferenca: tem a cabeça amarela e vermelha
+    origem: gerada
+    nota: 3.069
+  - species_id: sp_amazona_aestiva
+    nome: papagaio-verdadeiro
+    diferenca: tem o bico mais curto e a cabeça amarela
+    origem: gerada
+    nota: 2.722
+  sp_donacobius_atricapilla:
+  - species_id: sp_cissopis_leverianus
+    nome: tietinga
+    diferenca: é maior e tem o bico mais curto e mais grosso
+    origem: gerada
+    nota: 2.502
+  - species_id: sp_emberizoides_herbicola
+    nome: canário-do-campo
+    diferenca: tem o bico mais curto e mais grosso e a cabeça cinza
+    origem: gerada
+    nota: 2.431
+  sp_dryocopus_lineatus:
+  - species_id: sp_campephilus_melanoleucos
+    nome: pica-pau-de-topete-vermelho
+    diferenca: tem o olho amarelo
+    origem: gerada
+    nota: 3.515
+  - species_id: sp_campephilus_robustus
+    nome: pica-pau-rei
+    diferenca: tem o bico mais longo e o peito branco
+    origem: gerada
+    nota: 3.37
+  sp_dysithamnus_mentalis:
+  - species_id: sp_thamnophilus_torquatus
+    nome: choca-de-asa-vermelha
+    diferenca: é maior e tem topete
+    origem: gerada
+    nota: 2.646
+  - species_id: sp_formicivora_rufa
+    nome: papa-formiga-vermelho
+    diferenca: tem o bico mais fino e sobrancelha
+    origem: gerada
+    nota: 2.41
+  sp_egretta_caerulea:
+  - species_id: sp_syrigma_sibilatrix
+    nome: maria-faceira
+    diferenca: tem a cabeça preta e cinza
+    origem: gerada
+    nota: 1.74
+  - species_id: sp_egretta_thula
+    nome: garça-branca-pequena
+    diferenca: tem o bico mais fino
+    origem: gerada
+    nota: 1.73
+  sp_egretta_thula:
+  - species_id: sp_syrigma_sibilatrix
+    nome: maria-faceira
+    diferenca: tem o bico mais grosso e o bico rosa
+    origem: gerada
+    nota: 2.525
+  - species_id: sp_pilherodius_pileatus
+    nome: garça-real
+    diferenca: tem o bico mais grosso e as pernas cinza
+    origem: gerada
+    nota: 2.231
+  sp_elaenia_chiriquensis:
+  - species_id: sp_elaenia_mesoleuca
+    nome: tuque
+    diferenca: é listrado
+    origem: gerada
+    nota: 2.972
+  - species_id: sp_elaenia_flavogaster
+    nome: guaracava-de-barriga-amarela
+    diferenca: tem a garganta branca e topete
+    origem: gerada
+    nota: 2.951
+  sp_elaenia_cristata:
+  - species_id: sp_elaenia_flavogaster
+    nome: guaracava-de-barriga-amarela
+    diferenca: tem anel em volta do olho
+    origem: gerada
+    nota: 3.151
+  - species_id: sp_serpophaga_subcristata
+    nome: alegrinho
+    diferenca: é menor e tem o bico mais longo
+    origem: gerada
+    nota: 3.116
+  sp_elaenia_flavogaster:
+  - species_id: sp_serpophaga_subcristata
+    nome: alegrinho
+    diferenca: é menor e tem o bico mais longo
+    origem: gerada
+    nota: 3.386
+  - species_id: sp_guyramemua_affine
+    nome: suiriri-da-chapada
+    diferenca: tem máscara
+    origem: gerada
+    nota: 3.113
+  sp_elaenia_mesoleuca:
+  - species_id: sp_elaenia_chiriquensis
+    nome: chibum
+    diferenca: tem faixa na asa
+    origem: gerada
+    nota: 3.088
+  - species_id: sp_myiopagis_gaimardii
+    nome: maria-pechim
+    diferenca: é menor e tem faixa na asa
+    origem: gerada
+    nota: 3.03
+  sp_elaenia_parvirostris:
+  - species_id: sp_guyramemua_affine
+    nome: suiriri-da-chapada
+    diferenca: é maior e tem o bico mais curto
+    origem: gerada
+    nota: 2.536
+  - species_id: sp_myiopagis_gaimardii
+    nome: maria-pechim
+    diferenca: tem o bico mais curto e a cabeça cinza
+    origem: gerada
+    nota: 2.457
+  sp_elaenia_spectabilis:
+  - species_id: sp_elaenia_flavogaster
+    nome: guaracava-de-barriga-amarela
+    diferenca: tem a garganta branca
+    origem: gerada
+    nota: 2.394
+  - species_id: sp_satrapa_icterophrys
+    nome: suiriri-pequeno
+    diferenca: é menor e tem o bico mais longo
+    origem: gerada
+    nota: 2.309
+  sp_elanus_leucurus:
+  - species_id: sp_buteo_nitidus
+    nome: gavião-pedrês
+    diferenca: tem o bico mais grosso e o olho marrom
+    origem: gerada
+    nota: 3.566
+  - species_id: sp_buteo_albonotatus
+    nome: gavião-urubu
+    diferenca: é maior e tem o bico mais grosso
+    origem: gerada
+    nota: 2.893
+  sp_emberizoides_herbicola:
+  - species_id: sp_formicivora_rufa
+    nome: papa-formiga-vermelho
+    diferenca: é bem menor e tem o bico mais longo e mais fino
+    origem: gerada
+    nota: 2.775
+  - species_id: sp_nemosia_pileata
+    nome: saíra-de-chapéu-preto
+    diferenca: é bem menor e tem o bico mais longo
+    origem: gerada
+    nota: 2.375
+  sp_empidonomus_varius:
+  - species_id: sp_myiophobus_fasciatus
+    nome: filipe
+    diferenca: é menor e tem o bico mais fino
+    origem: gerada
+    nota: 2.306
+  - species_id: sp_thamnophilus_torquatus
+    nome: choca-de-asa-vermelha
+    diferenca: é menor e tem topete
+    origem: gerada
+    nota: 2.072
+  sp_estrilda_astrild:
+  - species_id: sp_ammodramus_humeralis
+    nome: tico-tico-do-campo
+    diferenca: tem sobrancelha
+    origem: gerada
+    nota: 1.766
+  - species_id: sp_pyrocephalus_rubinus
+    nome: príncipe
+    diferenca: tem o bico mais longo e bem mais fino
+    origem: gerada
+    nota: 1.697
+  sp_eucometis_penicillata:
+  - species_id: sp_coereba_flaveola
+    nome: cambacica
+    diferenca: é bem menor e tem o bico mais fino
+    origem: gerada
+    nota: 2.35
+  - species_id: sp_conirostrum_speciosum
+    nome: figuinha-de-rabo-castanho
+    diferenca: é bem menor e tem o bico mais fino
+    origem: gerada
+    nota: 2.334
+  sp_eupetomena_macroura:
+  - species_id: sp_thalurania_glaucopis
+    nome: beija-flor-de-fronte-violeta
+    diferenca: é bem menor
+    origem: gerada
+    nota: 2.842
+  - species_id: sp_heliomaster_furcifer
+    nome: bico-reto-azul
+    diferenca: é menor
+    origem: gerada
+    nota: 2.616
+  sp_euphonia_chlorotica:
+  - species_id: sp_euphonia_violacea
+    nome: gaturamo-verdadeiro
+    diferenca: é maior
+    origem: gerada
+    nota: 2.629
+  - species_id: sp_pipra_fasciicauda
+    nome: uirapuru-laranja
+    diferenca: tem o bico mais longo e mais fino e a cabeça vermelha
+    origem: gerada
+    nota: 2.259
+  sp_euphonia_pectoralis:
+  - species_id: sp_pachyramphus_polychopterus
+    nome: caneleiro-preto
+    diferenca: é maior e tem a cabeça preta
+    origem: gerada
+    nota: 2.167
+  - species_id: sp_charitospiza_eucosma
+    nome: mineirinho
+    diferenca: tem mancha no peito
+    origem: gerada
+    nota: 2.112
+  sp_euphonia_violacea:
+  - species_id: sp_euphonia_chlorotica
+    nome: fim-fim
+    diferenca: é menor
+    origem: gerada
+    nota: 2.554
+  - species_id: sp_pipra_fasciicauda
+    nome: uirapuru-laranja
+    diferenca: tem o bico mais longo e mais fino e a cabeça vermelha
+    origem: gerada
+    nota: 2.033
+  sp_euphonia_xanthogaster:
+  - species_id: sp_pipra_fasciicauda
+    nome: uirapuru-laranja
+    diferenca: tem o bico mais longo e mais fino e a cabeça vermelha
+    origem: gerada
+    nota: 1.865
+  - species_id: sp_sicalis_flaveola
+    nome: canário-da-terra
+    diferenca: é maior e tem o bico mais grosso
+    origem: gerada
+    nota: 1.724
+  sp_eupsittula_aurea:
+  - species_id: sp_diopsittaca_nobilis
+    nome: maracanã-pequena
+    diferenca: é maior e tem o bico mais longo
+    origem: gerada
+    nota: 2.278
+  - species_id: sp_amazona_amazonica
+    nome: curica
+    diferenca: é maior e tem a cabeça amarela
+    origem: gerada
+    nota: 2.18
+  sp_eurypyga_helias:
+  - species_id: sp_circus_buffoni
+    nome: gavião-do-banhado
+    diferenca: tem o bico bem mais curto e mais grosso e as asas cinza
+    origem: gerada
+    nota: 2.278
+  - species_id: sp_asio_clamator
+    nome: coruja-orelhuda
+    diferenca: é menor e tem o bico bem mais curto e mais grosso
+    origem: gerada
+    nota: 2.186
+  sp_euscarthmus_rufomarginatus:
+  - species_id: sp_serpophaga_subcristata
+    nome: alegrinho
+    diferenca: tem o bico mais fino e topete
+    origem: gerada
+    nota: 2.791
+  - species_id: sp_camptostoma_obsoletum
+    nome: risadinha
+    diferenca: tem o bico mais curto e mais fino e a cabeça cinza
+    origem: gerada
+    nota: 2.624
+  sp_falco_femoralis:
+  - species_id: sp_herpetotheres_cachinnans
+    nome: acauã
+    diferenca: é maior e tem o bico mais grosso
+    origem: gerada
+    nota: 2.815
+  - species_id: sp_falco_sparverius
+    nome: quiriquiri
+    diferenca: é bem menor e tem o dorso marrom
+    origem: gerada
+    nota: 2.577
+  sp_falco_peregrinus:
+  - species_id: sp_falco_femoralis
+    nome: falcão-de-coleira
+    diferenca: tem o bico mais grosso e a cabeça cinza
+    origem: gerada
+    nota: 2.619
+  - species_id: sp_herpetotheres_cachinnans
+    nome: acauã
+    diferenca: é maior e tem o bico bem mais grosso
+    origem: gerada
+    nota: 2.473
+  sp_falco_rufigularis:
+  - species_id: sp_falco_sparverius
+    nome: quiriquiri
+    diferenca: é pintado
+    origem: gerada
+    nota: 2.18
+  - species_id: sp_lurocalis_semitorquatus
+    nome: tuju
+    diferenca: tem o bico mais fino e a garganta de outra cor
+    origem: gerada
+    nota: 2.156
+  sp_falco_sparverius:
+  - species_id: sp_nyctidromus_albicollis
+    nome: bacurau
+    diferenca: tem o bico mais fino e faixa na asa
+    origem: gerada
+    nota: 2.528
+  - species_id: sp_turdus_subalaris
+    nome: sabiá-ferreiro
+    diferenca: é menor e tem o bico mais fino
+    origem: gerada
+    nota: 2.348
+  sp_florisuga_fusca:
+  - species_id: sp_thalurania_furcata
+    nome: beija-flor-tesoura-verde
+    diferenca: é menor
+    origem: gerada
+    nota: 2.166
+  - species_id: sp_thalurania_glaucopis
+    nome: beija-flor-de-fronte-violeta
+    diferenca: tem a cauda azul
+    origem: gerada
+    nota: 2.057
+  sp_fluvicola_albiventer:
+  - species_id: sp_satrapa_icterophrys
+    nome: suiriri-pequeno
+    diferenca: tem sobrancelha
+    origem: gerada
+    nota: 3.044
+  - species_id: sp_knipolegus_cyanirostris
+    nome: maria-preta-de-bico-azulado
+    diferenca: é listrado
+    origem: gerada
+    nota: 2.756
+  sp_fluvicola_nengeta:
+  - species_id: sp_legatus_leucophaius
+    nome: bem-te-vi-pirata
+    diferenca: tem o bico mais curto e o dorso cinza
+    origem: gerada
+    nota: 2.588
+  - species_id: sp_suiriri_suiriri
+    nome: suiriri-cinzento
+    diferenca: tem o bico mais grosso e as asas pretas
+    origem: gerada
+    nota: 2.566
+  sp_formicivora_rufa:
+  - species_id: sp_herpsilochmus_atricapillus
+    nome: chorozinho-de-chapéu-preto
+    diferenca: tem o bico mais grosso e o dorso cinza
+    origem: gerada
+    nota: 2.928
+  - species_id: sp_thamnophilus_torquatus
+    nome: choca-de-asa-vermelha
+    diferenca: tem o bico mais grosso e a cabeça preta e marrom
+    origem: gerada
+    nota: 2.869
+  sp_forpus_xanthopterygius:
+  - species_id: sp_heliomaster_furcifer
+    nome: bico-reto-azul
+    diferenca: tem o bico bem mais longo e bem mais fino
+    origem: gerada
+    nota: 2.032
+  - species_id: sp_conirostrum_speciosum
+    nome: figuinha-de-rabo-castanho
+    diferenca: tem o bico mais longo e mais fino e a cabeça cinza
+    origem: gerada
+    nota: 1.905
+  sp_furnarius_figulus:
+  - species_id: sp_phacellodomus_ruber
+    nome: graveteiro
+    diferenca: é maior
+    origem: gerada
+    nota: 2.733
+  - species_id: sp_furnarius_rufus
+    nome: joão-de-barro
+    diferenca: é maior
+    origem: gerada
+    nota: 2.713
+  sp_furnarius_rufus:
+  - species_id: sp_anumbius_annumbi
+    nome: cochicho
+    diferenca: tem o dorso cinza e é listrado
+    origem: gerada
+    nota: 3.357
+  - species_id: sp_synallaxis_scutata
+    nome: estrelinha-preta
+    diferenca: é menor e tem o bico mais curto
+    origem: gerada
+    nota: 2.803
+  sp_galbula_ruficauda:
+  - species_id: sp_brachygalba_lugubris
+    nome: ariramba-preta
+    diferenca: é menor e tem o bico mais fino
+    origem: gerada
+    nota: 2.808
+  - species_id: sp_chloroceryle_amazona
+    nome: martim-pescador-verde
+    diferenca: é maior e tem o peito marrom
+    origem: gerada
+    nota: 2.42
+  sp_gallinago_paraguaiae:
+  - species_id: sp_lurocalis_semitorquatus
+    nome: tuju
+    diferenca: tem o bico bem mais curto e a garganta de outra cor
+    origem: gerada
+    nota: 2.189
+  - species_id: sp_phacellodomus_ruber
+    nome: graveteiro
+    diferenca: é menor e tem o bico bem mais curto
+    origem: gerada
+    nota: 1.978
+  sp_gallinago_undulata:
+  - species_id: sp_caracara_plancus
+    nome: carcará
+    diferenca: é maior e tem o bico bem mais curto e mais grosso
+    origem: gerada
+    nota: 1.723
+  - species_id: sp_colaptes_campestris
+    nome: pica-pau-do-campo
+    diferenca: é menor e tem o bico bem mais curto
+    origem: gerada
+    nota: 1.521
+  sp_gallinula_galeata:
+  - species_id: sp_heliornis_fulica
+    nome: picaparra
+    diferenca: é menor e tem o bico mais longo
+    origem: gerada
+    nota: 2.338
+  - species_id: sp_amaurolimnas_concolor
+    nome: saracura-lisa
+    diferenca: é menor e tem o bico mais longo
+    origem: gerada
+    nota: 2.112
+  sp_gampsonyx_swainsonii:
+  - species_id: sp_accipiter_striatus
+    nome: tauató-miúdo
+    diferenca: é maior e tem o olho laranja
+    origem: gerada
+    nota: 2.128
+  - species_id: sp_harpagus_diodon
+    nome: gavião-bombachinha
+    diferenca: é maior e tem o bico mais grosso
+    origem: gerada
+    nota: 1.964
+  sp_geotrygon_violacea:
+  - species_id: sp_patagioenas_speciosa
+    nome: pomba-trocal
+    diferenca: é maior e tem o dorso marrom
+    origem: gerada
+    nota: 2.047
+  - species_id: sp_zenaida_auriculata
+    nome: avoante
+    diferenca: tem o dorso bege
+    origem: gerada
+    nota: 1.628
+  sp_geranoaetus_albicaudatus:
+  - species_id: sp_buteo_nitidus
+    nome: gavião-pedrês
+    diferenca: é menor
+    origem: gerada
+    nota: 3.008
+  - species_id: sp_elanus_leucurus
+    nome: gavião-peneira
+    diferenca: é menor e tem o bico mais fino
+    origem: gerada
+    nota: 2.834
+  sp_geranospiza_caerulescens:
+  - species_id: sp_rostrhamus_sociabilis
+    nome: gavião-caramujeiro
+    diferenca: tem o bico mais fino e as pernas amarelas e laranja
+    origem: gerada
+    nota: 1.89
+  - species_id: sp_buteo_nitidus
+    nome: gavião-pedrês
+    diferenca: tem as pernas amarelas e anel em volta do olho
+    origem: gerada
+    nota: 1.67
+  sp_glaucidium_brasilianum:
+  - species_id: sp_formicivora_rufa
+    nome: papa-formiga-vermelho
+    diferenca: é menor e tem o bico mais longo e bem mais fino
+    origem: gerada
+    nota: 2.341
+  - species_id: sp_synallaxis_frontalis
+    nome: petrim
+    diferenca: tem o bico mais longo e bem mais fino
+    origem: gerada
+    nota: 2.227
+  sp_gnorimopsar_chopi:
+  - species_id: sp_cacicus_haemorrhous
+    nome: guaxe
+    diferenca: tem o bico mais grosso e o olho azul
+    origem: gerada
+    nota: 2.516
+  - species_id: sp_icterus_jamacaii
+    nome: corrupião
+    diferenca: tem as pernas cinza
+    origem: gerada
+    nota: 2.383
+  sp_griseotyrannus_aurantioatrocristatus:
+  - species_id: sp_legatus_leucophaius
+    nome: bem-te-vi-pirata
+    diferenca: tem a barriga branca e sobrancelha
+    origem: gerada
+    nota: 3.134
+  - species_id: sp_myiozetetes_similis
+    nome: bentevizinho-de-penacho-vermelho
+    diferenca: tem o bico mais longo e a garganta branca
+    origem: gerada
+    nota: 2.823
+  sp_gubernetes_yetapa:
+  - species_id: sp_icterus_jamacaii
+    nome: corrupião
+    diferenca: tem capuz
+    origem: gerada
+    nota: 2.097
+  - species_id: sp_colonia_colonus
+    nome: viuvinha
+    diferenca: tem o bico mais curto e mais fino e capuz
+    origem: gerada
+    nota: 2.081
+  sp_guira_guira:
+  - species_id: sp_tapera_naevia
+    nome: saci
+    diferenca: é menor e tem o bico mais curto
+    origem: gerada
+    nota: 2.143
+  - species_id: sp_piaya_cayana
+    nome: alma-de-gato
+    diferenca: é maior e tem o olho vermelho
+    origem: gerada
+    nota: 2.091
+  sp_guyramemua_affine:
+  - species_id: sp_tyrannus_albogularis
+    nome: suiriri-de-garganta-branca
+    diferenca: é maior e tem o bico mais longo e mais grosso
+    origem: gerada
+    nota: 3.318
+  - species_id: sp_elaenia_flavogaster
+    nome: guaracava-de-barriga-amarela
+    diferenca: tem topete
+    origem: gerada
+    nota: 3.063
+  sp_harpagus_diodon:
+  - species_id: sp_buteo_nitidus
+    nome: gavião-pedrês
+    diferenca: é maior e tem o bico mais fino
+    origem: gerada
+    nota: 2.601
+  - species_id: sp_accipiter_bicolor
+    nome: gavião-bombachinha-grande
+    diferenca: tem o bico mais fino
+    origem: gerada
+    nota: 2.468
+  sp_heliactin_bilophus:
+  - species_id: sp_lophornis_magnificus
+    nome: topetinho-vermelho
+    diferenca: tem a garganta branca e verde
+    origem: gerada
+    nota: 2.782
+  - species_id: sp_hylocharis_chrysura
+    nome: beija-flor-dourado
+    diferenca: tem a barriga cinza
+    origem: gerada
+    nota: 2.16
+  sp_heliomaster_furcifer:
+  - species_id: sp_eupetomena_macroura
+    nome: beija-flor-tesoura
+    diferenca: é maior
+    origem: gerada
+    nota: 2.896
+  - species_id: sp_thalurania_glaucopis
+    nome: beija-flor-de-fronte-violeta
+    diferenca: tem branco na cauda
+    origem: gerada
+    nota: 2.74
+  sp_heliomaster_squamosus:
+  - species_id: sp_chrysolampis_mosquitus
+    nome: beija-flor-vermelho
+    diferenca: é menor
+    origem: gerada
+    nota: 2.515
+  - species_id: sp_hylocharis_chrysura
+    nome: beija-flor-dourado
+    diferenca: é menor
+    origem: gerada
+    nota: 2.434
+  sp_heliornis_fulica:
+  - species_id: sp_turdus_subalaris
+    nome: sabiá-ferreiro
+    diferenca: é menor e tem o bico mais curto
+    origem: gerada
+    nota: 2.11
+  - species_id: sp_campephilus_melanoleucos
+    nome: pica-pau-de-topete-vermelho
+    diferenca: é maior e tem o bico mais grosso
+    origem: gerada
+    nota: 1.983
+  sp_hemithraupis_guira:
+  - species_id: sp_sporophila_caerulescens
+    nome: coleirinho
+    diferenca: tem o bico mais curto e mais grosso e a garganta de outra cor
+    origem: gerada
+    nota: 2.937
+  - species_id: sp_coereba_flaveola
+    nome: cambacica
+    diferenca: tem a garganta cinza e a garganta de outra cor
+    origem: gerada
+    nota: 2.739
+  sp_hemitriccus_margaritaceiventer:
+  - species_id: sp_tolmomyias_flaviventris
+    nome: bico-chato-amarelo
+    diferenca: é maior e tem o bico mais curto
+    origem: gerada
+    nota: 2.387
+  - species_id: sp_lathrotriccus_euleri
+    nome: enferrujado
+    diferenca: é maior e tem o bico mais fino
+    origem: gerada
+    nota: 2.212
+  sp_herpetotheres_cachinnans:
+  - species_id: sp_milvago_chimachima
+    nome: carrapateiro
+    diferenca: é menor e tem o bico mais fino
+    origem: gerada
+    nota: 3.022
+  - species_id: sp_falco_femoralis
+    nome: falcão-de-coleira
+    diferenca: é menor e tem o bico mais fino
+    origem: gerada
+    nota: 2.828
+  sp_herpsilochmus_atricapillus:
+  - species_id: sp_formicivora_rufa
+    nome: papa-formiga-vermelho
+    diferenca: tem o bico mais fino e o dorso marrom
+    origem: gerada
+    nota: 3.012
+  - species_id: sp_mimus_saturninus
+    nome: sabiá-do-campo
+    diferenca: tem o bico mais fino
+    origem: gerada
+    nota: 2.195
+  sp_herpsilochmus_longirostris:
+  - species_id: sp_sicalis_citrina
+    nome: canário-rasteiro
+    diferenca: tem o bico mais curto e branco na cauda
+    origem: gerada
+    nota: 1.99
+  - species_id: sp_phibalura_flavirostris
+    nome: tesourinha-da-mata
+    diferenca: tem o bico mais curto e mais fino e é pintado
+    origem: gerada
+    nota: 1.78
+  sp_heterospizias_meridionalis:
+  - species_id: sp_buteo_nitidus
+    nome: gavião-pedrês
+    diferenca: é menor e tem anel em volta do olho
+    origem: gerada
+    nota: 3.133
+  - species_id: sp_urubitinga_urubitinga
+    nome: gavião-preto
+    diferenca: tem o bico amarelo
+    origem: gerada
+    nota: 3.106
+  sp_hirundinea_ferruginea:
+  - species_id: sp_pyrocephalus_rubinus
+    nome: príncipe
+    diferenca: é menor
+    origem: gerada
+    nota: 2.048
+  - species_id: sp_myiophobus_fasciatus
+    nome: filipe
+    diferenca: é menor
+    origem: gerada
+    nota: 1.945
+  sp_hirundo_rustica:
+  - species_id: sp_pygochelidon_melanoleuca
+    nome: andorinha-de-coleira
+    diferenca: tem coleira
+    origem: gerada
+    nota: 2.804
+  - species_id: sp_pipraeidea_melanonota
+    nome: saíra-viúva
+    diferenca: tem o bico mais grosso e a barriga amarela
+    origem: gerada
+    nota: 1.864
+  sp_hydropsalis_maculicaudus:
+  - species_id: sp_chordeiles_acutipennis
+    nome: bacurau-de-asa-fina
+    diferenca: tem o bico mais curto e a cauda amarela
+    origem: gerada
+    nota: 1.499
+  - species_id: sp_chordeiles_minor
+    nome: bacurau-norte-americano
+    diferenca: é maior e tem o bico mais curto
+    origem: gerada
+    nota: 1.28
+  sp_hydropsalis_parvula:
+  - species_id: sp_nyctidromus_albicollis
+    nome: bacurau
+    diferenca: é maior e é listrado
+    origem: gerada
+    nota: 2.815
+  - species_id: sp_guyramemua_affine
+    nome: suiriri-da-chapada
+    diferenca: é menor e tem máscara
+    origem: gerada
+    nota: 2.177
+  sp_hydropsalis_torquata:
+  - species_id: sp_gubernetes_yetapa
+    nome: tesoura-do-brejo
+    diferenca: tem o bico mais longo e mais grosso e a cauda curta
+    origem: gerada
+    nota: 1.034
+  - species_id: sp_antrostomus_rufus
+    nome: joão-corta-pau
+    diferenca: é menor e tem o bico mais longo
+    origem: gerada
+    nota: 0.719
+  sp_hylocharis_chrysura:
+  - species_id: sp_aphantochroa_cirrochloris
+    nome: beija-flor-cinza
+    diferenca: é maior e tem o bico preto
+    origem: gerada
+    nota: 2.428
+  - species_id: sp_chionomesa_fimbriata
+    nome: beija-flor-de-garganta-verde
+    diferenca: tem a barriga branca
+    origem: gerada
+    nota: 2.418
+  sp_hylophilus_amaurocephalus:
+  - species_id: sp_cyclarhis_gujanensis
+    nome: pitiguari
+    diferenca: tem o bico mais grosso
+    origem: gerada
+    nota: 1.605
+  - species_id: sp_cranioleuca_vulpina
+    nome: arredio-do-rio
+    diferenca: tem o bico mais fino e topete
+    origem: gerada
+    nota: 1.384
+  sp_hylophilus_pectoralis:
+  - species_id: sp_cyclarhis_gujanensis
+    nome: pitiguari
+    diferenca: tem o bico mais grosso e o dorso marrom
+    origem: gerada
+    nota: 2.022
+  - species_id: sp_myiarchus_ferox
+    nome: maria-cavaleira
+    diferenca: tem a barriga amarela
+    origem: gerada
+    nota: 1.651
+  sp_icterus_jamacaii:
+  - species_id: sp_tityra_cayana
+    nome: anambé-branco-de-rabo-preto
+    diferenca: tem o bico mais grosso e o peito branco
+    origem: gerada
+    nota: 2.277
+  - species_id: sp_gnorimopsar_chopi
+    nome: pássaro-preto
+    diferenca: tem as pernas pretas
+    origem: gerada
+    nota: 2.103
+  sp_icterus_pyrrhopterus:
+  - species_id: sp_pseudoleistes_guirahuro
+    nome: chupim-do-brejo
+    diferenca: é maior e tem o olho preto
+    origem: gerada
+    nota: 2.55
+  - species_id: sp_donacobius_atricapilla
+    nome: japacanim
+    diferenca: tem o bico mais fino e o olho amarelo
+    origem: gerada
+    nota: 2.326
+  sp_ictinia_plumbea:
+  - species_id: sp_rostrhamus_sociabilis
+    nome: gavião-caramujeiro
+    diferenca: é maior e tem o bico mais fino
+    origem: gerada
+    nota: 2.398
+  - species_id: sp_elanus_leucurus
+    nome: gavião-peneira
+    diferenca: tem o bico mais fino e as pernas amarelas
+    origem: gerada
+    nota: 2.173
+  sp_jabiru_mycteria:
+  - species_id: sp_ciconia_maguari
+    nome: maguari
+    diferenca: tem o bico mais fino e a cauda preta
+    origem: gerada
+    nota: 2.878
+  - species_id: sp_ardea_cocoi
+    nome: garça-moura
+    diferenca: é menor e tem a barriga preta
+    origem: gerada
+    nota: 0.964
+  sp_jacana_jacana:
+  - species_id: sp_galbula_ruficauda
+    nome: ariramba-de-cauda-ruiva
+    diferenca: tem o bico bem mais longo e bem mais grosso e o peito verde
+    origem: gerada
+    nota: 1.166
+  - species_id: sp_myiodynastes_maculatus
+    nome: bem-te-vi-rajado
+    diferenca: tem o bico bem mais grosso e sobrancelha
+    origem: gerada
+    nota: 1.158
+  sp_knipolegus_cyanirostris:
+  - species_id: sp_pachyramphus_polychopterus
+    nome: caneleiro-preto
+    diferenca: tem o bico mais curto e mais grosso e branco na cauda
+    origem: gerada
+    nota: 2.522
+  - species_id: sp_arundinicola_leucocephala
+    nome: freirinha
+    diferenca: tem o bico mais grosso
+    origem: gerada
+    nota: 2.472
+  sp_knipolegus_lophotes:
+  - species_id: sp_knipolegus_nigerrimus
+    nome: maria-preta-de-garganta-vermelha
+    diferenca: tem o bico mais grosso e é listrado
+    origem: gerada
+    nota: 2.623
+  - species_id: sp_thamnophilus_torquatus
+    nome: choca-de-asa-vermelha
+    diferenca: é bem menor e tem o bico mais grosso
+    origem: gerada
+    nota: 2.104
+  sp_knipolegus_nigerrimus:
+  - species_id: sp_casiornis_rufus
+    nome: maria-ferrugem
+    diferenca: tem o bico preto
+    origem: gerada
+    nota: 2.66
+  - species_id: sp_thamnophilus_torquatus
+    nome: choca-de-asa-vermelha
+    diferenca: é menor e tem o bico cinza
+    origem: gerada
+    nota: 2.586
+  sp_laterallus_exilis:
+  - species_id: sp_laterallus_melanophaius
+    nome: sanã-parda
+    diferenca: é maior
+    origem: gerada
+    nota: 2.077
+  - species_id: sp_veniliornis_passerinus
+    nome: pica-pau-pequeno
+    diferenca: tem o bico mais longo e a cabeça vermelha
+    origem: gerada
+    nota: 2.075
+  sp_laterallus_melanophaius:
+  - species_id: sp_laterallus_exilis
+    nome: sanã-do-capim
+    diferenca: é menor
+    origem: gerada
+    nota: 1.884
+  - species_id: sp_ammodramus_humeralis
+    nome: tico-tico-do-campo
+    diferenca: é menor e tem o bico bem mais grosso
+    origem: gerada
+    nota: 1.656
+  sp_lathrotriccus_euleri:
+  - species_id: sp_myiozetetes_similis
+    nome: bentevizinho-de-penacho-vermelho
+    diferenca: é maior e tem o peito amarelo
+    origem: gerada
+    nota: 2.703
+  - species_id: sp_myiozetetes_cayanensis
+    nome: bentevizinho-de-asa-ferrugínea
+    diferenca: é maior e tem o bico mais curto
+    origem: gerada
+    nota: 2.666
+  sp_legatus_leucophaius:
+  - species_id: sp_griseotyrannus_aurantioatrocristatus
+    nome: peitica-de-chapéu-preto
+    diferenca: tem a barriga cinza e topete
+    origem: gerada
+    nota: 3.034
+  - species_id: sp_myiozetetes_similis
+    nome: bentevizinho-de-penacho-vermelho
+    diferenca: tem o bico mais longo e a cabeça marrom
+    origem: gerada
+    nota: 2.842
+  sp_leistes_superciliaris:
+  - species_id: sp_columbina_minuta
+    nome: rolinha-de-asa-canela
+    diferenca: tem o bico mais curto e bem mais fino
+    origem: gerada
+    nota: 2.199
+  - species_id: sp_anumbius_annumbi
+    nome: cochicho
+    diferenca: tem o bico bem mais fino
+    origem: gerada
+    nota: 2.151
+  sp_lepidocolaptes_angustirostris:
+  - species_id: sp_xolmis_velatus
+    nome: noivinha-branca
+    diferenca: tem a barriga branca e branco na cauda
+    origem: gerada
+    nota: 2.089
+  - species_id: sp_melanopareia_torquata
+    nome: meia-lua-do-cerrado
+    diferenca: é menor e tem o bico bem mais curto
+    origem: gerada
+    nota: 1.927
+  sp_lepidocolaptes_squamatus:
+  - species_id: sp_mackenziaena_severa
+    nome: borralhara
+    diferenca: tem o bico mais curto e mais grosso e topete
+    origem: gerada
+    nota: 1.32
+  - species_id: sp_lepidocolaptes_angustirostris
+    nome: arapaçu-de-cerrado
+    diferenca: tem o bico mais fino e a barriga bege
+    origem: gerada
+    nota: 0.944
+  sp_leptodon_cayanensis:
+  - species_id: sp_rupornis_magnirostris
+    nome: gavião-carijó
+    diferenca: é menor e tem o peito marrom
+    origem: gerada
+    nota: 3.357
+  - species_id: sp_elanus_leucurus
+    nome: gavião-peneira
+    diferenca: é menor e tem o bico mais fino
+    origem: gerada
+    nota: 3.136
+  sp_leptopogon_amaurocephalus:
+  - species_id: sp_tolmomyias_flaviventris
+    nome: bico-chato-amarelo
+    diferenca: tem o bico mais curto
+    origem: gerada
+    nota: 1.259
+  - species_id: sp_elaenia_chiriquensis
+    nome: chibum
+    diferenca: tem o bico mais curto e mais fino
+    origem: gerada
+    nota: 1.065
+  sp_leptotila_rufaxilla:
+  - species_id: sp_patagioenas_plumbea
+    nome: pomba-amargosa
+    diferenca: é maior
+    origem: gerada
+    nota: 1.505
+  - species_id: sp_patagioenas_picazuro
+    nome: pomba-asa-branca
+    diferenca: é maior
+    origem: gerada
+    nota: 1.436
+  sp_leptotila_verreauxi:
+  - species_id: sp_turdus_leucomelas
+    nome: sabiá-barranco
+    diferenca: é menor e é listrado
+    origem: gerada
+    nota: 1.983
+  - species_id: sp_columbina_squammata
+    nome: rolinha-fogo-apagou
+    diferenca: é menor e tem faixa na asa
+    origem: gerada
+    nota: 1.975
+  sp_lochmias_nematura:
+  - species_id: sp_synallaxis_scutata
+    nome: estrelinha-preta
+    diferenca: tem o bico bem mais curto e a cauda marrom
+    origem: gerada
+    nota: 2.482
+  - species_id: sp_furnarius_rufus
+    nome: joão-de-barro
+    diferenca: é maior e tem o bico mais curto
+    origem: gerada
+    nota: 2.48
+  sp_lophornis_magnificus:
+  - species_id: sp_heliactin_bilophus
+    nome: chifre-de-ouro
+    diferenca: tem a garganta preta
+    origem: gerada
+    nota: 2.722
+  - species_id: sp_hylocharis_chrysura
+    nome: beija-flor-dourado
+    diferenca: é maior e tem a barriga cinza
+    origem: gerada
+    nota: 2.379
+  sp_lurocalis_semitorquatus:
+  - species_id: sp_nyctidromus_albicollis
+    nome: bacurau
+    diferenca: tem faixa na asa
+    origem: gerada
+    nota: 3.118
+  - species_id: sp_nannochordeiles_pusillus
+    nome: bacurauzinho
+    diferenca: é menor e tem a garganta marrom
+    origem: gerada
+    nota: 2.679
+  sp_machetornis_rixosa:
+  - species_id: sp_tyrannus_albogularis
+    nome: suiriri-de-garganta-branca
+    diferenca: tem o bico mais grosso
+    origem: gerada
+    nota: 2.71
+  - species_id: sp_guyramemua_affine
+    nome: suiriri-da-chapada
+    diferenca: tem o bico mais curto e o peito cinza
+    origem: gerada
+    nota: 2.456
+  sp_mackenziaena_severa:
+  - species_id: sp_thamnophilus_doliatus
+    nome: choca-barrada
+    diferenca: é menor e tem o bico mais fino
+    origem: gerada
+    nota: 1.45
+  - species_id: sp_thamnophilus_palliatus
+    nome: choca-listrada
+    diferenca: é menor e tem o bico mais fino
+    origem: gerada
+    nota: 1.302
+  sp_manacus_manacus:
+  - species_id: sp_pipra_fasciicauda
+    nome: uirapuru-laranja
+    diferenca: tem o bico mais longo e branco na cauda
+    origem: gerada
+    nota: 2.663
+  - species_id: sp_sporophila_nigricollis
+    nome: baiano
+    diferenca: tem o bico bem mais grosso
+    origem: gerada
+    nota: 2.441
+  sp_megaceryle_torquata:
+  - species_id: sp_chloroceryle_amazona
+    nome: martim-pescador-verde
+    diferenca: é menor e tem a cabeça verde
+    origem: gerada
+    nota: 2.374
+  - species_id: sp_rhynchotus_rufescens
+    nome: perdiz
+    diferenca: tem o bico bem mais curto e bem mais fino e o olho verde
+    origem: gerada
+    nota: 1.714
+  sp_megarynchus_pitangua:
+  - species_id: sp_myiozetetes_cayanensis
+    nome: bentevizinho-de-asa-ferrugínea
+    diferenca: é menor e tem o bico bem mais curto e bem mais fino
+    origem: gerada
+    nota: 1.965
+  - species_id: sp_pitangus_sulphuratus
+    nome: bem-te-vi
+    diferenca: tem o bico mais curto e mais fino
+    origem: gerada
+    nota: 1.864
+  sp_megascops_choliba:
+  - species_id: sp_athene_cunicularia
+    nome: coruja-buraqueira
+    diferenca: tem o bico mais grosso e o peito marrom
+    origem: gerada
+    nota: 2.681
+  - species_id: sp_tapera_naevia
+    nome: saci
+    diferenca: tem máscara
+    origem: gerada
+    nota: 2.087
+  sp_melanerpes_candidus:
+  - species_id: sp_colaptes_campestris
+    nome: pica-pau-do-campo
+    diferenca: é maior e tem a cabeça amarela
+    origem: gerada
+    nota: 2.326
+  - species_id: sp_dryocopus_lineatus
+    nome: pica-pau-de-banda-branca
+    diferenca: é maior e tem a cabeça preta e vermelha
+    origem: gerada
+    nota: 2.303
+  sp_melanerpes_flavifrons:
+  - species_id: sp_veniliornis_passerinus
+    nome: pica-pau-pequeno
+    diferenca: é menor e tem o bico mais fino
+    origem: gerada
+    nota: 2.367
+  - species_id: sp_veniliornis_mixtus
+    nome: pica-pau-chorão
+    diferenca: é menor
+    origem: gerada
+    nota: 2.162
+  sp_melanopareia_torquata:
+  - species_id: sp_sporophila_caerulescens
+    nome: coleirinho
+    diferenca: é menor e tem o bico bem mais grosso
+    origem: gerada
+    nota: 2.608
+  - species_id: sp_cantorchilus_longirostris
+    nome: garrinchão-de-bico-grande
+    diferenca: tem o bico bem mais longo e anel em volta do olho
+    origem: gerada
+    nota: 2.521
+  sp_mesembrinibis_cayennensis:
+  - species_id: sp_theristicus_caudatus
+    nome: curicaca
+    diferenca: é maior e tem o bico mais fino
+    origem: gerada
+    nota: 1.952
+  - species_id: sp_syrigma_sibilatrix
+    nome: maria-faceira
+    diferenca: tem o olho amarelo e é listrado
+    origem: gerada
+    nota: 1.866
+  sp_micrastur_semitorquatus:
+  - species_id: sp_herpetotheres_cachinnans
+    nome: acauã
+    diferenca: tem o bico mais grosso e a cabeça branca
+    origem: gerada
+    nota: 1.77
+  - species_id: sp_campephilus_melanoleucos
+    nome: pica-pau-de-topete-vermelho
+    diferenca: é menor e tem o bico mais longo
+    origem: gerada
+    nota: 1.485
+  sp_micropygia_schomburgkii:
+  - species_id: sp_nannochordeiles_pusillus
+    nome: bacurauzinho
+    diferenca: é listrado
+    origem: gerada
+    nota: 2.366
+  - species_id: sp_chloroceryle_americana
+    nome: martim-pescador-pequeno
+    diferenca: é maior e tem o bico bem mais longo e bem mais grosso
+    origem: gerada
+    nota: 2.207
+  sp_milvago_chimachima:
+  - species_id: sp_herpetotheres_cachinnans
+    nome: acauã
+    diferenca: é maior e tem o bico mais grosso
+    origem: gerada
+    nota: 3.475
+  - species_id: sp_melanerpes_candidus
+    nome: pica-pau-branco
+    diferenca: é bem menor e tem o bico mais longo
+    origem: gerada
+    nota: 2.644
+  sp_mimus_saturninus:
+  - species_id: sp_phacellodomus_ruber
+    nome: graveteiro
+    diferenca: é menor e tem as asas marrons
+    origem: gerada
+    nota: 2.665
+  - species_id: sp_griseotyrannus_aurantioatrocristatus
+    nome: peitica-de-chapéu-preto
+    diferenca: é menor e tem o bico mais curto
+    origem: gerada
+    nota: 2.45
+  sp_mionectes_rufiventris:
+  - species_id: sp_poecilotriccus_latirostris
+    nome: ferreirinho-de-cara-parda
+    diferenca: é menor
+    origem: gerada
+    nota: 2.835
+  - species_id: sp_tolmomyias_sulphurescens
+    nome: bico-chato-de-orelha-preta
+    diferenca: tem a barriga amarela
+    origem: gerada
+    nota: 2.539
+  sp_molothrus_bonariensis:
+  - species_id: sp_thamnophilus_caerulescens
+    nome: choca-da-mata
+    diferenca: é menor e tem o bico mais fino
+    origem: gerada
+    nota: 1.414
+  - species_id: sp_thamnophilus_doliatus
+    nome: choca-barrada
+    diferenca: tem o bico mais fino
+    origem: gerada
+    nota: 1.333
+  sp_molothrus_oryzivorus:
+  - species_id: sp_psarocolius_decumanus
+    nome: japu
+    diferenca: é maior e tem o bico mais longo e mais grosso
+    origem: gerada
+    nota: 1.755
+  - species_id: sp_vanellus_chilensis
+    nome: quero-quero
+    diferenca: tem o bico mais curto e mais fino
+    origem: gerada
+    nota: 1.308
+  sp_molothrus_rufoaxillaris:
+  - species_id: sp_leistes_superciliaris
+    nome: polícia-inglesa-do-sul
+    diferenca: tem o bico mais longo
+    origem: gerada
+    nota: 1.803
+  - species_id: sp_thamnophilus_torquatus
+    nome: choca-de-asa-vermelha
+    diferenca: tem o bico mais longo e mais fino
+    origem: gerada
+    nota: 1.433
+  sp_momotus_momota:
+  - species_id: sp_baryphthengus_ruficapillus
+    nome: juruva
+    diferenca: tem a cauda verde e mancha no peito
+    origem: gerada
+    nota: 2.531
+  - species_id: sp_thectocercus_acuticaudatus
+    nome: aratinga-de-testa-azul
+    diferenca: é menor e tem o bico mais curto
+    origem: gerada
+    nota: 2.009
+  sp_monasa_nigrifrons:
+  - species_id: sp_saltatricula_atricollis
+    nome: batuqueiro
+    diferenca: é menor e tem o bico mais curto
+    origem: gerada
+    nota: 1.878
+  - species_id: sp_phibalura_flavirostris
+    nome: tesourinha-da-mata
+    diferenca: é menor e tem o bico bem mais curto e bem mais fino
+    origem: gerada
+    nota: 1.829
+  sp_mustelirallus_albicollis:
+  - species_id: sp_phibalura_flavirostris
+    nome: tesourinha-da-mata
+    diferenca: tem o bico bem mais curto e mais fino e é listrado
+    origem: gerada
+    nota: 1.739
+  - species_id: sp_anumbius_annumbi
+    nome: cochicho
+    diferenca: tem o bico mais curto e mais fino e sobrancelha
+    origem: gerada
+    nota: 1.688
+  sp_myiarchus_ferox:
+  - species_id: sp_elaenia_flavogaster
+    nome: guaracava-de-barriga-amarela
+    diferenca: tem o bico mais curto e mais fino e a garganta branca
+    origem: gerada
+    nota: 2.348
+  - species_id: sp_serpophaga_subcristata
+    nome: alegrinho
+    diferenca: tem o bico mais fino e sobrancelha
+    origem: gerada
+    nota: 2.239
+  sp_myiarchus_swainsoni:
+  - species_id: sp_elaenia_flavogaster
+    nome: guaracava-de-barriga-amarela
+    diferenca: tem o bico mais curto e mais fino e a cabeça cinza
+    origem: gerada
+    nota: 2.493
+  - species_id: sp_guyramemua_affine
+    nome: suiriri-da-chapada
+    diferenca: tem o bico mais curto e mais fino e a cabeça cinza
+    origem: gerada
+    nota: 2.396
+  sp_myiarchus_tyrannulus:
+  - species_id: sp_elaenia_flavogaster
+    nome: guaracava-de-barriga-amarela
+    diferenca: é menor e tem o bico mais curto e mais fino
+    origem: gerada
+    nota: 2.473
+  - species_id: sp_myiarchus_swainsoni
+    nome: irré
+    diferenca: tem faixa na asa
+    origem: gerada
+    nota: 2.44
+  sp_myiodynastes_maculatus:
+  - species_id: sp_pitangus_sulphuratus
+    nome: bem-te-vi
+    diferenca: tem o bico mais fino e a barriga amarela
+    origem: gerada
+    nota: 2.734
+  - species_id: sp_knipolegus_nigerrimus
+    nome: maria-preta-de-garganta-vermelha
+    diferenca: tem o bico mais fino e topete
+    origem: gerada
+    nota: 2.554
+  sp_myiopagis_caniceps:
+  - species_id: sp_guyramemua_affine
+    nome: suiriri-da-chapada
+    diferenca: é maior e tem máscara
+    origem: gerada
+    nota: 3.205
+  - species_id: sp_camptostoma_obsoletum
+    nome: risadinha
+    diferenca: é menor e tem sobrancelha
+    origem: gerada
+    nota: 2.994
+  sp_myiopagis_gaimardii:
+  - species_id: sp_elaenia_flavogaster
+    nome: guaracava-de-barriga-amarela
+    diferenca: é maior e tem topete
+    origem: gerada
+    nota: 3.085
+  - species_id: sp_phyllomyias_fasciatus
+    nome: piolhinho
+    diferenca: tem sobrancelha
+    origem: gerada
+    nota: 2.95
+  sp_myiopagis_viridicata:
+  - species_id: sp_phyllomyias_virescens
+    nome: piolhinho-verdoso
+    diferenca: tem a cabeça verde
+    origem: gerada
+    nota: 1.691
+  - species_id: sp_elaenia_chiriquensis
+    nome: chibum
+    diferenca: tem a garganta marrom
+    origem: gerada
+    nota: 1.401
+  sp_myiophobus_fasciatus:
+  - species_id: sp_camptostoma_obsoletum
+    nome: risadinha
+    diferenca: é menor e tem o bico mais curto
+    origem: gerada
+    nota: 2.496
+  - species_id: sp_euscarthmus_rufomarginatus
+    nome: maria-corruíra
+    diferenca: tem o bico mais grosso
+    origem: gerada
+    nota: 2.39
+  sp_myiothlypis_flaveola:
+  - species_id: sp_saltator_similis
+    nome: trinca-ferro
+    diferenca: tem o bico mais grosso
+    origem: gerada
+    nota: 1.599
+  - species_id: sp_myiothlypis_leucophrys
+    nome: pula-pula-de-sobrancelha
+    diferenca: tem o bico mais curto e mais fino e as pernas laranja
+    origem: gerada
+    nota: 1.493
+  sp_myiothlypis_leucophrys:
+  - species_id: sp_basileuterus_culicivorus
+    nome: pula-pula
+    diferenca: é menor e tem o bico mais longo e mais grosso
+    origem: gerada
+    nota: 2.47
+  - species_id: sp_satrapa_icterophrys
+    nome: suiriri-pequeno
+    diferenca: tem o bico mais longo e faixa na asa
+    origem: gerada
+    nota: 2.432
+  sp_myiozetetes_cayanensis:
+  - species_id: sp_myiozetetes_similis
+    nome: bentevizinho-de-penacho-vermelho
+    diferenca: tem o bico mais longo e máscara
+    origem: gerada
+    nota: 3.602
+  - species_id: sp_legatus_leucophaius
+    nome: bem-te-vi-pirata
+    diferenca: tem a cabeça branca e máscara
+    origem: gerada
+    nota: 2.926
+  sp_myiozetetes_similis:
+  - species_id: sp_myiozetetes_cayanensis
+    nome: bentevizinho-de-asa-ferrugínea
+    diferenca: tem o bico mais curto
+    origem: gerada
+    nota: 3.268
+  - species_id: sp_tyrannus_albogularis
+    nome: suiriri-de-garganta-branca
+    diferenca: é maior e tem o bico mais grosso
+    origem: gerada
+    nota: 2.837
+  sp_nannochordeiles_pusillus:
+  - species_id: sp_hydropsalis_parvula
+    nome: bacurau-chintã
+    diferenca: tem a garganta branca e amarela e faixa na asa
+    origem: gerada
+    nota: 2.162
+  - species_id: sp_chordeiles_acutipennis
+    nome: bacurau-de-asa-fina
+    diferenca: é maior e tem a garganta branca e amarela
+    origem: gerada
+    nota: 2.143
+  sp_nannopterum_brasilianum:
+  - species_id: sp_circus_buffoni
+    nome: gavião-do-banhado
+    diferenca: é menor e tem o bico mais curto e mais grosso
+    origem: gerada
+    nota: 1.825
+  - species_id: sp_syrigma_sibilatrix
+    nome: maria-faceira
+    diferenca: tem o bico mais longo e mais grosso e o olho amarelo
+    origem: gerada
+    nota: 1.621
+  sp_nemosia_pileata:
+  - species_id: sp_sporophila_collaris
+    nome: coleiro-do-brejo
+    diferenca: tem o bico mais curto e mais grosso e as asas pretas
+    origem: gerada
+    nota: 2.753
+  - species_id: sp_hemithraupis_guira
+    nome: saíra-de-papo-preto
+    diferenca: tem a cabeça verde
+    origem: gerada
+    nota: 2.596
+  sp_nengetus_cinereus:
+  - species_id: sp_machetornis_rixosa
+    nome: suiriri-cavaleiro
+    diferenca: é menor
+    origem: gerada
+    nota: 1.955
+  - species_id: sp_knipolegus_nigerrimus
+    nome: maria-preta-de-garganta-vermelha
+    diferenca: é menor e tem o bico mais grosso
+    origem: gerada
+    nota: 1.948
+  sp_neopelma_pallescens:
+  - species_id: sp_elaenia_flavogaster
+    nome: guaracava-de-barriga-amarela
+    diferenca: tem o bico mais fino e anel em volta do olho
+    origem: gerada
+    nota: 1.923
+  - species_id: sp_serpophaga_subcristata
+    nome: alegrinho
+    diferenca: é menor e tem o bico mais longo e mais fino
+    origem: gerada
+    nota: 1.843
+  sp_neothraupis_fasciata:
+  - species_id: sp_saltatricula_atricollis
+    nome: batuqueiro
+    diferenca: é maior
+    origem: gerada
+    nota: 2.635
+  - species_id: sp_melanopareia_torquata
+    nome: meia-lua-do-cerrado
+    diferenca: tem o bico mais curto e bem mais fino e sobrancelha
+    origem: gerada
+    nota: 2.515
+  sp_nonnula_rubecula:
+  - species_id: sp_cyclarhis_gujanensis
+    nome: pitiguari
+    diferenca: tem o bico mais curto
+    origem: gerada
+    nota: 2.181
+  - species_id: sp_nystalus_maculatus
+    nome: rapazinho-dos-velhos
+    diferenca: é maior e tem o peito cinza
+    origem: gerada
+    nota: 2.112
+  sp_nothura_maculosa:
+  - species_id: sp_melanerpes_flavifrons
+    nome: benedito-de-testa-amarela
+    diferenca: tem o bico mais longo e mais grosso
+    origem: gerada
+    nota: 1.958
+  - species_id: sp_turdus_albicollis
+    nome: sabiá-coleira
+    diferenca: tem o bico mais longo
+    origem: gerada
+    nota: 1.928
+  sp_nyctibius_griseus:
+  - species_id: sp_lurocalis_semitorquatus
+    nome: tuju
+    diferenca: é menor e tem a garganta branca
+    origem: gerada
+    nota: 2.269
+  - species_id: sp_rupornis_magnirostris
+    nome: gavião-carijó
+    diferenca: tem o bico mais grosso e a barriga branca
+    origem: gerada
+    nota: 2.047
+  sp_nycticorax_nycticorax:
+  - species_id: sp_syrigma_sibilatrix
+    nome: maria-faceira
+    diferenca: tem o olho amarelo
+    origem: gerada
+    nota: 1.83
+  - species_id: sp_eurypyga_helias
+    nome: pavãozinho-do-pará
+    diferenca: é menor e tem o bico mais fino
+    origem: gerada
+    nota: 1.568
+  sp_nyctidromus_albicollis:
+  - species_id: sp_lurocalis_semitorquatus
+    nome: tuju
+    diferenca: tem a garganta de outra cor
+    origem: gerada
+    nota: 3.177
+  - species_id: sp_nannochordeiles_pusillus
+    nome: bacurauzinho
+    diferenca: é menor e tem as pernas marrons
+    origem: gerada
+    nota: 2.862
+  sp_nystalus_chacuru:
+  - species_id: sp_nystalus_maculatus
+    nome: rapazinho-dos-velhos
+    diferenca: tem mancha no peito
+    origem: gerada
+    nota: 2.503
+  - species_id: sp_monasa_nigrifrons
+    nome: chora-chuva-preto
+    diferenca: é maior e tem o bico laranja
+    origem: gerada
+    nota: 2.089
+  sp_nystalus_maculatus:
+  - species_id: sp_nystalus_chacuru
+    nome: joão-bobo
+    diferenca: tem coleira
+    origem: gerada
+    nota: 2.628
+  - species_id: sp_nonnula_rubecula
+    nome: macuru
+    diferenca: é menor e tem o peito marrom
+    origem: gerada
+    nota: 2.079
+  sp_orthopsittaca_manilatus:
+  - species_id: sp_aratinga_auricapillus
+    nome: jandaia-de-testa-vermelha
+    diferenca: é menor e tem o bico mais longo
+    origem: gerada
+    nota: 2.517
+  - species_id: sp_amazona_aestiva
+    nome: papagaio-verdadeiro
+    diferenca: é menor e tem a cabeça amarela
+    origem: gerada
+    nota: 2.479
+  sp_pachyramphus_castaneus:
+  - species_id: sp_pachyramphus_polychopterus
+    nome: caneleiro-preto
+    diferenca: tem a cabeça preta
+    origem: gerada
+    nota: 2.577
+  - species_id: sp_synallaxis_frontalis
+    nome: petrim
+    diferenca: tem o bico mais longo e mais fino
+    origem: gerada
+    nota: 2.466
+  sp_pachyramphus_polychopterus:
+  - species_id: sp_polioptila_plumbea
+    nome: balança-rabo-de-chapéu-preto
+    diferenca: é menor e tem o bico mais longo e mais fino
+    origem: gerada
+    nota: 2.73
+  - species_id: sp_sporophila_angolensis
+    nome: curió
+    diferenca: é menor e tem o bico mais grosso
+    origem: gerada
+    nota: 2.635
+  sp_pachyramphus_validus:
+  - species_id: sp_pachyramphus_polychopterus
+    nome: caneleiro-preto
+    diferenca: tem o bico mais curto
+    origem: gerada
+    nota: 2.106
+  - species_id: sp_sporophila_angolensis
+    nome: curió
+    diferenca: tem o bico mais curto e mais grosso
+    origem: gerada
+    nota: 1.963
+  sp_pandion_haliaetus:
+  - species_id: sp_herpetotheres_cachinnans
+    nome: acauã
+    diferenca: tem o bico mais grosso e as asas marrons
+    origem: gerada
+    nota: 2.319
+  - species_id: sp_milvago_chimachima
+    nome: carrapateiro
+    diferenca: é menor
+    origem: gerada
+    nota: 2.202
+  sp_panyptila_cayennensis:
+  - species_id: sp_tachornis_squamata
+    nome: andorinhão-do-buriti
+    diferenca: tem sobrancelha e a cauda longa
+    origem: gerada
+    nota: 2.223
+  - species_id: sp_arremon_flavirostris
+    nome: tico-tico-de-bico-amarelo
+    diferenca: é maior e tem o bico bem mais grosso
+    origem: gerada
+    nota: 1.739
+  sp_parabuteo_unicinctus:
+  - species_id: sp_busarellus_nigricollis
+    nome: gavião-belo
+    diferenca: é listrado
+    origem: gerada
+    nota: 2.481
+  - species_id: sp_rostrhamus_sociabilis
+    nome: gavião-caramujeiro
+    diferenca: tem o bico mais fino e é listrado
+    origem: gerada
+    nota: 2.44
+  sp_pardirallus_nigricans:
+  - species_id: sp_aramides_cajaneus
+    nome: saracura-três-potes
+    diferenca: é maior e tem o bico mais curto
+    origem: gerada
+    nota: 2.451
+  - species_id: sp_aramides_saracura
+    nome: saracura-do-mato
+    diferenca: tem o bico mais curto e mais grosso e o dorso verde
+    origem: gerada
+    nota: 1.984
+  sp_paroaria_dominicana:
+  - species_id: sp_coryphospingus_cucullatus
+    nome: tico-tico-rei
+    diferenca: é menor e tem anel em volta do olho
+    origem: gerada
+    nota: 2.638
+  - species_id: sp_ramphocelus_bresilia
+    nome: tiê-sangue
+    diferenca: tem o bico branco
+    origem: gerada
+    nota: 2.489
+  sp_passer_domesticus:
+  - species_id: sp_myiozetetes_similis
+    nome: bentevizinho-de-penacho-vermelho
+    diferenca: tem o bico mais longo e bem mais fino e a garganta branca
+    origem: gerada
+    nota: 2.428
+  - species_id: sp_anumbius_annumbi
+    nome: cochicho
+    diferenca: é maior e tem o bico mais longo e bem mais fino
+    origem: gerada
+    nota: 2.303
+  sp_patagioenas_cayennensis:
+  - species_id: sp_patagioenas_picazuro
+    nome: pomba-asa-branca
+    diferenca: é maior e tem a cabeça marrom
+    origem: gerada
+    nota: 2.618
+  - species_id: sp_leptotila_verreauxi
+    nome: juriti-pupu
+    diferenca: tem a cabeça cinza
+    origem: gerada
+    nota: 2.312
+  sp_patagioenas_picazuro:
+  - species_id: sp_patagioenas_cayennensis
+    nome: pomba-galega
+    diferenca: é menor e tem a cabeça vermelha
+    origem: gerada
+    nota: 2.418
+  - species_id: sp_zenaida_auriculata
+    nome: avoante
+    diferenca: é menor e tem a cabeça bege
+    origem: gerada
+    nota: 2.176
+  sp_patagioenas_plumbea:
+  - species_id: sp_leptotila_rufaxilla
+    nome: juriti-de-testa-branca
+    diferenca: é menor
+    origem: gerada
+    nota: 1.805
+  - species_id: sp_gubernetes_yetapa
+    nome: tesoura-do-brejo
+    diferenca: tem o bico mais longo e mais grosso e a cauda curta
+    origem: gerada
+    nota: 1.666
+  sp_patagioenas_speciosa:
+  - species_id: sp_geotrygon_violacea
+    nome: juriti-vermelha
+    diferenca: é menor e tem o dorso roxo
+    origem: gerada
+    nota: 2.397
+  - species_id: sp_patagioenas_picazuro
+    nome: pomba-asa-branca
+    diferenca: tem o dorso cinza
+    origem: gerada
+    nota: 2.017
+  sp_penelope_obscura:
+  - species_id: sp_penelope_superciliaris
+    nome: jacupemba
+    diferenca: é menor e tem sobrancelha
+    origem: gerada
+    nota: 1.806
+  - species_id: sp_piaya_cayana
+    nome: alma-de-gato
+    diferenca: é menor e tem o bico mais longo e mais grosso
+    origem: gerada
+    nota: 0.913
+  sp_penelope_superciliaris:
+  - species_id: sp_penelope_obscura
+    nome: jacuguaçu
+    diferenca: é maior e tem anel em volta do olho
+    origem: gerada
+    nota: 1.889
+  - species_id: sp_piaya_cayana
+    nome: alma-de-gato
+    diferenca: tem o bico mais longo e mais grosso e branco na cauda
+    origem: gerada
+    nota: 1.697
+  sp_petrochelidon_pyrrhonota:
+  - species_id: sp_pygochelidon_melanoleuca
+    nome: andorinha-de-coleira
+    diferenca: tem as asas azuis
+    origem: gerada
+    nota: 2.583
+  - species_id: sp_pygochelidon_cyanoleuca
+    nome: andorinha-pequena-de-casa
+    diferenca: tem as asas pretas
+    origem: gerada
+    nota: 1.461
+  sp_phacellodomus_ruber:
+  - species_id: sp_synallaxis_frontalis
+    nome: petrim
+    diferenca: é menor
+    origem: gerada
+    nota: 3.126
+  - species_id: sp_mimus_saturninus
+    nome: sabiá-do-campo
+    diferenca: é maior e tem as asas cinza
+    origem: gerada
+    nota: 2.852
+  sp_phacellodomus_rufifrons:
+  - species_id: sp_anumbius_annumbi
+    nome: cochicho
+    diferenca: é listrado
+    origem: gerada
+    nota: 2.466
+  - species_id: sp_lochmias_nematura
+    nome: joão-porca
+    diferenca: tem o bico mais longo e é pintado
+    origem: gerada
+    nota: 2.343
+  sp_phaeomyias_murina:
+  - species_id: sp_serpophaga_subcristata
+    nome: alegrinho
+    diferenca: tem o bico mais longo e topete
+    origem: gerada
+    nota: 2.947
+  - species_id: sp_cnemotriccus_fuscatus
+    nome: guaracavuçu
+    diferenca: é maior e tem o bico mais longo
+    origem: gerada
+    nota: 2.859
+  sp_phaethornis_pretrei:
+  - species_id: sp_polytmus_guainumbi
+    nome: beija-flor-de-bico-curvo
+    diferenca: é bem menor e é listrado
+    origem: gerada
+    nota: 2.729
+  - species_id: sp_eupetomena_macroura
+    nome: beija-flor-tesoura
+    diferenca: tem a cauda bifurcada
+    origem: gerada
+    nota: 2.289
+  sp_phaethornis_ruber:
+  - species_id: sp_hylocharis_chrysura
+    nome: beija-flor-dourado
+    diferenca: tem a cauda verde
+    origem: gerada
+    nota: 2.325
+  - species_id: sp_lophornis_magnificus
+    nome: topetinho-vermelho
+    diferenca: é menor e tem a cauda marrom
+    origem: gerada
+    nota: 2.226
+  sp_phaetusa_simplex:
+  - species_id: sp_melanerpes_candidus
+    nome: pica-pau-branco
+    diferenca: é bem menor e tem o bico mais curto e mais fino
+    origem: gerada
+    nota: 2.035
+  - species_id: sp_podilymbus_podiceps
+    nome: mergulhão-caçador
+    diferenca: tem o bico bem mais curto e bem mais fino
+    origem: gerada
+    nota: 1.801
+  sp_pheugopedius_genibarbis:
+  - species_id: sp_troglodytes_musculus
+    nome: corruíra
+    diferenca: é menor
+    origem: gerada
+    nota: 0.803
+  - species_id: sp_cypseloides_senex
+    nome: taperuçu-velho
+    diferenca: tem o bico mais curto e mais fino e a cabeça branca
+    origem: gerada
+    nota: 0.367
+  sp_phibalura_flavirostris:
+  - species_id: sp_colibri_serrirostris
+    nome: beija-flor-de-orelha-violeta
+    diferenca: é menor e tem o bico bem mais longo
+    origem: gerada
+    nota: 2.242
+  - species_id: sp_arremon_flavirostris
+    nome: tico-tico-de-bico-amarelo
+    diferenca: é menor e tem o bico bem mais grosso
+    origem: gerada
+    nota: 2.231
+  sp_philohydor_lictor:
+  - species_id: sp_elaenia_flavogaster
+    nome: guaracava-de-barriga-amarela
+    diferenca: tem o bico mais curto e anel em volta do olho
+    origem: gerada
+    nota: 2.064
+  - species_id: sp_myiarchus_swainsoni
+    nome: irré
+    diferenca: tem o bico mais grosso e faixa na asa
+    origem: gerada
+    nota: 1.902
+  sp_phimosus_infuscatus:
+  - species_id: sp_ramphastos_toco
+    nome: tucanuçu
+    diferenca: tem o bico bem mais grosso e o bico laranja
+    origem: gerada
+    nota: 1.7
+  - species_id: sp_mesembrinibis_cayennensis
+    nome: coró-coró
+    diferenca: tem a cabeça cinza e topete
+    origem: gerada
+    nota: 1.648
+  sp_phyllomyias_fasciatus:
+  - species_id: sp_myiopagis_gaimardii
+    nome: maria-pechim
+    diferenca: tem anel em volta do olho
+    origem: gerada
+    nota: 3.246
+  - species_id: sp_camptostoma_obsoletum
+    nome: risadinha
+    diferenca: tem faixa na asa
+    origem: gerada
+    nota: 2.876
+  sp_phyllomyias_virescens:
+  - species_id: sp_elaenia_parvirostris
+    nome: tuque-pium
+    diferenca: tem o bico mais longo
+    origem: gerada
+    nota: 2.185
+  - species_id: sp_elaenia_chiriquensis
+    nome: chibum
+    diferenca: tem anel em volta do olho
+    origem: gerada
+    nota: 2.027
+  sp_piaya_cayana:
+  - species_id: sp_guira_guira
+    nome: anu-branco
+    diferenca: é menor e tem o olho amarelo
+    origem: gerada
+    nota: 2.391
+  - species_id: sp_elanus_leucurus
+    nome: gavião-peneira
+    diferenca: é menor e tem o bico mais curto e mais fino
+    origem: gerada
+    nota: 2.21
+  sp_picumnus_albosquamatus:
+  - species_id: sp_picumnus_cirratus
+    nome: picapauzinho-barrado
+    diferenca: é listrado
+    origem: gerada
+    nota: 2.703
+  - species_id: sp_chrysolampis_mosquitus
+    nome: beija-flor-vermelho
+    diferenca: tem o bico bem mais longo e mais fino
+    origem: gerada
+    nota: 1.629
+  sp_picumnus_cirratus:
+  - species_id: sp_picumnus_albosquamatus
+    nome: picapauzinho-escamoso
+    diferenca: é pintado
+    origem: gerada
+    nota: 2.769
+  - species_id: sp_coryphospingus_cucullatus
+    nome: tico-tico-rei
+    diferenca: é maior e tem o bico mais grosso
+    origem: gerada
+    nota: 2.116
+  sp_pilherodius_pileatus:
+  - species_id: sp_syrigma_sibilatrix
+    nome: maria-faceira
+    diferenca: tem o dorso cinza
+    origem: gerada
+    nota: 2.698
+  - species_id: sp_egretta_thula
+    nome: garça-branca-pequena
+    diferenca: tem o bico mais fino e as pernas pretas
+    origem: gerada
+    nota: 1.943
+  sp_pionus_maximiliani:
+  - species_id: sp_psittacara_leucophthalmus
+    nome: periquitão
+    diferenca: tem o bico bege
+    origem: gerada
+    nota: 2.728
+  - species_id: sp_amazona_aestiva
+    nome: papagaio-verdadeiro
+    diferenca: é maior e tem a cabeça amarela
+    origem: gerada
+    nota: 2.372
+  sp_pipra_fasciicauda:
+  - species_id: sp_manacus_manacus
+    nome: rendeira
+    diferenca: tem o bico mais curto
+    origem: gerada
+    nota: 2.463
+  - species_id: sp_sicalis_citrina
+    nome: canário-rasteiro
+    diferenca: tem o bico mais curto e mais grosso e a cabeça amarela
+    origem: gerada
+    nota: 2.399
+  sp_pipraeidea_melanonota:
+  - species_id: sp_tersina_viridis
+    nome: saí-andorinha
+    diferenca: tem o bico mais fino e a garganta preta
+    origem: gerada
+    nota: 3.125
+  - species_id: sp_cyanerpes_cyaneus
+    nome: saíra-beija-flor
+    diferenca: é menor e tem o bico bem mais longo e mais fino
+    origem: gerada
+    nota: 2.797
+  sp_piranga_flava:
+  - species_id: sp_ramphocelus_carbo
+    nome: pipira-vermelha
+    diferenca: tem o bico branco
+    origem: gerada
+    nota: 2.172
+  - species_id: sp_pachyramphus_polychopterus
+    nome: caneleiro-preto
+    diferenca: é menor e tem o bico mais curto e mais fino
+    origem: gerada
+    nota: 2.143
+  sp_pitangus_sulphuratus:
+  - species_id: sp_myiozetetes_cayanensis
+    nome: bentevizinho-de-asa-ferrugínea
+    diferenca: é menor e tem o bico mais curto e mais fino
+    origem: gerada
+    nota: 2.959
+  - species_id: sp_myiodynastes_maculatus
+    nome: bem-te-vi-rajado
+    diferenca: tem o bico mais grosso e a barriga branca
+    origem: gerada
+    nota: 2.759
+  sp_platalea_ajaja:
+  - species_id: sp_theristicus_caudatus
+    nome: curicaca
+    diferenca: tem a garganta bege
+    origem: gerada
+    nota: 1.761
+  - species_id: sp_ardea_alba
+    nome: garça-branca-grande
+    diferenca: tem o bico mais grosso e o bico amarelo
+    origem: gerada
+    nota: 1.472
+  sp_platyrinchus_mystaceus:
+  - species_id: sp_troglodytes_musculus
+    nome: corruíra
+    diferenca: tem a barriga bege
+    origem: gerada
+    nota: 0.355
+  - species_id: sp_xenops_rutilans
+    nome: bico-virado-carijó
+    diferenca: é maior e tem o bico mais grosso
+    origem: gerada
+    nota: 0.336
+  sp_podager_nacunda:
+  - species_id: sp_nyctidromus_albicollis
+    nome: bacurau
+    diferenca: é listrado
+    origem: gerada
+    nota: 2.885
+  - species_id: sp_hydropsalis_parvula
+    nome: bacurau-chintã
+    diferenca: é menor e tem faixa na asa
+    origem: gerada
+    nota: 2.364
+  sp_podilymbus_podiceps:
+  - species_id: sp_tachybaptus_dominicus
+    nome: mergulhão-pequeno
+    diferenca: é menor
+    origem: gerada
+    nota: 2.112
+  - species_id: sp_rupornis_magnirostris
+    nome: gavião-carijó
+    diferenca: tem o bico mais grosso e a cabeça cinza e marrom
+    origem: gerada
+    nota: 2.0
+  sp_poecilotriccus_latirostris:
+  - species_id: sp_tolmomyias_flaviventris
+    nome: bico-chato-amarelo
+    diferenca: é maior e tem o bico mais curto e mais grosso
+    origem: gerada
+    nota: 2.621
+  - species_id: sp_camptostoma_obsoletum
+    nome: risadinha
+    diferenca: tem o bico mais curto e sobrancelha
+    origem: gerada
+    nota: 2.41
+  sp_polioptila_dumicola:
+  - species_id: sp_polioptila_plumbea
+    nome: balança-rabo-de-chapéu-preto
+    diferenca: tem branco na cauda
+    origem: gerada
+    nota: 1.642
+  - species_id: sp_dysithamnus_mentalis
+    nome: choquinha-lisa
+    diferenca: tem o bico mais grosso e anel em volta do olho
+    origem: gerada
+    nota: 1.475
+  sp_polioptila_plumbea:
+  - species_id: sp_thamnophilus_torquatus
+    nome: choca-de-asa-vermelha
+    diferenca: é maior e tem o bico mais grosso
+    origem: gerada
+    nota: 2.567
+  - species_id: sp_pipra_fasciicauda
+    nome: uirapuru-laranja
+    diferenca: tem a cabeça vermelha e capuz
+    origem: gerada
+    nota: 2.526
+  sp_polytmus_guainumbi:
+  - species_id: sp_thalurania_furcata
+    nome: beija-flor-tesoura-verde
+    diferenca: tem a cauda bifurcada
+    origem: gerada
+    nota: 2.197
+  - species_id: sp_aphantochroa_cirrochloris
+    nome: beija-flor-cinza
+    diferenca: é maior e tem o bico preto
+    origem: gerada
+    nota: 2.069
+  sp_porphyrio_martinica:
+  - species_id: sp_gallinula_galeata
+    nome: galinha-d'água
+    diferenca: tem o bico mais fino
+    origem: gerada
+    nota: 2.262
+  - species_id: sp_diopsittaca_nobilis
+    nome: maracanã-pequena
+    diferenca: tem o bico mais longo e bem mais grosso
+    origem: gerada
+    nota: 1.465
+  sp_porphyrospiza_caerulescens:
+  - species_id: sp_tersina_viridis
+    nome: saí-andorinha
+    diferenca: é maior e tem o bico mais fino
+    origem: gerada
+    nota: 2.707
+  - species_id: sp_nemosia_pileata
+    nome: saíra-de-chapéu-preto
+    diferenca: tem o bico mais longo
+    origem: gerada
+    nota: 2.631
+  sp_primolius_maracana:
+  - species_id: sp_aratinga_auricapillus
+    nome: jandaia-de-testa-vermelha
+    diferenca: é menor
+    origem: gerada
+    nota: 2.79
+  - species_id: sp_orthopsittaca_manilatus
+    nome: maracanã-do-buriti
+    diferenca: tem o bico mais curto
+    origem: gerada
+    nota: 2.642
+  sp_progne_chalybea:
+  - species_id: sp_tachycineta_albiventer
+    nome: andorinha-do-rio
+    diferenca: é menor e tem a cabeça azul
+    origem: gerada
+    nota: 3.01
+  - species_id: sp_phacellodomus_ruber
+    nome: graveteiro
+    diferenca: tem o bico mais longo e o olho amarelo
+    origem: gerada
+    nota: 2.284
+  sp_progne_tapera:
+  - species_id: sp_fluvicola_nengeta
+    nome: lavadeira-mascarada
+    diferenca: tem o bico mais longo e máscara
+    origem: gerada
+    nota: 2.39
+  - species_id: sp_riparia_riparia
+    nome: andorinha-do-barranco
+    diferenca: é menor
+    origem: gerada
+    nota: 2.195
+  sp_psarocolius_decumanus:
+  - species_id: sp_phimosus_infuscatus
+    nome: tapicuru
+    diferenca: tem o bico mais fino
+    origem: gerada
+    nota: 1.547
+  - species_id: sp_molothrus_oryzivorus
+    nome: iraúna-grande
+    diferenca: é menor e tem o bico mais curto e mais fino
+    origem: gerada
+    nota: 1.455
+  sp_pseudocolopteryx_sclateri:
+  - species_id: sp_serpophaga_subcristata
+    nome: alegrinho
+    diferenca: tem o bico mais longo e sobrancelha
+    origem: gerada
+    nota: 0.335
+  - species_id: sp_camptostoma_obsoletum
+    nome: risadinha
+    diferenca: tem sobrancelha
+    origem: gerada
+    nota: 0.08
+  sp_pseudoleistes_guirahuro:
+  - species_id: sp_icterus_pyrrhopterus
+    nome: encontro
+    diferenca: é menor e tem o olho laranja
+    origem: gerada
+    nota: 2.55
+  - species_id: sp_cacicus_haemorrhous
+    nome: guaxe
+    diferenca: tem o bico mais grosso e o olho azul
+    origem: gerada
+    nota: 2.131
+  sp_pseudoseisura_cristata:
+  - species_id: sp_clibanornis_rectirostris
+    nome: cisqueiro-do-rio
+    diferenca: tem o bico mais grosso
+    origem: gerada
+    nota: 2.361
+  - species_id: sp_phacellodomus_ruber
+    nome: graveteiro
+    diferenca: é menor e tem máscara
+    origem: gerada
+    nota: 1.93
+  sp_psittacara_leucophthalmus:
+  - species_id: sp_pionus_maximiliani
+    nome: maitaca-verde
+    diferenca: tem o bico amarelo
+    origem: gerada
+    nota: 2.562
+  - species_id: sp_amazona_amazonica
+    nome: curica
+    diferenca: tem o bico cinza
+    origem: gerada
+    nota: 2.436
+  sp_pteroglossus_aracari:
+  - species_id: sp_pteroglossus_castanotis
+    nome: araçari-castanho
+    diferenca: tem a barriga laranja
+    origem: gerada
+    nota: 3.303
+  - species_id: sp_ramphastos_toco
+    nome: tucanuçu
+    diferenca: é maior e tem o olho azul
+    origem: gerada
+    nota: 2.437
+  sp_pteroglossus_castanotis:
+  - species_id: sp_pteroglossus_aracari
+    nome: araçari-de-bico-branco
+    diferenca: tem a barriga vermelha e é listrado
+    origem: gerada
+    nota: 3.508
+  - species_id: sp_ramphastos_toco
+    nome: tucanuçu
+    diferenca: é maior e tem a garganta branca
+    origem: gerada
+    nota: 2.891
+  sp_pulsatrix_koeniswaldiana:
+  - species_id: sp_strix_virgata
+    nome: coruja-do-mato
+    diferenca: é menor e é listrado
+    origem: gerada
+    nota: 3.0
+  - species_id: sp_asio_clamator
+    nome: coruja-orelhuda
+    diferenca: tem o bico mais fino e a barriga branca e bege
+    origem: gerada
+    nota: 2.911
+  sp_pulsatrix_perspicillata:
+  - species_id: sp_strix_virgata
+    nome: coruja-do-mato
+    diferenca: é menor e tem o olho marrom
+    origem: gerada
+    nota: 1.497
+  - species_id: sp_asio_flammeus
+    nome: mocho-dos-banhados
+    diferenca: é menor e é pintado
+    origem: gerada
+    nota: 1.184
+  sp_pygochelidon_cyanoleuca:
+  - species_id: sp_polioptila_plumbea
+    nome: balança-rabo-de-chapéu-preto
+    diferenca: tem o bico mais longo
+    origem: gerada
+    nota: 1.829
+  - species_id: sp_hirundo_rustica
+    nome: andorinha-de-bando
+    diferenca: é maior
+    origem: gerada
+    nota: 1.823
+  sp_pygochelidon_melanoleuca:
+  - species_id: sp_hirundo_rustica
+    nome: andorinha-de-bando
+    diferenca: tem capuz
+    origem: gerada
+    nota: 2.754
+  - species_id: sp_petrochelidon_pyrrhonota
+    nome: andorinha-de-dorso-acanelado
+    diferenca: tem as asas marrons
+    origem: gerada
+    nota: 2.7
+  sp_pyrocephalus_rubinus:
+  - species_id: sp_piranga_flava
+    nome: sanhaço-de-fogo
+    diferenca: é maior e tem o bico bem mais grosso
+    origem: gerada
+    nota: 2.409
+  - species_id: sp_myiozetetes_similis
+    nome: bentevizinho-de-penacho-vermelho
+    diferenca: é maior e tem sobrancelha
+    origem: gerada
+    nota: 2.346
+  sp_ramphastos_dicolorus:
+  - species_id: sp_ramphastos_vitellinus
+    nome: tucano-de-bico-preto
+    diferenca: tem o bico preto
+    origem: gerada
+    nota: 1.664
+  - species_id: sp_ramphastos_toco
+    nome: tucanuçu
+    diferenca: é maior e tem o bico laranja
+    origem: gerada
+    nota: 1.57
+  sp_ramphastos_toco:
+  - species_id: sp_pteroglossus_castanotis
+    nome: araçari-castanho
+    diferenca: é menor e tem a garganta preta
+    origem: gerada
+    nota: 2.948
+  - species_id: sp_ramphastos_vitellinus
+    nome: tucano-de-bico-preto
+    diferenca: é menor e tem o bico preto
+    origem: gerada
+    nota: 2.88
+  sp_ramphastos_vitellinus:
+  - species_id: sp_ramphastos_toco
+    nome: tucanuçu
+    diferenca: é maior e tem o bico laranja
+    origem: gerada
+    nota: 2.455
+  - species_id: sp_pteroglossus_aracari
+    nome: araçari-de-bico-branco
+    diferenca: tem o bico branco
+    origem: gerada
+    nota: 1.934
+  sp_ramphocelus_bresilia:
+  - species_id: sp_paroaria_dominicana
+    nome: cardeal-do-nordeste
+    diferenca: tem o bico preto e cinza
+    origem: gerada
+    nota: 2.789
+  - species_id: sp_tachyphonus_coronatus
+    nome: tiê-preto
+    diferenca: tem a barriga preta
+    origem: gerada
+    nota: 2.75
+  sp_ramphocelus_carbo:
+  - species_id: sp_sporophila_angolensis
+    nome: curió
+    diferenca: é menor e tem o bico mais curto
+    origem: gerada
+    nota: 2.764
+  - species_id: sp_sporophila_leucoptera
+    nome: chorão
+    diferenca: é menor e tem o bico mais curto
+    origem: gerada
+    nota: 2.479
+  sp_rhea_americana:
+  - species_id: sp_tigrisoma_lineatum
+    nome: socó-boi
+    diferenca: tem o bico bem mais longo e mais grosso e o bico preto
+    origem: gerada
+    nota: 1.442
+  - species_id: sp_gampsonyx_swainsonii
+    nome: gaviãozinho
+    diferenca: tem o bico mais grosso e o bico cinza
+    origem: gerada
+    nota: 1.095
+  sp_rhynchotus_rufescens:
+  - species_id: sp_tapera_naevia
+    nome: saci
+    diferenca: é menor e tem o bico mais grosso
+    origem: gerada
+    nota: 2.122
+  - species_id: sp_nyctibius_griseus
+    nome: urutau
+    diferenca: tem o olho amarelo e a garganta de outra cor
+    origem: gerada
+    nota: 1.879
+  sp_riparia_riparia:
+  - species_id: sp_chelidoptera_tenebrosa
+    nome: urubuzinho
+    diferenca: é maior e tem o bico mais longo e mais grosso
+    origem: gerada
+    nota: 2.009
+  - species_id: sp_arundinicola_leucocephala
+    nome: freirinha
+    diferenca: tem o bico mais longo e mais grosso
+    origem: gerada
+    nota: 1.836
+  sp_rostrhamus_sociabilis:
+  - species_id: sp_circus_buffoni
+    nome: gavião-do-banhado
+    diferenca: é maior e tem o bico mais grosso
+    origem: gerada
+    nota: 2.718
+  - species_id: sp_accipiter_striatus
+    nome: tauató-miúdo
+    diferenca: é menor e tem o bico mais grosso
+    origem: gerada
+    nota: 2.711
+  sp_rufirallus_viridis:
+  - species_id: sp_amaurolimnas_concolor
+    nome: saracura-lisa
+    diferenca: é maior e tem o bico mais longo
+    origem: gerada
+    nota: 2.44
+  - species_id: sp_laterallus_exilis
+    nome: sanã-do-capim
+    diferenca: é menor e tem a cabeça cinza
+    origem: gerada
+    nota: 2.072
+  sp_rupornis_magnirostris:
+  - species_id: sp_buteo_nitidus
+    nome: gavião-pedrês
+    diferenca: tem as pernas amarelas e anel em volta do olho
+    origem: gerada
+    nota: 3.196
+  - species_id: sp_elanus_leucurus
+    nome: gavião-peneira
+    diferenca: tem o bico mais fino e o peito cinza
+    origem: gerada
+    nota: 2.823
+  sp_saltator_coerulescens:
+  - species_id: sp_saltator_similis
+    nome: trinca-ferro
+    diferenca: tem a barriga branca e marrom
+    origem: gerada
+    nota: 2.814
+  - species_id: sp_saltator_maximus
+    nome: tempera-viola
+    diferenca: tem a garganta bege
+    origem: gerada
+    nota: 2.617
+  sp_saltator_maxillosus:
+  - species_id: sp_saltator_maximus
+    nome: tempera-viola
+    diferenca: tem o bico cinza
+    origem: gerada
+    nota: 2.991
+  - species_id: sp_hemithraupis_guira
+    nome: saíra-de-papo-preto
+    diferenca: é menor e tem o bico mais fino
+    origem: gerada
+    nota: 2.771
+  sp_saltator_maximus:
+  - species_id: sp_saltator_similis
+    nome: trinca-ferro
+    diferenca: tem a garganta branca
+    origem: gerada
+    nota: 3.507
+  - species_id: sp_saltator_maxillosus
+    nome: bico-grosso
+    diferenca: tem o bico amarelo
+    origem: gerada
+    nota: 3.151
+  sp_saltator_similis:
+  - species_id: sp_saltator_maximus
+    nome: tempera-viola
+    diferenca: tem a garganta bege
+    origem: gerada
+    nota: 3.309
+  - species_id: sp_saltator_coerulescens
+    nome: trinca-ferro-gongá
+    diferenca: tem a barriga cinza e a garganta de outra cor
+    origem: gerada
+    nota: 2.91
+  sp_saltatricula_atricollis:
+  - species_id: sp_neothraupis_fasciata
+    nome: cigarra-do-campo
+    diferenca: é menor
+    origem: gerada
+    nota: 2.435
+  - species_id: sp_schistochlamys_ruficapillus
+    nome: bico-de-veludo
+    diferenca: tem o bico mais curto
+    origem: gerada
+    nota: 2.236
+  sp_sarcoramphus_papa:
+  - species_id: sp_cathartes_aura
+    nome: urubu-de-cabeça-vermelha
+    diferenca: tem o bico mais fino e a cabeça vermelha
+    origem: gerada
+    nota: 2.397
+  - species_id: sp_coragyps_atratus
+    nome: urubu-preto
+    diferenca: é menor e tem o bico mais fino
+    origem: gerada
+    nota: 2.361
+  sp_satrapa_icterophrys:
+  - species_id: sp_elaenia_chiriquensis
+    nome: chibum
+    diferenca: tem o bico mais curto e anel em volta do olho
+    origem: gerada
+    nota: 2.44
+  - species_id: sp_phaeomyias_murina
+    nome: bagageiro
+    diferenca: é menor e tem o bico mais curto
+    origem: gerada
+    nota: 2.436
+  sp_schistochlamys_melanopis:
+  - species_id: sp_nemosia_pileata
+    nome: saíra-de-chapéu-preto
+    diferenca: é menor e tem o bico mais longo e mais fino
+    origem: gerada
+    nota: 2.358
+  - species_id: sp_tityra_cayana
+    nome: anambé-branco-de-rabo-preto
+    diferenca: tem o bico mais longo e anel em volta do olho
+    origem: gerada
+    nota: 1.798
+  sp_schistochlamys_ruficapillus:
+  - species_id: sp_neothraupis_fasciata
+    nome: cigarra-do-campo
+    diferenca: tem o bico mais longo e a garganta branca
+    origem: gerada
+    nota: 2.524
+  - species_id: sp_saltatricula_atricollis
+    nome: batuqueiro
+    diferenca: tem o bico mais longo
+    origem: gerada
+    nota: 2.336
+  sp_serpophaga_subcristata:
+  - species_id: sp_camptostoma_obsoletum
+    nome: risadinha
+    diferenca: tem o bico mais curto
+    origem: gerada
+    nota: 3.253
+  - species_id: sp_elaenia_cristata
+    nome: guaracava-de-topete-uniforme
+    diferenca: é maior e tem o bico mais curto
+    origem: gerada
+    nota: 2.999
+  sp_setophaga_pitiayumi:
+  - species_id: sp_todirostrum_cinereum
+    nome: ferreirinho-relógio
+    diferenca: tem o bico mais longo e máscara
+    origem: gerada
+    nota: 1.907
+  - species_id: sp_euscarthmus_rufomarginatus
+    nome: maria-corruíra
+    diferenca: tem o bico mais grosso e o dorso marrom
+    origem: gerada
+    nota: 1.801
+  sp_sicalis_citrina:
+  - species_id: sp_coereba_flaveola
+    nome: cambacica
+    diferenca: tem o bico mais longo e o dorso marrom
+    origem: gerada
+    nota: 2.676
+  - species_id: sp_sicalis_luteola
+    nome: tipio
+    diferenca: tem o bico mais grosso e o peito cinza
+    origem: gerada
+    nota: 2.622
+  sp_sicalis_columbiana:
+  - species_id: sp_sicalis_flaveola
+    nome: canário-da-terra
+    diferenca: tem o bico mais curto e capuz
+    origem: gerada
+    nota: 1.978
+  - species_id: sp_thlypopsis_sordida
+    nome: saí-canário
+    diferenca: tem o bico mais curto e mais fino e a cabeça amarela
+    origem: gerada
+    nota: 1.746
+  sp_sicalis_flaveola:
+  - species_id: sp_sporophila_nigricollis
+    nome: baiano
+    diferenca: é menor e tem a cabeça preta
+    origem: gerada
+    nota: 2.705
+  - species_id: sp_pipra_fasciicauda
+    nome: uirapuru-laranja
+    diferenca: é menor e tem o bico mais longo e bem mais fino
+    origem: gerada
+    nota: 2.562
+  sp_sicalis_luteola:
+  - species_id: sp_sicalis_citrina
+    nome: canário-rasteiro
+    diferenca: tem o bico mais fino e o peito amarelo
+    origem: gerada
+    nota: 2.855
+  - species_id: sp_knipolegus_cyanirostris
+    nome: maria-preta-de-bico-azulado
+    diferenca: tem o bico mais longo e bem mais fino e faixa na asa
+    origem: gerada
+    nota: 2.189
+  sp_sittasomus_griseicapillus:
+  - species_id: sp_dendrocincla_turdina
+    nome: arapaçu-liso
+    diferenca: tem o bico mais longo e mais grosso
+    origem: gerada
+    nota: 2.47
+  - species_id: sp_myiozetetes_cayanensis
+    nome: bentevizinho-de-asa-ferrugínea
+    diferenca: tem o bico mais curto
+    origem: gerada
+    nota: 2.2
+  sp_spinus_magellanicus:
+  - species_id: sp_hemithraupis_guira
+    nome: saíra-de-papo-preto
+    diferenca: tem o bico mais longo e mais fino e sobrancelha
+    origem: gerada
+    nota: 1.97
+  - species_id: sp_vireo_chivi
+    nome: juruviara
+    diferenca: é maior e tem o bico mais longo e mais fino
+    origem: gerada
+    nota: 1.802
+  sp_spizaetus_ornatus:
+  - species_id: sp_spizaetus_tyrannus
+    nome: gavião-pega-macaco
+    diferenca: tem a barriga preta e é pintado
+    origem: gerada
+    nota: 2.72
+  - species_id: sp_circus_buffoni
+    nome: gavião-do-banhado
+    diferenca: tem as asas cinza e sobrancelha
+    origem: gerada
+    nota: 2.401
+  sp_spizaetus_tyrannus:
+  - species_id: sp_buteo_albonotatus
+    nome: gavião-urubu
+    diferenca: é menor e tem branco na cauda
+    origem: gerada
+    nota: 2.534
+  - species_id: sp_leptodon_cayanensis
+    nome: gavião-gato
+    diferenca: é menor e tem a barriga branca
+    origem: gerada
+    nota: 2.507
+  sp_sporophila_angolensis:
+  - species_id: sp_sporophila_lineola
+    nome: bigodinho
+    diferenca: tem a barriga branca
+    origem: gerada
+    nota: 2.924
+  - species_id: sp_charitospiza_eucosma
+    nome: mineirinho
+    diferenca: tem o bico mais fino e o dorso cinza
+    origem: gerada
+    nota: 2.597
+  sp_sporophila_ardesiaca:
+  - species_id: sp_tyrannus_savana
+    nome: tesourinha
+    diferenca: tem o bico mais longo e mais fino e a cabeça preta
+    origem: gerada
+    nota: 1.19
+  - species_id: sp_saltator_similis
+    nome: trinca-ferro
+    diferenca: tem o bico mais longo e sobrancelha
+    origem: gerada
+    nota: 1.078
+  sp_sporophila_caerulescens:
+  - species_id: sp_arremon_semitorquatus
+    nome: tico-tico-do-mato
+    diferenca: é maior e tem o bico preto
+    origem: gerada
+    nota: 2.716
+  - species_id: sp_hemithraupis_guira
+    nome: saíra-de-papo-preto
+    diferenca: tem o bico mais longo e mais fino e sobrancelha
+    origem: gerada
+    nota: 2.637
+  sp_sporophila_collaris:
+  - species_id: sp_coereba_flaveola
+    nome: cambacica
+    diferenca: tem o bico mais longo e mais fino e a garganta cinza
+    origem: gerada
+    nota: 3.005
+  - species_id: sp_sporophila_caerulescens
+    nome: coleirinho
+    diferenca: tem a garganta preta e coleira
+    origem: gerada
+    nota: 2.717
+  sp_sporophila_hypoxantha:
+  - species_id: sp_sicalis_columbiana
+    nome: canário-do-amazonas
+    diferenca: tem o bico mais longo e a cabeça laranja
+    origem: gerada
+    nota: 0.23
+  - species_id: sp_dacnis_cayana
+    nome: saí-azul
+    diferenca: é maior e tem o bico mais longo e mais fino
+    origem: gerada
+    nota: 0.078
+  sp_sporophila_leucoptera:
+  - species_id: sp_thlypopsis_sordida
+    nome: saí-canário
+    diferenca: tem o bico mais fino
+    origem: gerada
+    nota: 2.029
+  - species_id: sp_conirostrum_speciosum
+    nome: figuinha-de-rabo-castanho
+    diferenca: tem o bico mais longo e mais fino
+    origem: gerada
+    nota: 1.982
+  sp_sporophila_lineola:
+  - species_id: sp_sporophila_angolensis
+    nome: curió
+    diferenca: tem a barriga marrom
+    origem: gerada
+    nota: 3.156
+  - species_id: sp_sporophila_collaris
+    nome: coleiro-do-brejo
+    diferenca: tem a garganta de outra cor
+    origem: gerada
+    nota: 3.076
+  sp_sporophila_melanogaster:
+  - species_id: sp_sporophila_nigricollis
+    nome: baiano
+    diferenca: tem a cabeça preta e capuz
+    origem: gerada
+    nota: 1.511
+  - species_id: sp_sporophila_leucoptera
+    nome: chorão
+    diferenca: é maior
+    origem: gerada
+    nota: 1.338
+  sp_sporophila_nigricollis:
+  - species_id: sp_manacus_manacus
+    nome: rendeira
+    diferenca: tem o bico bem mais fino
+    origem: gerada
+    nota: 2.441
+  - species_id: sp_sporophila_collaris
+    nome: coleiro-do-brejo
+    diferenca: tem a garganta de outra cor
+    origem: gerada
+    nota: 2.294
+  sp_sporophila_pileata:
+  - species_id: sp_sporophila_leucoptera
+    nome: chorão
+    diferenca: é maior
+    origem: gerada
+    nota: 2.172
+  - species_id: sp_sporophila_caerulescens
+    nome: coleirinho
+    diferenca: é maior
+    origem: gerada
+    nota: 2.159
+  sp_sporophila_plumbea:
+  - species_id: sp_conirostrum_speciosum
+    nome: figuinha-de-rabo-castanho
+    diferenca: tem o bico mais longo e mais fino
+    origem: gerada
+    nota: 2.733
+  - species_id: sp_coereba_flaveola
+    nome: cambacica
+    diferenca: tem o bico mais longo e mais fino
+    origem: gerada
+    nota: 2.272
+  sp_stelgidopteryx_ruficollis:
+  - species_id: sp_arremon_flavirostris
+    nome: tico-tico-de-bico-amarelo
+    diferenca: tem o bico bem mais grosso e a garganta branca
+    origem: gerada
+    nota: 1.548
+  - species_id: sp_sporophila_collaris
+    nome: coleiro-do-brejo
+    diferenca: é menor e tem o bico bem mais grosso
+    origem: gerada
+    nota: 1.455
+  sp_stilpnia_cayana:
+  - species_id: sp_tersina_viridis
+    nome: saí-andorinha
+    diferenca: tem o bico mais fino e a barriga branca
+    origem: gerada
+    nota: 2.728
+  - species_id: sp_hemithraupis_guira
+    nome: saíra-de-papo-preto
+    diferenca: tem o bico mais longo e sobrancelha
+    origem: gerada
+    nota: 2.535
+  sp_streptoprocne_zonaris:
+  - species_id: sp_zonotrichia_capensis
+    nome: tico-tico
+    diferenca: é menor e tem o bico bem mais grosso
+    origem: gerada
+    nota: 1.41
+  - species_id: sp_cypseloides_fumigatus
+    nome: taperuçu-preto
+    diferenca: é menor
+    origem: gerada
+    nota: 1.363
+  sp_strix_virgata:
+  - species_id: sp_pulsatrix_koeniswaldiana
+    nome: murucututu-de-barriga-amarela
+    diferenca: é maior e tem coleira
+    origem: gerada
+    nota: 3.267
+  - species_id: sp_athene_cunicularia
+    nome: coruja-buraqueira
+    diferenca: é menor e tem o olho amarelo
+    origem: gerada
+    nota: 2.245
+  sp_sublegatus_modestus:
+  - species_id: sp_elaenia_flavogaster
+    nome: guaracava-de-barriga-amarela
+    diferenca: tem o peito cinza e topete
+    origem: gerada
+    nota: 2.842
+  - species_id: sp_myiopagis_gaimardii
+    nome: maria-pechim
+    diferenca: é listrado
+    origem: gerada
+    nota: 2.762
+  sp_suiriri_suiriri:
+  - species_id: sp_fluvicola_nengeta
+    nome: lavadeira-mascarada
+    diferenca: tem o bico mais fino e as asas marrons
+    origem: gerada
+    nota: 2.536
+  - species_id: sp_griseotyrannus_aurantioatrocristatus
+    nome: peitica-de-chapéu-preto
+    diferenca: tem o bico mais curto e mais fino e a barriga cinza
+    origem: gerada
+    nota: 2.39
+  sp_synallaxis_albescens:
+  - species_id: sp_synallaxis_scutata
+    nome: estrelinha-preta
+    diferenca: é menor e tem o bico mais curto
+    origem: gerada
+    nota: 2.929
+  - species_id: sp_anumbius_annumbi
+    nome: cochicho
+    diferenca: tem o dorso cinza
+    origem: gerada
+    nota: 2.911
+  sp_synallaxis_frontalis:
+  - species_id: sp_synallaxis_ruficapilla
+    nome: pichororé
+    diferenca: tem a barriga bege
+    origem: gerada
+    nota: 3.176
+  - species_id: sp_synallaxis_scutata
+    nome: estrelinha-preta
+    diferenca: tem o bico mais curto e a cabeça cinza
+    origem: gerada
+    nota: 3.094
+  sp_synallaxis_hypospodia:
+  - species_id: sp_synallaxis_spixi
+    nome: joão-teneném
+    diferenca: tem o bico mais longo e a cabeça marrom
+    origem: gerada
+    nota: 1.623
+  - species_id: sp_phacellodomus_ruber
+    nome: graveteiro
+    diferenca: é maior e tem o bico mais longo
+    origem: gerada
+    nota: 1.586
+  sp_synallaxis_ruficapilla:
+  - species_id: sp_synallaxis_scutata
+    nome: estrelinha-preta
+    diferenca: tem o bico mais curto e a cabeça cinza
+    origem: gerada
+    nota: 3.339
+  - species_id: sp_synallaxis_frontalis
+    nome: petrim
+    diferenca: tem a barriga branca
+    origem: gerada
+    nota: 3.293
+  sp_synallaxis_scutata:
+  - species_id: sp_synallaxis_ruficapilla
+    nome: pichororé
+    diferenca: tem o bico mais longo e a cabeça marrom
+    origem: gerada
+    nota: 3.319
+  - species_id: sp_synallaxis_frontalis
+    nome: petrim
+    diferenca: tem o bico mais longo e a cabeça marrom
+    origem: gerada
+    nota: 3.105
+  sp_synallaxis_spixi:
+  - species_id: sp_synallaxis_frontalis
+    nome: petrim
+    diferenca: tem a garganta branca
+    origem: gerada
+    nota: 2.954
+  - species_id: sp_synallaxis_albescens
+    nome: uí-pi
+    diferenca: tem a garganta branca
+    origem: gerada
+    nota: 2.855
+  sp_syndactyla_dimidiata:
+  - species_id: sp_laterallus_exilis
+    nome: sanã-do-capim
+    diferenca: é menor e tem o bico mais curto e mais fino
+    origem: gerada
+    nota: 1.593
+  - species_id: sp_anumbius_annumbi
+    nome: cochicho
+    diferenca: tem o bico mais fino
+    origem: gerada
+    nota: 1.539
+  sp_syrigma_sibilatrix:
+  - species_id: sp_pilherodius_pileatus
+    nome: garça-real
+    diferenca: tem o dorso branco
+    origem: gerada
+    nota: 2.754
+  - species_id: sp_egretta_thula
+    nome: garça-branca-pequena
+    diferenca: tem o bico mais fino e o bico preto
+    origem: gerada
+    nota: 2.246
+  sp_tachornis_squamata:
+  - species_id: sp_panyptila_cayennensis
+    nome: andorinhão-estofador
+    diferenca: tem coleira
+    origem: gerada
+    nota: 1.873
+  - species_id: sp_cantorchilus_leucotis
+    nome: garrinchão-de-barriga-vermelha
+    diferenca: é maior e tem o bico mais longo
+    origem: gerada
+    nota: 1.855
+  sp_tachybaptus_dominicus:
+  - species_id: sp_phacellodomus_ruber
+    nome: graveteiro
+    diferenca: tem o bico mais longo
+    origem: gerada
+    nota: 1.898
+  - species_id: sp_melanerpes_candidus
+    nome: pica-pau-branco
+    diferenca: tem o bico mais longo e mais grosso e a garganta branca
+    origem: gerada
+    nota: 1.698
+  sp_tachycineta_albiventer:
+  - species_id: sp_pygochelidon_melanoleuca
+    nome: andorinha-de-coleira
+    diferenca: tem a cauda longa
+    origem: gerada
+    nota: 2.502
+  - species_id: sp_hirundo_rustica
+    nome: andorinha-de-bando
+    diferenca: tem a cauda longa
+    origem: gerada
+    nota: 2.28
+  sp_tachycineta_leucorrhoa:
+  - species_id: sp_fluvicola_albiventer
+    nome: lavadeira-de-cara-branca
+    diferenca: tem o bico mais longo
+    origem: gerada
+    nota: 1.505
+  - species_id: sp_progne_tapera
+    nome: andorinha-do-campo
+    diferenca: é maior
+    origem: gerada
+    nota: 1.302
+  sp_tachyphonus_coronatus:
+  - species_id: sp_coryphospingus_cucullatus
+    nome: tico-tico-rei
+    diferenca: é menor e tem anel em volta do olho
+    origem: gerada
+    nota: 3.001
+  - species_id: sp_paroaria_dominicana
+    nome: cardeal-do-nordeste
+    diferenca: é pintado
+    origem: gerada
+    nota: 2.813
+  sp_tachyphonus_rufus:
+  - species_id: sp_sporophila_angolensis
+    nome: curió
+    diferenca: é bem menor e tem o bico mais curto
+    origem: gerada
+    nota: 2.58
+  - species_id: sp_volatinia_jacarina
+    nome: tiziu
+    diferenca: é bem menor e tem o bico mais curto
+    origem: gerada
+    nota: 2.485
+  sp_tapera_naevia:
+  - species_id: sp_nystalus_chacuru
+    nome: joão-bobo
+    diferenca: é menor e tem o bico bem mais longo e mais grosso
+    origem: gerada
+    nota: 1.9
+  - species_id: sp_phacellodomus_ruber
+    nome: graveteiro
+    diferenca: é menor e tem o bico mais longo e mais fino
+    origem: gerada
+    nota: 1.739
+  sp_taraba_major:
+  - species_id: sp_thamnophilus_torquatus
+    nome: choca-de-asa-vermelha
+    diferenca: é menor e tem o bico mais fino
+    origem: gerada
+    nota: 3.001
+  - species_id: sp_thamnophilus_palliatus
+    nome: choca-listrada
+    diferenca: é menor e tem o bico mais fino
+    origem: gerada
+    nota: 2.583
+  sp_tersina_viridis:
+  - species_id: sp_pipraeidea_melanonota
+    nome: saíra-viúva
+    diferenca: tem o bico mais grosso e a garganta bege
+    origem: gerada
+    nota: 3.0
+  - species_id: sp_porphyrospiza_caerulescens
+    nome: campainha-azul
+    diferenca: é menor e tem o bico mais grosso
+    origem: gerada
+    nota: 2.601
+  sp_thalurania_furcata:
+  - species_id: sp_chionomesa_lactea
+    nome: beija-flor-de-peito-azul
+    diferenca: tem a garganta azul e roxa
+    origem: gerada
+    nota: 2.6
+  - species_id: sp_polytmus_guainumbi
+    nome: beija-flor-de-bico-curvo
+    diferenca: tem sobrancelha e a cauda longa
+    origem: gerada
+    nota: 2.557
+  sp_thalurania_glaucopis:
+  - species_id: sp_chlorostilbon_lucidus
+    nome: besourinho-de-bico-vermelho
+    diferenca: é menor e tem o bico vermelho
+    origem: gerada
+    nota: 3.113
+  - species_id: sp_heliomaster_furcifer
+    nome: bico-reto-azul
+    diferenca: tem a garganta de outra cor
+    origem: gerada
+    nota: 2.7
+  sp_thamnophilus_caerulescens:
+  - species_id: sp_thamnophilus_torquatus
+    nome: choca-de-asa-vermelha
+    diferenca: tem topete
+    origem: gerada
+    nota: 2.956
+  - species_id: sp_pachyramphus_polychopterus
+    nome: caneleiro-preto
+    diferenca: tem o bico mais curto e faixa na asa
+    origem: gerada
+    nota: 2.634
+  sp_thamnophilus_doliatus:
+  - species_id: sp_thamnophilus_torquatus
+    nome: choca-de-asa-vermelha
+    diferenca: tem o olho vermelho e branco na cauda
+    origem: gerada
+    nota: 2.465
+  - species_id: sp_thamnophilus_caerulescens
+    nome: choca-da-mata
+    diferenca: é pintado
+    origem: gerada
+    nota: 2.342
+  sp_thamnophilus_palliatus:
+  - species_id: sp_thamnophilus_torquatus
+    nome: choca-de-asa-vermelha
+    diferenca: tem branco na cauda
+    origem: gerada
+    nota: 3.53
+  - species_id: sp_formicivora_rufa
+    nome: papa-formiga-vermelho
+    diferenca: é menor e tem o bico mais fino
+    origem: gerada
+    nota: 2.874
+  sp_thamnophilus_pelzelni:
+  - species_id: sp_herpsilochmus_atricapillus
+    nome: chorozinho-de-chapéu-preto
+    diferenca: tem as asas cinza e máscara
+    origem: gerada
+    nota: 1.866
+  - species_id: sp_pachyramphus_validus
+    nome: caneleiro-de-chapéu-preto
+    diferenca: tem o dorso preto
+    origem: gerada
+    nota: 1.711
+  sp_thamnophilus_torquatus:
+  - species_id: sp_formicivora_rufa
+    nome: papa-formiga-vermelho
+    diferenca: tem o bico mais fino e a cabeça cinza
+    origem: gerada
+    nota: 2.873
+  - species_id: sp_dysithamnus_mentalis
+    nome: choquinha-lisa
+    diferenca: é menor e tem máscara
+    origem: gerada
+    nota: 2.586
+  sp_thectocercus_acuticaudatus:
+  - species_id: sp_psittacara_leucophthalmus
+    nome: periquitão
+    diferenca: tem o bico mais curto
+    origem: gerada
+    nota: 2.547
+  - species_id: sp_amazona_aestiva
+    nome: papagaio-verdadeiro
+    diferenca: tem o bico mais curto e a cabeça amarela
+    origem: gerada
+    nota: 2.54
+  sp_theristicus_caudatus:
+  - species_id: sp_mesembrinibis_cayennensis
+    nome: coró-coró
+    diferenca: é menor e tem o bico mais grosso
+    origem: gerada
+    nota: 1.93
+  - species_id: sp_platalea_ajaja
+    nome: colhereiro
+    diferenca: tem a garganta branca
+    origem: gerada
+    nota: 1.686
+  sp_thlypopsis_sordida:
+  - species_id: sp_hemithraupis_guira
+    nome: saíra-de-papo-preto
+    diferenca: tem o bico mais longo e a cabeça verde
+    origem: gerada
+    nota: 2.675
+  - species_id: sp_sicalis_citrina
+    nome: canário-rasteiro
+    diferenca: tem a barriga amarela
+    origem: gerada
+    nota: 2.529
+  sp_thraupis_ornata:
+  - species_id: sp_pipraeidea_melanonota
+    nome: saíra-viúva
+    diferenca: é menor e tem o bico mais curto
+    origem: gerada
+    nota: 2.275
+  - species_id: sp_tersina_viridis
+    nome: saí-andorinha
+    diferenca: tem o bico mais curto e mais fino e a barriga branca
+    origem: gerada
+    nota: 2.266
+  sp_thraupis_palmarum:
+  - species_id: sp_stilpnia_cayana
+    nome: saíra-amarela
+    diferenca: tem máscara
+    origem: gerada
+    nota: 1.949
+  - species_id: sp_satrapa_icterophrys
+    nome: suiriri-pequeno
+    diferenca: tem o bico mais longo e mais fino e sobrancelha
+    origem: gerada
+    nota: 1.836
+  sp_thraupis_sayaca:
+  - species_id: sp_saltator_maximus
+    nome: tempera-viola
+    diferenca: tem o bico mais longo e mais grosso e a garganta bege
+    origem: gerada
+    nota: 2.534
+  - species_id: sp_saltator_similis
+    nome: trinca-ferro
+    diferenca: tem o bico mais longo e mais grosso e a garganta branca
+    origem: gerada
+    nota: 2.359
+  sp_tigrisoma_lineatum:
+  - species_id: sp_rhea_americana
+    nome: ema
+    diferenca: tem o bico bem mais curto e mais fino e o bico marrom
+    origem: gerada
+    nota: 1.442
+  - species_id: sp_pilherodius_pileatus
+    nome: garça-real
+    diferenca: é menor e tem o dorso branco
+    origem: gerada
+    nota: 1.288
+  sp_tityra_cayana:
+  - species_id: sp_pachyramphus_polychopterus
+    nome: caneleiro-preto
+    diferenca: é menor e tem o bico mais curto e mais fino
+    origem: gerada
+    nota: 2.978
+  - species_id: sp_tityra_inquisitor
+    nome: anambé-branco-de-bochecha-parda
+    diferenca: tem o dorso cinza
+    origem: gerada
+    nota: 2.728
+  sp_tityra_inquisitor:
+  - species_id: sp_tityra_cayana
+    nome: anambé-branco-de-rabo-preto
+    diferenca: tem o dorso branco e anel em volta do olho
+    origem: gerada
+    nota: 3.047
+  - species_id: sp_pachyramphus_polychopterus
+    nome: caneleiro-preto
+    diferenca: é menor e tem o bico mais curto e mais fino
+    origem: gerada
+    nota: 2.294
+  sp_todirostrum_cinereum:
+  - species_id: sp_todirostrum_poliocephalum
+    nome: teque-teque
+    diferenca: tem o bico mais curto
+    origem: gerada
+    nota: 2.378
+  - species_id: sp_dysithamnus_mentalis
+    nome: choquinha-lisa
+    diferenca: é maior e tem o bico mais curto e mais grosso
+    origem: gerada
+    nota: 2.322
+  sp_todirostrum_poliocephalum:
+  - species_id: sp_todirostrum_cinereum
+    nome: ferreirinho-relógio
+    diferenca: tem o bico mais longo
+    origem: gerada
+    nota: 2.428
+  - species_id: sp_phyllomyias_fasciatus
+    nome: piolhinho
+    diferenca: é maior e tem o bico mais curto
+    origem: gerada
+    nota: 2.006
+  sp_tolmomyias_flaviventris:
+  - species_id: sp_hemitriccus_margaritaceiventer
+    nome: sebinho-de-olho-de-ouro
+    diferenca: é menor e tem o bico mais longo
+    origem: gerada
+    nota: 2.737
+  - species_id: sp_mionectes_rufiventris
+    nome: abre-asa-de-cabeça-cinza
+    diferenca: tem o bico mais longo e mais fino e a cabeça cinza
+    origem: gerada
+    nota: 2.641
+  sp_tolmomyias_sulphurescens:
+  - species_id: sp_mionectes_rufiventris
+    nome: abre-asa-de-cabeça-cinza
+    diferenca: tem a barriga marrom e capuz
+    origem: gerada
+    nota: 2.788
+  - species_id: sp_elaenia_flavogaster
+    nome: guaracava-de-barriga-amarela
+    diferenca: tem o bico mais curto e topete
+    origem: gerada
+    nota: 2.713
+  sp_tringa_solitaria:
+  - species_id: sp_actitis_macularius
+    nome: maçarico-pintado
+    diferenca: é menor e tem o bico mais curto
+    origem: gerada
+    nota: 2.879
+  - species_id: sp_turdus_subalaris
+    nome: sabiá-ferreiro
+    diferenca: tem o bico bem mais curto e a barriga cinza
+    origem: gerada
+    nota: 2.424
+  sp_troglodytes_musculus:
+  - species_id: sp_estrilda_astrild
+    nome: bico-de-lacre
+    diferenca: tem máscara
+    origem: gerada
+    nota: 1.058
+  - species_id: sp_hemithraupis_guira
+    nome: saíra-de-papo-preto
+    diferenca: tem coleira
+    origem: gerada
+    nota: 1.012
+  sp_trogon_surrucura:
+  - species_id: sp_turdus_subalaris
+    nome: sabiá-ferreiro
+    diferenca: é menor e tem o bico bem mais fino
+    origem: gerada
+    nota: 2.374
+  - species_id: sp_accipiter_striatus
+    nome: tauató-miúdo
+    diferenca: tem o bico mais fino e capuz
+    origem: gerada
+    nota: 2.224
+  sp_turdus_albicollis:
+  - species_id: sp_turdus_leucomelas
+    nome: sabiá-barranco
+    diferenca: tem o bico mais curto e anel em volta do olho
+    origem: gerada
+    nota: 3.346
+  - species_id: sp_turdus_subalaris
+    nome: sabiá-ferreiro
+    diferenca: tem o bico mais curto e a barriga cinza
+    origem: gerada
+    nota: 3.03
+  sp_turdus_amaurochalinus:
+  - species_id: sp_turdus_subalaris
+    nome: sabiá-ferreiro
+    diferenca: tem o bico mais curto e anel em volta do olho
+    origem: gerada
+    nota: 2.982
+  - species_id: sp_turdus_leucomelas
+    nome: sabiá-barranco
+    diferenca: tem o bico mais curto e anel em volta do olho
+    origem: gerada
+    nota: 2.61
+  sp_turdus_leucomelas:
+  - species_id: sp_turdus_subalaris
+    nome: sabiá-ferreiro
+    diferenca: tem a barriga cinza e a garganta de outra cor
+    origem: gerada
+    nota: 3.64
+  - species_id: sp_turdus_albicollis
+    nome: sabiá-coleira
+    diferenca: tem o bico mais longo
+    origem: gerada
+    nota: 3.212
+  sp_turdus_rufiventris:
+  - species_id: sp_turdus_leucomelas
+    nome: sabiá-barranco
+    diferenca: tem o bico mais curto e a barriga branca
+    origem: gerada
+    nota: 2.394
+  - species_id: sp_turdus_subalaris
+    nome: sabiá-ferreiro
+    diferenca: tem o bico mais curto e a barriga cinza
+    origem: gerada
+    nota: 2.338
+  sp_turdus_subalaris:
+  - species_id: sp_turdus_leucomelas
+    nome: sabiá-barranco
+    diferenca: tem a barriga branca
+    origem: gerada
+    nota: 3.232
+  - species_id: sp_arremon_flavirostris
+    nome: tico-tico-de-bico-amarelo
+    diferenca: é menor e tem o bico bem mais grosso
+    origem: gerada
+    nota: 2.66
+  sp_tyrannopsis_sulphurea:
+  - species_id: sp_pheugopedius_genibarbis
+    nome: garrinchão-pai-avô
+    diferenca: tem o bico mais grosso e a cabeça cinza
+    origem: gerada
+    nota: 0.088
+  sp_tyrannus_albogularis:
+  - species_id: sp_guyramemua_affine
+    nome: suiriri-da-chapada
+    diferenca: é menor e tem o bico mais curto e mais fino
+    origem: gerada
+    nota: 3.415
+  - species_id: sp_myiozetetes_similis
+    nome: bentevizinho-de-penacho-vermelho
+    diferenca: é menor e tem o bico mais fino
+    origem: gerada
+    nota: 3.104
+  sp_tyrannus_melancholicus:
+  - species_id: sp_tyrannus_albogularis
+    nome: suiriri-de-garganta-branca
+    diferenca: tem o peito amarelo e a garganta de outra cor
+    origem: gerada
+    nota: 3.035
+  - species_id: sp_guyramemua_affine
+    nome: suiriri-da-chapada
+    diferenca: é menor e tem o bico mais curto e mais fino
+    origem: gerada
+    nota: 2.623
+  sp_tyrannus_savana:
+  - species_id: sp_colonia_colonus
+    nome: viuvinha
+    diferenca: tem o bico mais curto e mais fino e a cabeça branca
+    origem: gerada
+    nota: 1.909
+  - species_id: sp_myiarchus_ferox
+    nome: maria-cavaleira
+    diferenca: tem a garganta cinza e topete
+    origem: gerada
+    nota: 1.64
+  sp_tyto_furcata:
+  - species_id: sp_pulsatrix_perspicillata
+    nome: murucututu
+    diferenca: é maior
+    origem: gerada
+    nota: 0.899
+  - species_id: sp_pulsatrix_koeniswaldiana
+    nome: murucututu-de-barriga-amarela
+    diferenca: é maior
+    origem: gerada
+    nota: 0.728
+  sp_urubitinga_urubitinga:
+  - species_id: sp_heterospizias_meridionalis
+    nome: gavião-caboclo
+    diferenca: tem o bico preto
+    origem: gerada
+    nota: 3.206
+  - species_id: sp_buteo_albonotatus
+    nome: gavião-urubu
+    diferenca: é menor e é listrado
+    origem: gerada
+    nota: 3.098
+  sp_vanellus_chilensis:
+  - species_id: sp_megaceryle_torquata
+    nome: martim-pescador-grande
+    diferenca: tem o bico bem mais longo e bem mais grosso e o olho marrom
+    origem: gerada
+    nota: 1.577
+  - species_id: sp_dryocopus_lineatus
+    nome: pica-pau-de-banda-branca
+    diferenca: tem o bico mais longo e mais grosso e o olho branco
+    origem: gerada
+    nota: 1.42
+  sp_veniliornis_mixtus:
+  - species_id: sp_picumnus_cirratus
+    nome: picapauzinho-barrado
+    diferenca: é menor e tem a cabeça vermelha
+    origem: gerada
+    nota: 2.69
+  - species_id: sp_thamnophilus_torquatus
+    nome: choca-de-asa-vermelha
+    diferenca: tem topete
+    origem: gerada
+    nota: 2.065
+  sp_veniliornis_passerinus:
+  - species_id: sp_melanerpes_flavifrons
+    nome: benedito-de-testa-amarela
+    diferenca: é maior e tem o bico mais grosso
+    origem: gerada
+    nota: 2.557
+  - species_id: sp_picumnus_cirratus
+    nome: picapauzinho-barrado
+    diferenca: é bem menor e tem o bico mais grosso
+    origem: gerada
+    nota: 2.462
+  sp_vireo_chivi:
+  - species_id: sp_guyramemua_affine
+    nome: suiriri-da-chapada
+    diferenca: tem o bico mais curto e mais fino e faixa na asa
+    origem: gerada
+    nota: 2.81
+  - species_id: sp_cyclarhis_gujanensis
+    nome: pitiguari
+    diferenca: tem o bico mais grosso e o dorso marrom
+    origem: gerada
+    nota: 2.525
+  sp_volatinia_jacarina:
+  - species_id: sp_sicalis_citrina
+    nome: canário-rasteiro
+    diferenca: tem o bico mais fino e a cabeça amarela
+    origem: gerada
+    nota: 2.578
+  - species_id: sp_nemosia_pileata
+    nome: saíra-de-chapéu-preto
+    diferenca: tem o bico mais longo e mais fino e o dorso cinza
+    origem: gerada
+    nota: 2.398
+  sp_xenops_rutilans:
+  - species_id: sp_platyrinchus_mystaceus
+    nome: patinho
+    diferenca: é menor e tem o bico mais fino
+    origem: gerada
+    nota: 0.361
+  - species_id: sp_sicalis_columbiana
+    nome: canário-do-amazonas
+    diferenca: tem o bico mais grosso
+    origem: gerada
+    nota: 0.315
+  sp_xolmis_velatus:
+  - species_id: sp_guyramemua_affine
+    nome: suiriri-da-chapada
+    diferenca: é menor e tem a cabeça cinza
+    origem: gerada
+    nota: 2.368
+  - species_id: sp_legatus_leucophaius
+    nome: bem-te-vi-pirata
+    diferenca: é menor e tem as asas cinza
+    origem: gerada
+    nota: 2.365
+  sp_zenaida_auriculata:
+  - species_id: sp_nyctidromus_albicollis
+    nome: bacurau
+    diferenca: tem faixa na asa
+    origem: gerada
+    nota: 1.947
+  - species_id: sp_columbina_squammata
+    nome: rolinha-fogo-apagou
+    diferenca: é menor e tem faixa na asa
+    origem: gerada
+    nota: 1.926
+  sp_zonotrichia_capensis:
+  - species_id: sp_arremon_flavirostris
+    nome: tico-tico-de-bico-amarelo
+    diferenca: tem a cabeça preta e é listrado
+    origem: gerada
+    nota: 2.562
+  - species_id: sp_elaenia_flavogaster
+    nome: guaracava-de-barriga-amarela
+    diferenca: tem o bico bem mais fino e a barriga amarela
+    origem: gerada
+    nota: 2.006

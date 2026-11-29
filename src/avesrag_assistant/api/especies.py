@@ -95,6 +95,11 @@ def _ficha(doc: dict[str, Any]) -> list[dict[str, str]]:
     return itens
 
 
+def quantas_na_busca(db: Database) -> int:
+    """As espécies com documento de busca: as que a conversa pode sugerir."""
+    return len(db[SPECIES_RETRIEVAL_DOCS].distinct("species_id", {}))
+
+
 def textos_gerados(db: Database, species_id: str) -> dict[str, str]:
     """domínio → o texto que foi para o embedding (gerado pelo LLM a partir do WikiAves)."""
     docs = db[SPECIES_RETRIEVAL_DOCS].find(
@@ -119,8 +124,12 @@ def _textos(doc: dict[str, Any], gerados: Mapping[str, str]) -> list[dict[str, s
 
 
 def ficha_publica(
-    db: Database, species_id: str, exibir_gerados: bool = True
+    db: Database,
+    species_id: str,
+    exibir_gerados: bool = True,
+    confusoes: Sequence[Mapping[str, str]] = (),
 ) -> dict[str, Any] | None:
+    """`confusoes`: as vizinhas do "Pode ser confundido com" (A5.1), já prontas."""
     doc = db[SPECIES].find_one(
         {"species_id": species_id},
         {
@@ -165,6 +174,10 @@ def ficha_publica(
         "textos": _textos(doc, textos_gerados(db, species_id) if exibir_gerados else {}),
         "como_reconhecer": _como_reconhecer(doc.get("atributos") or {}),
         "ficha": _ficha(doc),
+        "confusoes": [
+            {"species_id": c["species_id"], "nome": c["nome"], "diferenca": c["diferenca"]}
+            for c in confusoes
+        ],
         "url_wikiaves": midia.get("url_wikiaves"),
     }
     return conferir_especie(saida)

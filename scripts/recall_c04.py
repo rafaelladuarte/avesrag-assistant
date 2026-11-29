@@ -47,7 +47,8 @@ from avesrag_assistant.avaliacao.protocolo import (  # noqa: E402
 from avesrag_assistant.avaliacao.rodar import posicao  # noqa: E402
 from avesrag_assistant.busca import retriever  # noqa: E402
 from avesrag_assistant.busca.cache import CacheEmbeddings  # noqa: E402
-from avesrag_assistant.busca.modelos import AtributosObservados, Consulta  # noqa: E402
+from avesrag_assistant.busca.confusoes import observado_da_ficha  # noqa: E402
+from avesrag_assistant.busca.modelos import Consulta  # noqa: E402
 from avesrag_assistant.busca.pontuacao import (  # noqa: E402
     bonus_das_sugeridas,
     carregar_ranking,
@@ -63,7 +64,6 @@ from avesrag_assistant.settings import get_settings  # noqa: E402
 
 PROMPT_GPT54 = Path("prompts/experimentos/c04_base_gpt54/c04_candidatas.yaml")
 MODELOS_DIR = Path("analise_falhas/modelos")
-ATRIBUTOS_VISUAIS = ("tamanho", "cores", "cores_por_parte", "marcas", "cauda")
 VIZINHAS_M = (3, 5, 10)
 BONUS_VIZINHA = (0.1, 0.2, 0.3, 0.5)
 
@@ -186,13 +186,6 @@ def cmd_decompor(ctx: Contexto) -> None:
 
 
 # -- h3 ----------------------------------------------------------------------------------------
-
-
-def observado_da_ficha(atributos) -> AtributosObservados:
-    """Os atributos visuais de uma ficha como se alguém os tivesse descrito."""
-    return AtributosObservados.model_construct(
-        **{nome: getattr(atributos, nome) for nome in ATRIBUTOS_VISUAIS}
-    )
 
 
 def vizinhas_de(sid, universo, ranking, regras, m: int, memo) -> list[str]:

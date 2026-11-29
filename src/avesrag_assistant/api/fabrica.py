@@ -18,6 +18,7 @@ from fastapi import FastAPI
 from avesrag_assistant import vocabulario
 from avesrag_assistant.api.app import criar_app
 from avesrag_assistant.api.config import carregar_api, carregar_familias
+from avesrag_assistant.api.confusoes import carregar_confusoes
 from avesrag_assistant.api.convites import Convites
 from avesrag_assistant.api.guardrails import (
     ModeradorOpenAI,
@@ -79,6 +80,7 @@ def criar_app_do_ambiente(
     voc, regras = vocabulario.carregar()
     config = carregar_api(settings.CONFIG_DIR / "api.yaml")
     familias = carregar_familias(settings.CONFIG_DIR / "familias.yaml")
+    confusoes = carregar_confusoes(settings.CONFIG_DIR / "confusoes_geradas.yaml")
     servicos = construir_servicos(settings, voc, regras)
     _conferir_saida_do_redator(servicos, config)
     compartilhado = settings.armazenamento == "mongo"
@@ -122,4 +124,5 @@ def criar_app_do_ambiente(
         curadoria=curadoria,
         pausa=pausa,
         metricas=metricas,
+        confusoes=confusoes,
     )

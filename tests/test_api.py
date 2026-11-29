@@ -93,6 +93,7 @@ def montar(tmp_path, vocab_regras):
         familias=None,
         pausa=None,
         metricas=None,
+        confusoes=None,
         **limites,
     ):
         banco = _banco()
@@ -144,6 +145,7 @@ def montar(tmp_path, vocab_regras):
             familias=familias,
             pausa=pausa,
             metricas=metricas,
+            confusoes=confusoes,
             curadoria=Curadoria(
                 banco,
                 vocab_regras[0],
@@ -255,6 +257,10 @@ def test_conversa_ate_confirmar(montar):
 
     v = _msg(m, sessao, "1").json()
     assert v["etapa"] == "fim" and v["confirmada"]["species_id"] == "sp_a"
+    # V1: o texto do terminal com as candidatas vira um resumo no histórico da página
+    textos = [x["texto"] for x in v["mensagens"]]
+    assert not any("Responda com o número" in x for x in textos)
+    assert any(x.startswith("Mostrei 3 candidatas: ave-sp_a, ") for x in textos)
 
     assert m.cliente.get(f"/api/sessoes/{sessao}").json()["etapa"] == "fim"
     sessao_salva = m.repo.carregar(sessao)
@@ -1213,3 +1219,108 @@ def test_recusa_da_moderacao_com_pergunta_a_espera_diz_como_seguir(montar):
     # a pergunta continua à espera, e a saída oferecida funciona
     v = _msg(m, sessao, "Não reparei").json()
     assert v["etapa"] in ("coleta", "confirmacao")
+
+
+# -- P15: o aviso de escopo com o número da base --------------------------------
+
+
+def test_escopo_diz_quantas_aves_a_busca_conhece(montar):
+    m = montar()
+    assert m.cliente.get("/api/escopo").status_code == 401
+    _entrar(m)
+    r = m.cliente.get("/api/escopo")
+    assert r.status_code == 200
+    esperadas = len(m.banco["species_retrieval_docs"].distinct("species_id", {}))
+    assert r.json() == {"especies": esperadas, "regiao": "Uberlândia (MG)"}
+
+
+def test_pagina_nao_tem_o_numero_de_aves_fixo():
+    from avesrag_assistant.settings import ROOT_DIR
+
+    js = (ROOT_DIR / "src" / "avesrag_assistant" / "web" / "static" / "app.js").read_text()
+    assert "387 aves" not in js and "/api/escopo" in js
+
+
+# -- A5.1: "Pode ser confundido com" ---------------------------------------------------------
+
+
+def test_ficha_traz_as_confusoes_prontas(montar):
+    vizinhas = {
+        "sp_a": [
+            {"species_id": "sp_b", "nome": "ave-b", "diferenca": "é menor", "origem": "gerada"},
+        ]
+    }
+    m = montar(confusoes=vizinhas)
+    _entrar(m)
+    ficha = m.cliente.get("/api/especies/sp_a").json()
+    assert ficha["confusoes"] == [{"species_id": "sp_b", "nome": "ave-b", "diferenca": "é menor"}]
+    assert m.cliente.get("/api/especies/sp_b").json()["confusoes"] == []
+
+
+def test_ficha_sem_confusoes_carregadas(montar):
+    m = montar()
+    _entrar(m)
+    assert m.cliente.get("/api/especies/sp_a").json()["confusoes"] == []
+
+
+def test_guardrail_barra_campo_a_mais_nas_confusoes():
+    from avesrag_assistant.api.guardrails import SaidaInvalida, conferir_especie
+
+    base = {"species_id": "sp_a", "nome": "a", "nome_cientifico": "A a"}
+    ok = {"species_id": "sp_b", "nome": "b", "diferenca": "é menor"}
+    assert conferir_especie({**base, "confusoes": [ok]})
+    with pytest.raises(SaidaInvalida):
+        conferir_especie({**base, "confusoes": [{**ok, "texto_wikiaves": "x"}]})
+
+
+def test_leitor_das_confusoes(tmp_path):
+    from avesrag_assistant.api.config import ConfigInvalida
+    from avesrag_assistant.api.confusoes import carregar_confusoes
+
+    gerado = carregar_confusoes(ROOT_DIR / "config" / "confusoes_geradas.yaml")
+    assert gerado and all(
+        set(v) == {"species_id", "nome", "diferenca"} for lista in gerado.values() for v in lista
+    )
+    arquivo = tmp_path / "c.yaml"
+    arquivo.write_text(
+        "especies:\n  sp_a: []\n  sp_b:\n    - {species_id: sp_a, nome: a, diferenca: é maior}\n",
+        encoding="utf-8",
+    )
+    assert carregar_confusoes(arquivo) == {
+        "sp_b": [{"species_id": "sp_a", "nome": "a", "diferenca": "é maior"}]
+    }
+    arquivo.write_text("especies:\n  sp_b:\n    - {species_id: sp_a, nome: a}\n", encoding="utf-8")
+    with pytest.raises(ConfigInvalida):
+        carregar_confusoes(arquivo)
+    with pytest.raises(ConfigInvalida):
+        carregar_confusoes(tmp_path / "nao_existe.yaml")
+
+
+def test_texto_para_tela_resume_so_a_lista_das_candidatas():
+    from avesrag_assistant.api.visao import texto_para_tela
+    from avesrag_assistant.conversa.estado import CandidataApresentada
+    from avesrag_assistant.conversa.orquestrador import texto_das_candidatas
+
+    def cand(n):
+        return CandidataApresentada.model_construct(
+            species_id=f"sp_{n}",
+            nome=f"ave-{n}",
+            nome_cientifico=f"Ave {n}",
+            nota_final=1.0,
+            bateram=["cores"],
+            conflitaram=[],
+        )
+
+    lista = texto_das_candidatas([cand("a"), cand("b")])
+    assert texto_para_tela(lista) == "Mostrei 2 candidatas: ave-a e ave-b."
+    assert texto_para_tela("O bico era curto?") == "O bico era curto?"
+
+
+def test_rotulos_com_acento_v5():
+    from avesrag_assistant.api.exibicao import exibir
+
+    assert [exibir(v) for v in ("intermediario", "conico", "rigido")] == [
+        "intermediário",
+        "cônico",
+        "rígido",
+    ]

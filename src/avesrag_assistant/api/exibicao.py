@@ -16,9 +16,11 @@ EXIBICAO = {
     "cacando_em_voo": "caçando em voo",
     "cerrado_campo": "cerrado ou campo",
     "chao": "chão",
+    "conico": "cônico",
     "frugivoro": "frugívoro",
     "granivoro": "granívoro",
     "insetivoro": "insetívoro",
+    "intermediario": "intermediário",
     "limicola_sondador": "limícola sondador",
     "mascara": "máscara",
     "mata": "mata fechada",
@@ -29,6 +31,7 @@ EXIBICAO = {
     "parque_jardim": "parque ou jardim",
     "pele_nua": "cabeça ou pescoço sem penas",
     "pasto_plantacao": "pasto ou plantação",
+    "rigido": "rígido",
     "vegetacao_baixa": "vegetação baixa",
 }
 

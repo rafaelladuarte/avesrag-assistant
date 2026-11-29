@@ -1,0 +1,26 @@
+# "Pode ser confundido com" na ficha (A5.1, planos/plano_telas.md §3).
+# Este arquivo é editado à mão. O `avesrag-assistant confusoes` lê os parâmetros e a seção
+# `manual` e grava as vizinhas em `config/confusoes_geradas.yaml`, que é o que a API lê.
+# Rode o comando de novo depois de mudar este arquivo ou de uma sessão de curadoria.
+#
+# Os parâmetros são escolhidos só pela revisão da amostra (reports/confusoes_amostra.tsv),
+# nunca pelos casos de avaliação. Histórico:
+#   1.0 (29/11) os pesos do teste do plano (§1), antes da revisão.
+versao: "1.0"
+
+parametros:
+  tolerancia_tamanho: 0.35   # B entra se o comprimento diferir até 35% do de A
+  peso_vetor: 10.0           # peso da semelhança do vetor da aparência...
+  centro_vetor: 0.8          # ...medida a partir deste cosseno
+  bonus_familia: 0.6
+  bonus_ordem: 0.3
+  nota_minima: 0.0           # abaixo disso, a vizinha não aparece
+  maximo: 2                  # vizinhas por ave, como no template
+  amostra:
+    vistas: 20               # as aves com mais casos de avaliação e sessões
+    sorteadas: 20
+    semente: 20261129
+
+# species_id → as vizinhas escritas à mão (substituem as geradas; [] esconde a seção).
+# A frase da diferença continua vindo do código.
+manual: {}

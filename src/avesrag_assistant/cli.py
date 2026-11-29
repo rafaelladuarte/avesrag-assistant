@@ -1299,6 +1299,130 @@ def revisar_fichas(
     typer.echo(f"arquivo: {destino}")
 
 
+def _especies_e_semelhanca(db):
+    """As fichas da busca, com família e ordem, e o cosseno dos vetores da aparência."""
+    import numpy as np  # só aqui: a API e a Vercel não precisam dele
+    from avesrag_builder.db.collections import SPECIES, SPECIES_RETRIEVAL_DOCS
+
+    from avesrag_assistant.busca.confusoes import Especie
+    from avesrag_assistant.busca.retriever import carregar_universo
+
+    universo = carregar_universo(db)
+    taxonomia = {
+        d["species_id"]: d.get("taxonomia") or {}
+        for d in db[SPECIES].find({}, {"_id": 0, "species_id": 1, "taxonomia": 1})
+    }
+    especies = [
+        Especie(
+            f.species_id,
+            f.nome,
+            taxonomia.get(f.species_id, {}).get("familia"),
+            taxonomia.get(f.species_id, {}).get("ordem"),
+            f.atributos,
+        )
+        for f in universo.values()
+    ]
+    vetores = {
+        d["species_id"]: d["embedding"]
+        for d in db[SPECIES_RETRIEVAL_DOCS].find(
+            {"dominio": "aparencia"}, {"_id": 0, "species_id": 1, "embedding": 1}
+        )
+        if d.get("embedding") and d["species_id"] in universo
+    }
+    ids = sorted(vetores)
+    posicao = {s: i for i, s in enumerate(ids)}
+    matriz = np.array([vetores[s] for s in ids], dtype=float)
+    matriz /= np.linalg.norm(matriz, axis=1, keepdims=True)
+    cossenos = matriz @ matriz.T
+
+    def semelhanca(a: str, b: str) -> float | None:
+        if a not in posicao or b not in posicao:
+            return None
+        return float(cossenos[posicao[a], posicao[b]])
+
+    return especies, semelhanca, len(ids)
+
+
+@app.command(name="confusoes")
+def gerar_confusoes(
+    config_path: Path | None = typer.Option(
+        None, "--config", help="Parâmetros e correções (padrão: config/confusoes.yaml)."
+    ),
+    saida: Path | None = typer.Option(
+        None, "--saida", help="Arquivo gerado (padrão: config/confusoes_geradas.yaml)."
+    ),
+) -> None:
+    """Gera o "Pode ser confundido com" das fichas (A5.1) e a amostra para a revisão."""
+    from datetime import datetime
+
+    import yaml
+
+    from avesrag_assistant.busca import confusoes as cf
+
+    settings = get_settings()
+    try:
+        voc, regras_bico = vocabulario.carregar()
+        ranking = carregar_ranking(settings.CONFIG_DIR / "ranking.yaml")
+        config = cf.carregar_config(config_path or settings.CONFIG_DIR / "confusoes.yaml")
+        casos = carregar_casos(settings.AVALIACAO_DIR / "casos.yaml", voc, regras_bico)
+        especies, semelhanca, com_vetor = _especies_e_semelhanca(get_db())
+    except (
+        VocabularioInvalido,
+        RankingInvalido,
+        CasosInvalidos,
+        cf.ConfusoesInvalidas,
+        FileNotFoundError,
+    ) as e:
+        falhar(str(e), 2)
+    except PyMongoError as e:
+        falhar(f"falha no MongoDB ({settings.MONGODB_URI}): {e}")
+    if not especies:
+        falhar("nenhuma ficha com documento de busca no banco")
+
+    resultado = cf.vizinhas_de_todas(especies, semelhanca, config, ranking, regras_bico)
+    destino = saida or settings.CONFIG_DIR / "confusoes_geradas.yaml"
+    agora = datetime.now().astimezone().isoformat(timespec="seconds")
+    cabecalho = (
+        "# Gerado pelo `avesrag-assistant confusoes` (planos/plano_telas.md §3). Não edite:\n"
+        "# as correções vão em config/confusoes.yaml (seção `manual`), e o comando roda de novo.\n"
+    )
+    corpo = yaml.safe_dump(
+        cf.para_yaml(resultado, config, agora), allow_unicode=True, sort_keys=False, width=100
+    )
+    destino.write_text(cabecalho + corpo, encoding="utf-8")
+
+    # A amostra: as mais vistas nos casos e nas sessões e um sorteio, sem as aves de D a F.
+    vistas: dict[str, int] = {}
+    for caso in casos:
+        vistas[caso.esperada] = vistas.get(caso.esperada, 0) + 1
+    with (settings.AVALIACAO_DIR / "especies_sessoes.csv").open(encoding="utf-8") as f:
+        for linha in csv.DictReader(f):
+            vistas[linha["species_id"]] = vistas.get(linha["species_id"], 0) + 1
+    with (settings.AVALIACAO_DIR / "especie_formulario_v2.csv").open(encoding="utf-8") as f:
+        fora = {linha["species_id"] for linha in csv.DictReader(f)}
+    por_id = {e.species_id: e for e in especies}
+    escolhidas = cf.escolher_amostra(especies, vistas, fora, config.parametros.amostra)
+    amostra = settings.REPORTS_DIR / "confusoes_amostra.tsv"
+    amostra.parent.mkdir(parents=True, exist_ok=True)
+    with amostra.open("w", encoding="utf-8", newline="") as f:
+        escritor = csv.DictWriter(f, fieldnames=cf.COLUNAS_AMOSTRA, delimiter="\t")
+        escritor.writeheader()
+        escritor.writerows(cf.linhas_amostra(escolhidas, resultado, por_id))
+
+    contagem = [len(v) for v in resultado.vizinhas.values()]
+    typer.echo(
+        f"{len(especies)} fichas ({com_vetor} com o vetor da aparência): "
+        + ", ".join(
+            f"{contagem.count(n)} com {n} vizinha(s)"
+            for n in range(config.parametros.maximo, -1, -1)
+        )
+    )
+    for sid, faltam in sorted(resultado.manual_sem_ficha.items()):
+        typer.echo(f"aviso: manual.{sid} cita espécie fora da base: {', '.join(faltam)}", err=True)
+    typer.echo(f"vizinhas: {destino}")
+    typer.echo(f"amostra para a revisão ({len(escolhidas)} aves): {amostra}")
+
+
 @app.command(name="sessoes")
 def relatorio_sessoes() -> None:
     """Relatório das sessões moderadas: acerto, apresentação, posição e perguntas."""
