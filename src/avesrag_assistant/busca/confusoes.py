@@ -10,7 +10,8 @@ A nota de um par (A, B), para B como vizinha de A (§3.1):
 2. **atributos visuais:** os pontos do `pontuar`, com a ficha de A como se fosse a descrição
    (só tamanho, cores, cores por parte, marcas e cauda);
 3. **vetor da aparência:** `peso_vetor × (cosseno − centro_vetor)`;
-4. **parentesco:** `bonus_familia` na mesma família, `bonus_ordem` na mesma ordem.
+4. **parentesco:** só a mesma ordem (`mesma_ordem`), com `bonus_genero` e `bonus_familia`;
+5. **cor e bico:** `peso_cor` × a parte das cores em comum, e `bonus_bico` no mesmo tipo de bico.
 
 Só a H3 (os atributos sozinhos) põe o murucututu ao lado do bem-te-vi; só o vetor põe a
 ariramba-preta ao lado do joão-de-barro. Juntos, com o tamanho como filtro, dão as vizinhas que
@@ -62,10 +63,13 @@ class ConfigAmostra(_Base):
 
 class Parametros(_Base):
     tolerancia_tamanho: float = Field(gt=0)
+    mesma_ordem: bool  # True: a vizinha precisa ser da mesma ordem (a revisão de 29/11)
     peso_vetor: float = Field(ge=0)
     centro_vetor: float = Field(ge=-1, le=1)
+    peso_cor: float = Field(ge=0)  # × a parte das cores que as duas fichas têm em comum (0 a 1)
+    bonus_genero: float = Field(ge=0)
     bonus_familia: float = Field(ge=0)
-    bonus_ordem: float = Field(ge=0)
+    bonus_bico: float = Field(ge=0)  # mesmo `bico_tipo` (o tipo segue a família e a dieta)
     nota_minima: float
     maximo: int = Field(ge=1)
     amostra: ConfigAmostra
@@ -109,6 +113,7 @@ class Especie:
     familia: str | None
     ordem: str | None
     atributos: Atributos
+    genero: str | None = None  # a 1ª palavra do nome científico
 
 
 def observado_da_ficha(atributos: Atributos) -> AtributosObservados:
@@ -125,6 +130,16 @@ def tamanho_compativel(a: Atributos, b: Atributos, tolerancia: float) -> bool:
     return abs(b.comprimento_cm - a.comprimento_cm) <= tolerancia * a.comprimento_cm
 
 
+def cores_da_ave(atributos: Atributos) -> set[str]:
+    """Todas as cores da ficha: as gerais e as de cada parte."""
+    return set(atributos.cores or []) | {p.cor for p in atributos.cores_por_parte or []}
+
+
+def parte_em_comum(a: set[str], b: set[str]) -> float:
+    """Jaccard: 1 com as mesmas cores, 0 sem nenhuma em comum (ou sem dado)."""
+    return len(a & b) / len(a | b) if a and b else 0.0
+
+
 def nota_do_par(
     a: Especie,
     b: Especie,
@@ -134,17 +149,27 @@ def nota_do_par(
     regras_bico: RegrasBico,
     observado: AtributosObservados | None = None,
 ) -> float | None:
-    """A nota de B como vizinha de A; None quando o tamanho tira B da lista."""
+    """A nota de B como vizinha de A; None quando a ordem ou o tamanho tiram B da lista.
+
+    Revisão de 29/11 (plano_telas.md §10.4): fora da ordem, as vizinhas eram quase todas ruins
+    (gavião-peneira ao lado da alma-de-gato); dentro da família, as ruins eram as de outra cor
+    (gavião-peneira ao lado do gavião-carijó). Daí a ordem como filtro, o parentesco e a cor
+    com mais peso."""
+    if p.mesma_ordem and (not a.ordem or a.ordem != b.ordem):
+        return None
     if not tamanho_compativel(a.atributos, b.atributos, p.tolerancia_tamanho):
         return None
     obs = observado or observado_da_ficha(a.atributos)
     nota = sum(d.pontos for d in pontuar(obs, b.atributos, ranking, regras_bico))
     if semelhanca is not None:
         nota += p.peso_vetor * (semelhanca - p.centro_vetor)
+    nota += p.peso_cor * parte_em_comum(cores_da_ave(a.atributos), cores_da_ave(b.atributos))
+    if a.genero and a.genero == b.genero:
+        nota += p.bonus_genero
     if a.familia and a.familia == b.familia:
         nota += p.bonus_familia
-    if a.ordem and a.ordem == b.ordem:
-        nota += p.bonus_ordem
+    if a.atributos.bico_tipo and a.atributos.bico_tipo == b.atributos.bico_tipo:
+        nota += p.bonus_bico
     return nota
 
 
@@ -286,13 +311,14 @@ def _diferenca_lista(
 
 
 def diferencas(a: Atributos, b: Atributos, regras_bico: RegrasBico) -> list[str]:
-    """O que B tem de diferente de A, na ordem do §3.2 do plano."""
+    """O que B tem de diferente de A: primeiro a cor e as marcas, que é o que a pessoa vê (revisão
+    de 29/11, plano_telas.md §10.4); o tamanho e o bico só depois."""
     candidatas = [
-        _diferenca_tamanho(a, b),
-        _diferenca_bico(a, b, regras_bico),
         _diferenca_cor(a, b),
         _diferenca_lista(a.marcas, b.marcas, MARCAS),
         _diferenca_lista(a.cauda, b.cauda, CAUDAS),
+        _diferenca_tamanho(a, b),
+        _diferenca_bico(a, b, regras_bico),
     ]
     return [c for c in candidatas if c]
 

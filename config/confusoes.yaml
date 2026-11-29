@@ -6,14 +6,21 @@
 # Os parâmetros são escolhidos só pela revisão da amostra (reports/confusoes_amostra.tsv),
 # nunca pelos casos de avaliação. Histórico:
 #   1.0 (29/11) os pesos do teste do plano (§1), antes da revisão.
-versao: "1.0"
+#   1.1 (29/11) revisão da usuária (17 vizinhas: 7 boas, 2 com a frase errada, 8 ruins; 6 das 8
+#       ruins de outra família ou ordem, 2 da mesma família mas de outra cor): a ordem vira
+#       filtro, o gênero e a família pesam mais, entram a cor em comum e o tipo de bico
+#       (plano_telas.md §10.4).
+versao: "1.1"
 
 parametros:
   tolerancia_tamanho: 0.35   # B entra se o comprimento diferir até 35% do de A
+  mesma_ordem: true          # fora da ordem, nunca
   peso_vetor: 10.0           # peso da semelhança do vetor da aparência...
   centro_vetor: 0.8          # ...medida a partir deste cosseno
-  bonus_familia: 0.6
-  bonus_ordem: 0.3
+  peso_cor: 2.0              # × a parte das cores em comum (0 a 1)
+  bonus_genero: 1.0
+  bonus_familia: 1.0
+  bonus_bico: 0.5            # mesmo tipo de bico (segue a família e a dieta)
   nota_minima: 0.0           # abaixo disso, a vizinha não aparece
   maximo: 2                  # vizinhas por ave, como no template
   amostra:
@@ -23,4 +30,6 @@ parametros:
 
 # species_id → as vizinhas escritas à mão (substituem as geradas; [] esconde a seção).
 # A frase da diferença continua vindo do código.
-manual: {}
+manual:
+  # saí-azul: o tiziu (preto) saía como 2ª vizinha (revisão de 29/11); fica só a saí-andorinha.
+  sp_dacnis_cayana: [sp_tersina_viridis]

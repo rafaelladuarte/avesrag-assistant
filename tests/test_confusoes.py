@@ -24,8 +24,8 @@ def regras(vocab_regras):
     return vocab_regras[1]
 
 
-def _esp(sid, familia="Fam", ordem="Ord", **atributos):
-    return cf.Especie(sid, sid.removeprefix("sp_"), familia, ordem, Atributos(**atributos))
+def _esp(sid, familia="Fam", ordem="Ord", genero=None, **atributos):
+    return cf.Especie(sid, sid.removeprefix("sp_"), familia, ordem, Atributos(**atributos), genero)
 
 
 def _sem_vetor(a, b):
@@ -100,9 +100,9 @@ def test_cor_em_comum_na_parte_nao_e_diferenca(regras):
 
 
 def test_sem_repetir_o_tem(regras):
-    a = Atributos(bico={"espessura": "fino"}, marcas=["sobrancelha"])
-    b = Atributos(bico={"espessura": "intermediario"}, marcas=["sobrancelha", "topete"])
-    assert cf.frase(a, b, regras) == "tem o bico mais grosso e topete"
+    a = Atributos(bico={"espessura": "fino"}, marcas=["sobrancelha"], cauda=["curta"])
+    b = Atributos(bico={"espessura": "intermediario"}, marcas=["topete"], cauda=["longa"])
+    assert cf.frase(a, b, regras) == "tem topete e a cauda longa"
 
 
 def test_marca_so_quando_a_ficha_de_a_diz_as_marcas(regras):
@@ -119,7 +119,8 @@ def test_no_maximo_duas_diferencas(regras):
         comprimento_cm=30, bico={"comprimento": "longo"}, marcas=["topete"], cauda=["longa"]
     )
     assert len(cf.diferencas(a, b, regras)) == 4
-    assert cf.frase(a, b, regras) == "é bem maior e tem o bico bem mais longo"
+    # a cor e as marcas vêm antes do tamanho e do bico (revisão de 29/11)
+    assert cf.frase(a, b, regras) == "tem topete e a cauda longa"
 
 
 # -- a nota e as vizinhas ----------------------------------------------------------------------
@@ -134,15 +135,34 @@ def test_tamanho_muito_diferente_fica_fora(config, ranking, regras):
     assert cf.nota_do_par(a, sem_medida, None, p, ranking, regras) is not None
 
 
-def test_parentesco_e_vetor_sobem_a_nota(config, ranking, regras):
+def test_outra_ordem_nunca_entra(config, ranking, regras):
     p = config.parametros
     a = _esp("sp_a", familia="F1", ordem="O1", cores=["preto"])
-    mesma_familia = _esp("sp_b", familia="F1", ordem="O1", cores=["preto"])
     outra_ordem = _esp("sp_c", familia="F2", ordem="O2", cores=["preto"])
-    n_familia = cf.nota_do_par(a, mesma_familia, None, p, ranking, regras)
-    n_outra = cf.nota_do_par(a, outra_ordem, None, p, ranking, regras)
-    assert n_familia == pytest.approx(n_outra + p.bonus_familia + p.bonus_ordem)
-    n_vetor = cf.nota_do_par(a, outra_ordem, p.centro_vetor + 0.1, p, ranking, regras)
+    sem_ordem = _esp("sp_d", familia="F1", ordem=None, cores=["preto"])
+    assert cf.nota_do_par(a, outra_ordem, 0.99, p, ranking, regras) is None
+    assert cf.nota_do_par(a, sem_ordem, 0.99, p, ranking, regras) is None
+    solto = p.model_copy(update={"mesma_ordem": False})
+    assert cf.nota_do_par(a, outra_ordem, None, solto, ranking, regras) is not None
+
+
+def test_genero_familia_cor_bico_e_vetor_sobem_a_nota(config, ranking, regras):
+    p = config.parametros.model_copy(update={"peso_cor": 2.0, "bonus_bico": 0.5})
+    a = _esp("sp_a", familia="F1", genero="G1", cores=["preto", "branco"], bico_tipo="generalista")
+    mesmo_genero = _esp("sp_b", familia="F1", genero="G1", cores=["verde"])
+    outra_familia = _esp("sp_c", familia="F2", genero="G2", cores=["verde"])
+    n_genero = cf.nota_do_par(a, mesmo_genero, None, p, ranking, regras)
+    n_outra = cf.nota_do_par(a, outra_familia, None, p, ranking, regras)
+    assert n_genero == pytest.approx(n_outra + p.bonus_genero + p.bonus_familia)
+    meia_cor = _esp("sp_d", familia="F2", genero="G2", cores=["preto", "verde"])
+    n_cor = cf.nota_do_par(a, meia_cor, None, p, ranking, regras)
+    pontos_cor = cf.nota_do_par(
+        a, meia_cor, None, p.model_copy(update={"peso_cor": 0.0}), ranking, regras
+    )
+    assert n_cor == pytest.approx(pontos_cor + 2.0 / 3)  # 1 cor em comum de 3
+    bico = _esp("sp_e", familia="F2", genero="G2", cores=["verde"], bico_tipo="generalista")
+    assert cf.nota_do_par(a, bico, None, p, ranking, regras) == pytest.approx(n_outra + 0.5)
+    n_vetor = cf.nota_do_par(a, outra_familia, p.centro_vetor + 0.1, p, ranking, regras)
     assert n_vetor == pytest.approx(n_outra + p.peso_vetor * 0.1)
 
 

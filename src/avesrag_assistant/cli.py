@@ -1319,6 +1319,7 @@ def _especies_e_semelhanca(db):
             taxonomia.get(f.species_id, {}).get("familia"),
             taxonomia.get(f.species_id, {}).get("ordem"),
             f.atributos,
+            f.nome_cientifico.split()[0],
         )
         for f in universo.values()
     ]
