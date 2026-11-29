@@ -119,7 +119,12 @@ def test_sessao_moderada_ate_revelar(servidor):
     assert "acertou" in saida[0]
 
     # A tabela de todas as sessões foi regravada a cada mensagem.
-    tsv = list(csv.DictReader((diretorio.parent / "sessoes_moderadas.tsv").open(), delimiter="\t"))
+    tsv = list(
+        csv.DictReader(
+            (diretorio.parent / "sessoes_moderadas" / "sessoes_moderadas.tsv").open(),
+            delimiter="\t",
+        )
+    )
     assert len(tsv) == 1
     assert (tsv[0]["ave"], tsv[0]["resultado"], tsv[0]["apresentada"]) == ("A1", "acertou", "sim")
     assert tsv[0]["descricao"] == "uma ave pequena"

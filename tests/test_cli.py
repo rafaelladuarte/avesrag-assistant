@@ -160,7 +160,7 @@ def test_avaliar(avaliacao_falsa):
     assert intervalos and all("top3" in linha for linha in intervalos)
     assert len(linhas) - len(intervalos) == 2 + 5 * 4 + 2  # 5 modos × 4 grupos
     assert "inalcançáveis (sem documento de busca): c003 sp_incompleta" in resultado.output
-    assert (tmp_path / "reports" / "avaliacao.tsv").exists()
+    assert (tmp_path / "reports" / "avaliacao" / "avaliacao.tsv").exists()
     assert len(embedder.textos) == 3
 
     de_novo = runner.invoke(app, ["avaliar", "--uso", "teste", "--modo", "vetor"])
@@ -249,7 +249,7 @@ def test_simular(avaliacao_falsa):
     linhas = resultado.output.splitlines()
     assert linhas[0].startswith("2 casos alcançáveis · ranking 1.5 · conversa 1.0 · modo hibrido")
     assert linhas[1].split()[:3] == ["grupo", "n", "perguntas"]
-    assert (tmp_path / "reports" / "simulacao.tsv").exists()
+    assert (tmp_path / "reports" / "simulacao" / "simulacao.tsv").exists()
 
 
 def test_simular_uso_invalido(avaliacao_falsa):

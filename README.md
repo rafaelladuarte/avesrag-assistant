@@ -84,9 +84,9 @@ poetry run avesrag-assistant sortear-aves   # as aves e as fotos das sessões (j
 ```
 
 - `buscar` mostra as candidatas com a nota final, a nota da busca, os pontos, o bônus de sugestão e o que bateu, conflitou ou falta na ficha. Modos: `vetor`, `filtros_duros`, `reordenado`, `hibrido` (o padrão, o da conversa) e `degradado`.
-- `avaliar` mostra top 1, top 3, top 10 e a posição mediana da espécie esperada por modo e grava o detalhe por caso em `reports/avaliacao.tsv` (use `--tsv` nas execuções parciais).
+- `avaliar` mostra top 1, top 3, top 10 e a posição mediana da espécie esperada por modo e grava o detalhe por caso em `reports/avaliacao/avaliacao.tsv` (use `--tsv` nas execuções parciais).
 - `simular` mede as perguntas com um usuário que responde pela ficha da espécie certa, com ou sem erros na proporção medida nos formulários.
-- `conversar` e `moderar` guardam cada sessão em `reports/sessoes/<id>.json`; as sessões moderadas também em `reports/sessoes_moderadas.tsv`.
+- `conversar` e `moderar` guardam cada sessão em `reports/sessoes/<id>.json`; as sessões moderadas também em `reports/sessoes_moderadas/sessoes_moderadas.tsv`.
 - Os embeddings e as respostas do LLM ficam em cache (`reports/cache_embeddings.json`, `reports/cache_llm.json`): rodar de novo não chama a API.
 
 ## Resultados (calibração, 24/11)

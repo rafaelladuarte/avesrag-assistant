@@ -11,7 +11,7 @@ Só a biblioteca padrão (`http.server`): a API de verdade, com FastAPI, é do
 Assistant 4. O servidor escuta só em 127.0.0.1 por padrão, atende uma mensagem
 por vez (as chamadas ao LLM levam alguns segundos e há uma pessoa só) e grava o
 estado de cada sessão em `reports/sessoes/<id>.json`, como o `conversar`, e
-regrava o resumo de todas em `reports/sessoes_moderadas.tsv` (uma linha por
+regrava o resumo de todas em `reports/sessoes_moderadas/sessoes_moderadas.tsv` (uma linha por
 sessão, com a conversa) depois de cada mensagem.
 """
 

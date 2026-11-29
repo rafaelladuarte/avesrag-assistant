@@ -6,7 +6,7 @@ se ela chegou a ser apresentada, a posição dela nas 10 primeiras da primeira e
 da última busca e quantas perguntas foram feitas.
 
 `gravar_tsv` junta todas as sessões moderadas num arquivo só
-(`reports/sessoes_moderadas.tsv`, uma linha por sessão, com a conversa), que a
+(`reports/sessoes_moderadas/sessoes_moderadas.tsv`, uma linha por sessão, com a conversa), que a
 página regrava depois de cada mensagem e o comando `sessoes` também grava.
 """
 
@@ -155,7 +155,7 @@ def linhas_do_teste(
     return saida
 
 
-ARQUIVO_TSV = "sessoes_moderadas.tsv"
+ARQUIVO_TSV = "sessoes_moderadas/sessoes_moderadas.tsv"
 COLUNAS_TSV = [
     "sessao",
     "criada_em",

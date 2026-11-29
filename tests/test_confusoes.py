@@ -213,3 +213,41 @@ def test_amostra_sem_as_aves_do_teste_e_repetivel(config):
     assert escolha[:2] == [("sp_00", "vista"), ("sp_02", "vista")]
     assert len(escolha) == 7 and "sp_01" not in {s for s, _ in escolha}
     assert escolha == cf.escolher_amostra(especies, vistas, {"sp_01"}, amostra)
+
+
+def test_cor_parte_a_parte_conta_a_maioria():
+    # o príncipe (barriga vermelha) e a maria-ferrugem (barriga marrom): a parte discorda
+    principe = Atributos(cores_por_parte=[{"parte": "barriga", "cor": "vermelho"}])
+    ferrugem = Atributos(
+        cores_por_parte=[
+            {"parte": "barriga", "cor": "marrom"},
+            {"parte": "bico", "cor": "preto"},  # o bico fica de fora
+        ]
+    )
+    assert cf.partes_que_batem(principe, ferrugem) == 0.0
+    a = Atributos(
+        cores_por_parte=[
+            {"parte": "barriga", "cor": "branco"},
+            {"parte": "dorso", "cor": "cinza"},
+            {"parte": "asas", "cor": "preto"},
+        ]
+    )
+    b = Atributos(
+        cores_por_parte=[
+            {"parte": "barriga", "cor": "branco"},
+            {"parte": "dorso", "cor": "branco"},
+            {"parte": "asas", "cor": "preto"},
+        ]
+    )
+    assert cf.partes_que_batem(a, b) == pytest.approx(2 / 3)
+    assert cf.partes_que_batem(Atributos(cores=["preto"]), b) is None
+
+
+def test_cor_do_bico_nao_repete_o_bico(regras):
+    a = Atributos(
+        cores_por_parte=[{"parte": "bico", "cor": "preto"}], bico={"comprimento": "medio"}
+    )
+    b = Atributos(
+        cores_por_parte=[{"parte": "bico", "cor": "cinza"}], bico={"comprimento": "curto"}
+    )
+    assert cf.frase(a, b, regras) == "tem o bico cinza"

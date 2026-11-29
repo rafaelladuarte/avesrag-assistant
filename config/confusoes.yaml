@@ -10,7 +10,12 @@
 #       ruins de outra família ou ordem, 2 da mesma família mas de outra cor): a ordem vira
 #       filtro, o gênero e a família pesam mais, entram a cor em comum e o tipo de bico
 #       (plano_telas.md §10.4).
-versao: "1.1"
+#   1.2 (29/11) 2ª revisão (27 linhas; as ruins eram de cor: o príncipe, vermelho, ao lado da
+#       maria-ferrugem; o arapaçu-escamoso ao lado da freirinha): a cor parte a parte
+#       (`peso_partes`) e a nota mínima 2,5, que tira a vizinha das aves sem parente parecido
+#       na base. Medido nas 34 avaliadas das duas revisões: boas mantidas 13 de 14 (antes 14),
+#       ruins que ficam 3 de 20 (antes 12). Ajustado nessas avaliações: a 3ª amostra confere.
+versao: "1.2"
 
 parametros:
   tolerancia_tamanho: 0.35   # B entra se o comprimento diferir até 35% do de A
@@ -18,10 +23,11 @@ parametros:
   peso_vetor: 10.0           # peso da semelhança do vetor da aparência...
   centro_vetor: 0.8          # ...medida a partir deste cosseno
   peso_cor: 2.0              # × a parte das cores em comum (0 a 1)
+  peso_partes: 1.0           # × (partes do corpo com a mesma cor / partes comparadas − ½)
   bonus_genero: 1.0
   bonus_familia: 1.0
   bonus_bico: 0.5            # mesmo tipo de bico (segue a família e a dieta)
-  nota_minima: 0.0           # abaixo disso, a vizinha não aparece
+  nota_minima: 2.5           # abaixo disso, a vizinha não aparece
   maximo: 2                  # vizinhas por ave, como no template
   amostra:
     vistas: 20               # as aves com mais casos de avaliação e sessões

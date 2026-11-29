@@ -11,7 +11,8 @@ A nota de um par (A, B), para B como vizinha de A (§3.1):
    (só tamanho, cores, cores por parte, marcas e cauda);
 3. **vetor da aparência:** `peso_vetor × (cosseno − centro_vetor)`;
 4. **parentesco:** só a mesma ordem (`mesma_ordem`), com `bonus_genero` e `bonus_familia`;
-5. **cor e bico:** `peso_cor` × a parte das cores em comum, e `bonus_bico` no mesmo tipo de bico.
+5. **cor e bico:** `peso_cor` × a parte das cores em comum, `peso_partes` pela cor parte a parte
+   (cabeça, peito, barriga, dorso...) e `bonus_bico` no mesmo tipo de bico.
 
 Só a H3 (os atributos sozinhos) põe o murucututu ao lado do bem-te-vi; só o vetor põe a
 ariramba-preta ao lado do joão-de-barro. Juntos, com o tamanho como filtro, dão as vizinhas que
@@ -67,6 +68,7 @@ class Parametros(_Base):
     peso_vetor: float = Field(ge=0)
     centro_vetor: float = Field(ge=-1, le=1)
     peso_cor: float = Field(ge=0)  # × a parte das cores que as duas fichas têm em comum (0 a 1)
+    peso_partes: float = Field(ge=0)  # × (partes do corpo com a mesma cor / partes comparadas − ½)
     bonus_genero: float = Field(ge=0)
     bonus_familia: float = Field(ge=0)
     bonus_bico: float = Field(ge=0)  # mesmo `bico_tipo` (o tipo segue a família e a dieta)
@@ -140,6 +142,32 @@ def parte_em_comum(a: set[str], b: set[str]) -> float:
     return len(a & b) / len(a | b) if a and b else 0.0
 
 
+# As partes grandes, que a pessoa vê de longe; olho, bico e pernas ficam de fora.
+PARTES_DO_CORPO = ("cabeca", "garganta", "peito", "barriga", "dorso", "asas", "cauda")
+
+
+def cores_por_parte_do_corpo(atributos: Atributos) -> dict[str, set[str]]:
+    saida: dict[str, set[str]] = {}
+    for item in atributos.cores_por_parte or []:
+        if item.parte in PARTES_DO_CORPO:
+            saida.setdefault(item.parte, set()).add(item.cor)
+    return saida
+
+
+def partes_que_batem(a: Atributos, b: Atributos) -> float | None:
+    """Das partes do corpo que as duas fichas descrevem, a fração com alguma cor em comum.
+
+    O campo `cores` lista todas as cores da ave, sem dizer qual predomina: a maria-ferrugem tem
+    "vermelho" e parecia o príncipe, que tem a barriga vermelha (a dela é marrom). A comparação
+    por parte pega isso; é a maioria que conta, porque aves que se confundem costumam diferir em
+    uma parte (o dorso da garça-moura e o da garça-branca-grande). None: nenhuma parte em comum."""
+    pa, pb = cores_por_parte_do_corpo(a), cores_por_parte_do_corpo(b)
+    comuns = pa.keys() & pb.keys()
+    if not comuns:
+        return None
+    return sum(1 for parte in comuns if pa[parte] & pb[parte]) / len(comuns)
+
+
 def nota_do_par(
     a: Especie,
     b: Especie,
@@ -164,6 +192,9 @@ def nota_do_par(
     if semelhanca is not None:
         nota += p.peso_vetor * (semelhanca - p.centro_vetor)
     nota += p.peso_cor * parte_em_comum(cores_da_ave(a.atributos), cores_da_ave(b.atributos))
+    fracao = partes_que_batem(a.atributos, b.atributos)
+    if fracao is not None:
+        nota += p.peso_partes * (fracao - 0.5)
     if a.genero and a.genero == b.genero:
         nota += p.bonus_genero
     if a.familia and a.familia == b.familia:
@@ -313,12 +344,14 @@ def _diferenca_lista(
 def diferencas(a: Atributos, b: Atributos, regras_bico: RegrasBico) -> list[str]:
     """O que B tem de diferente de A: primeiro a cor e as marcas, que é o que a pessoa vê (revisão
     de 29/11, plano_telas.md §10.4); o tamanho e o bico só depois."""
+    cor = _diferenca_cor(a, b)
     candidatas = [
-        _diferenca_cor(a, b),
+        cor,
         _diferenca_lista(a.marcas, b.marcas, MARCAS),
         _diferenca_lista(a.cauda, b.cauda, CAUDAS),
         _diferenca_tamanho(a, b),
-        _diferenca_bico(a, b, regras_bico),
+        # sem "tem o bico cinza e o bico mais curto": a cor do bico já fala dele
+        None if cor and cor.startswith("tem o bico ") else _diferenca_bico(a, b, regras_bico),
     ]
     return [c for c in candidatas if c]
 

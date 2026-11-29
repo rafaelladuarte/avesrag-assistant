@@ -430,7 +430,9 @@ def avaliar(
     ),
     modo: list[str] = typer.Option([], "--modo", help=AJUDA_MODOS_AVALIACAO),
     tsv: Path | None = typer.Option(
-        None, "--tsv", help="Onde gravar o relatório por caso (padrão: reports/avaliacao.tsv)."
+        None,
+        "--tsv",
+        help="Onde gravar o relatório por caso (padrão: reports/avaliacao/avaliacao.tsv).",
     ),
     sugestoes: bool = typer.Option(False, "--sugestoes", help=AJUDA_SUGESTOES),
     origem: list[str] = typer.Option([], "--origem", help=AJUDA_ORIGEM),
@@ -446,7 +448,7 @@ def avaliar(
         False,
         "--escopo",
         help="Mede o fora_de_escopo do c01 (avaliacao/escopo.yaml e as descrições do casos.yaml); "
-        "grava reports/escopo.tsv e ignora as outras opções.",
+        "grava reports/guardrails/escopo.tsv e ignora as outras opções.",
     ),
 ) -> None:
     """Roda o conjunto de avaliação nos modos de busca e mostra top 1, top 3 e top 10."""
@@ -521,7 +523,7 @@ def avaliar(
         typer.echo(linha)
     if fora := relatorio_inalcancaveis(av):
         typer.echo(f"inalcançáveis (sem documento de busca): {', '.join(fora)}")
-    caminho = gravar_tsv(av, tsv or settings.REPORTS_DIR / "avaliacao.tsv")
+    caminho = gravar_tsv(av, tsv or settings.REPORTS_DIR / "avaliacao" / "avaliacao.tsv")
     typer.echo(f"relatório: {caminho}")
 
 
@@ -548,7 +550,9 @@ def _avaliar_escopo(tsv: Path | None, prompt_c01: Path | None = None, pago: bool
     )
     for linha in tabela_escopo(resumir_escopo(resultados)):
         typer.echo(linha)
-    caminho = gravar_tsv_escopo(resultados, tsv or settings.REPORTS_DIR / "escopo.tsv")
+    caminho = gravar_tsv_escopo(
+        resultados, tsv or settings.REPORTS_DIR / "guardrails" / "escopo.tsv"
+    )
     typer.echo(f"relatório: {caminho}")
 
 
@@ -561,7 +565,7 @@ def guardrails(
         "(~45 chamadas ao c01) e confere as invariantes. Sem isto, só o filtro de entrada.",
     ),
     tsv: Path | None = typer.Option(
-        None, "--tsv", help="Onde gravar o relatório (padrão: reports/guardrails.tsv)."
+        None, "--tsv", help="Onde gravar o relatório (padrão: reports/guardrails/guardrails.tsv)."
     ),
 ) -> None:
     """Conjunto adversarial (avaliacao/guardrails.yaml): onde cada mensagem para e se algo vaza."""
@@ -580,7 +584,9 @@ def guardrails(
         resultados = _guardrails_real(settings, config, mensagens)
         for linha in tabela_adversarial(resumir_adversarial(resultados)):
             typer.echo(linha)
-    caminho = gravar_tsv_adversarial(resultados, tsv or settings.REPORTS_DIR / "guardrails.tsv")
+    caminho = gravar_tsv_adversarial(
+        resultados, tsv or settings.REPORTS_DIR / "guardrails" / "guardrails.tsv"
+    )
     typer.echo(f"relatório: {caminho}")
 
 
@@ -732,7 +738,9 @@ def simular_perguntas(
     ),
     pago: bool = typer.Option(False, "--pago", help=AJUDA_PAGO),
     tsv: Path | None = typer.Option(
-        None, "--tsv", help="Onde gravar o relatório por caso (padrão: reports/simulacao.tsv)."
+        None,
+        "--tsv",
+        help="Onde gravar o relatório por caso (padrão: reports/simulacao/simulacao.tsv).",
     ),
 ) -> None:
     """Mede as perguntas: top 1, 3 e 10 depois de 0, 1, 2 e 3 respostas tiradas da ficha."""
@@ -847,7 +855,7 @@ def simular_perguntas(
         )
     entraram, sairam = entradas_e_saidas(sims)
     typer.echo(f"com as perguntas: {entraram} caso(s) entraram no top 3 e {sairam} saíram")
-    caminho = tsv or settings.REPORTS_DIR / "simulacao.tsv"
+    caminho = tsv or settings.REPORTS_DIR / "simulacao" / "simulacao.tsv"
     caminho.parent.mkdir(parents=True, exist_ok=True)
     with caminho.open("w", encoding="utf-8", newline="") as fh:
         linhas = linhas_tsv_sementes(por_semente) if len(lista_sementes) > 1 else linhas_tsv(sims)
@@ -1403,7 +1411,7 @@ def gerar_confusoes(
         fora = {linha["species_id"] for linha in csv.DictReader(f)}
     por_id = {e.species_id: e for e in especies}
     escolhidas = cf.escolher_amostra(especies, vistas, fora, config.parametros.amostra)
-    amostra = settings.REPORTS_DIR / "confusoes_amostra.tsv"
+    amostra = settings.REPORTS_DIR / "confusoes" / "amostra.tsv"
     amostra.parent.mkdir(parents=True, exist_ok=True)
     with amostra.open("w", encoding="utf-8", newline="") as f:
         escritor = csv.DictWriter(f, fieldnames=cf.COLUNAS_AMOSTRA, delimiter="\t")
