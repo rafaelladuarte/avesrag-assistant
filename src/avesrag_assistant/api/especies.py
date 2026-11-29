@@ -87,9 +87,8 @@ def _ficha(doc: dict[str, Any]) -> list[dict[str, str]]:
         itens.append({"rotulo": "Ordem", "valor": taxonomia["ordem"]})
     if atributos.get("ambiente"):
         itens.append({"rotulo": "Ambiente", "valor": _lista(atributos["ambiente"])})
-    biomas = (doc.get("ocorrencia") or {}).get("biomas")
-    if biomas:
-        itens.append({"rotulo": "Biomas", "valor": _lista(biomas)})
+    # Sem "Biomas" (29/11): `ocorrencia.biomas` vem do eBird de Uberlândia e dizia "Cerrado" para
+    # as 433 espécies, o bioma da cidade e não onde a espécie ocorre. Volta com o mapa (A5.4).
     if doc.get("iucn"):
         itens.append({"rotulo": "Conservação", "valor": exibir_iucn(doc["iucn"])})
     return itens
@@ -144,7 +143,6 @@ def ficha_publica(
             "descricao": 1,
             "comportamento": 1,
             "voz": 1,
-            "ocorrencia.biomas": 1,
             "midia": 1,
         },
     )

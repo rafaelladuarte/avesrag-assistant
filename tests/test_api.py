@@ -1332,3 +1332,12 @@ def test_rotulos_com_acento_v5():
         "cônico",
         "rígido",
     ]
+
+
+def test_ficha_nao_mostra_biomas_do_piloto(montar):
+    """29/11: os biomas vinham do eBird de Uberlândia ("Cerrado" para todas); voltam com o A5.4."""
+    m = montar()
+    m.banco["species"].docs[0]["ocorrencia"] = {"biomas": ["Cerrado"], "n_municipios": 1}
+    _entrar(m)
+    ficha = m.cliente.get("/api/especies/sp_a").json()
+    assert all(i["rotulo"] != "Biomas" for i in ficha["ficha"])
