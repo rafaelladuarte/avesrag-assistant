@@ -1,11 +1,12 @@
 # Limites e textos da API do beta fechado (plano_assistant4.md §4).
 # Mudou um valor: suba a versão e anote o motivo no histórico.
-versao: "1.4"
+versao: "1.5"
 historico:
   - "1.0 (25/11/2026): valores iniciais do plano; ajustar com o uso do beta."
   - "1.1 (27/11/2026): padrões de injeção na entrada (P3a, texto `injecao`) e moderação que falha fechada (P3d, texto `moderacao_indisponivel`)."
   - "1.3 (28/11/2026): pausa do beta (`pausa`, texto `beta_pausado`): `avesrag-assistant pausa ligar` derruba o uso sem redeploy."
   - "1.4 (28/11/2026): texto `moderacao_pergunta` (Q10): se a moderação barra a resposta a uma pergunta à espera, a recusa oferece \"Não reparei\" ou outras palavras, para a conversa não travar."
+  - "1.5 (29/11/2026): `exibir_confusoes` (A5.1), desligado: o \"Pode ser confundido com\" volta depois do ciclo 3b (plumagem por sexo e Wikipedia)."
   - "1.2 (28/11/2026): conferência do texto livre do LLM na saída (P3c, `guardrails.saida`): tamanho, nome de ave, marcação, trecho do system prompt e tema da pergunta do c02."
 
 limites:
@@ -69,6 +70,12 @@ sessoes:
 # São resumos de texto de terceiros. A P5 foi liberada pela usuária em 27/11/2026 (pode ficar ligada);
 # continuam valendo a A11 (nada do texto bruto) e a B8 (nada da foto do WikiAves).
 exibir_textos_gerados: true
+
+# Mostra, na ficha, o "Pode ser confundido com" (A5.1, config/confusoes_geradas.yaml).
+# Desligado em 29/11/2026 por decisão da usuária: nas três revisões da amostra, 8 de 38 vizinhas
+# ficaram ruins (21%, contra o critério de 1 em 10), e o limite está no dado (as cores de macho e
+# fêmea misturadas; plano_telas.md §10.6). Ligar depois do ciclo 3b, com a amostra revista.
+exibir_confusoes: false
 
 tempo_limite_segundos: 60       # uma mensagem; passando disso a pessoa vê o erro e tenta de novo
 

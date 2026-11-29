@@ -1250,11 +1250,19 @@ def test_ficha_traz_as_confusoes_prontas(montar):
             {"species_id": "sp_b", "nome": "ave-b", "diferenca": "é menor", "origem": "gerada"},
         ]
     }
-    m = montar(confusoes=vizinhas)
+    m = montar(confusoes=vizinhas, exibir_confusoes="true")
     _entrar(m)
     ficha = m.cliente.get("/api/especies/sp_a").json()
     assert ficha["confusoes"] == [{"species_id": "sp_b", "nome": "ave-b", "diferenca": "é menor"}]
     assert m.cliente.get("/api/especies/sp_b").json()["confusoes"] == []
+
+
+def test_confusoes_desligadas_na_configuracao_de_producao(montar):
+    """29/11: a seção fica desligada até o ciclo 3b (plano_telas.md §10.6)."""
+    vizinhas = {"sp_a": [{"species_id": "sp_b", "nome": "ave-b", "diferenca": "é menor"}]}
+    m = montar(confusoes=vizinhas)
+    _entrar(m)
+    assert m.cliente.get("/api/especies/sp_a").json()["confusoes"] == []
 
 
 def test_ficha_sem_confusoes_carregadas(montar):

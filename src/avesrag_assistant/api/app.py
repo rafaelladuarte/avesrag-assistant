@@ -449,7 +449,7 @@ def criar_app(
             servicos.db,
             species_id,
             config.exibir_textos_gerados,
-            (confusoes or {}).get(species_id, ()),
+            (confusoes or {}).get(species_id, ()) if config.exibir_confusoes else (),
         )
         if ficha is None:
             raise ErroApi(404, textos.especie_nao_encontrada)

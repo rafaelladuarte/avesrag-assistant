@@ -98,6 +98,7 @@ class ConfigApi(_Base):
     sessoes: ConfigSessoes
     pausa: ConfigPausa = Field(default_factory=ConfigPausa)
     exibir_textos_gerados: bool = True
+    exibir_confusoes: bool = False
     tempo_limite_segundos: float = Field(gt=0)
     textos: Textos
 
