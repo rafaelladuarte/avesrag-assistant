@@ -126,10 +126,9 @@ Opcional, no fim do formulário: **Você observa aves com frequência?** (Nunca 
 
 ### T3.4: foto 4 (gabarito, não mostrar: tuju, *Lurocalis semitorquatus*, pouco conhecida)
 
-- Opção 1: [página](https://www.inaturalist.org/photos/240692552) · [arquivo](https://inaturalist-open-data.s3.amazonaws.com/photos/240692552/large.jpg)
-  - Crédito: Foto: Fernando Sessegolo · CC0 1.0 · iNaturalist · https://www.inaturalist.org/photos/240692552
-- Opção 2: [página](https://www.inaturalist.org/photos/246152375) · [arquivo](https://inaturalist-open-data.s3.amazonaws.com/photos/246152375/large.jpg)
-  - Crédito: Foto: NINA WENÓLI · CC0 1.0 · iNaturalist · https://www.inaturalist.org/photos/246152375
+- **Escolhida (29/11):** [página](https://www.inaturalist.org/photos/252398673) · [arquivo](https://inaturalist-open-data.s3.amazonaws.com/photos/252398673/large.jpeg)
+  - Crédito: Foto: Ericson Cernawsky Igual · CC BY-SA 4.0 · iNaturalist · https://www.inaturalist.org/photos/252398673
+  - As duas opções sorteadas não serviam (ave noturna, fotos escuras); esta veio das outras fotos do Brasil no `raw_inaturalist`, sem a do cartão da ficha. No CSV, ela ocupa as colunas `foto_*`, com `revisao: opção 1`.
 
 ### T3.5: foto 5 (gabarito, não mostrar: macuru, *Nonnula rubecula*, pouco conhecida)
 
