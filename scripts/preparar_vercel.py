@@ -152,7 +152,8 @@ def preparar(saida: Path) -> list[str]:
         destino.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(origem, destino)
     _copiar(RAIZ / "config", saida / "config")
-    for nome in ("vocabulario.yaml", "regras_bico.yaml"):  # só os dados que o assistant lê
+    # só os dados que o assistant lê (o ocorrencia.yaml dá a legenda do mapa da ficha)
+    for nome in ("vocabulario.yaml", "regras_bico.yaml", "ocorrencia.yaml"):
         destino = saida / "builder" / "config"
         destino.mkdir(parents=True, exist_ok=True)
         shutil.copy2(BUILDER / "config" / nome, destino / nome)

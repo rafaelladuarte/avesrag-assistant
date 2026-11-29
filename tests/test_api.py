@@ -94,6 +94,7 @@ def montar(tmp_path, vocab_regras):
         pausa=None,
         metricas=None,
         confusoes=None,
+        legenda_ocorrencia=(),
         **limites,
     ):
         banco = _banco()
@@ -146,6 +147,7 @@ def montar(tmp_path, vocab_regras):
             pausa=pausa,
             metricas=metricas,
             confusoes=confusoes,
+            legenda_ocorrencia=legenda_ocorrencia,
             curadoria=Curadoria(
                 banco,
                 vocab_regras[0],
@@ -1334,10 +1336,84 @@ def test_rotulos_com_acento_v5():
     ]
 
 
-def test_ficha_nao_mostra_biomas_do_piloto(montar):
-    """29/11: os biomas vinham do eBird de Uberlândia ("Cerrado" para todas); voltam com o A5.4."""
-    m = montar()
-    m.banco["species"].docs[0]["ocorrencia"] = {"biomas": ["Cerrado"], "n_municipios": 1}
+LEGENDA = [
+    {"chave": "comum", "rotulo": "Comum", "descricao": "em 30% das listas ou mais"},
+    {"chave": "rara", "rotulo": "Rara", "descricao": "em menos de 30% das listas"},
+    {"chave": "sem_registro", "rotulo": "Sem registro", "descricao": "nenhuma lista com a ave"},
+    {"chave": "sem_dados", "rotulo": "Dados insuficientes", "descricao": "menos de 50 listas"},
+]
+OCORRENCIA = {
+    "biomas": ["Cerrado", "Mata Atlântica"],
+    "n_municipios": 2,
+    "brasil": {"listas": 90, "total": 400},
+    "regioes": {
+        "310053": {"listas": 80, "total": 100, "frequencia": 0.8, "faixa": "comum"},
+        "520001": {"listas": 0, "total": 300, "frequencia": 0.0, "faixa": "sem_registro"},
+        "130001": {"listas": 10, "total": 10, "frequencia": 1.0, "faixa": "sem_dados"},
+    },
+    "mais_frequente": [{"codigo": "310053", "nome": "Uberlândia", "uf": "MG", "frequencia": 0.8}],
+    "meses": {
+        "brasil": [{"listas": 1, "total": 2}] * 12,
+        "piloto": [{"listas": 1, "total": 2}] * 12,
+    },
+    "fonte": {
+        "conjunto": "EOD",
+        "doi": "10.15468/aomfnb",
+        "downloads": ["10.15468/dl.bxrta4"],
+        "licenca": "CC BY 4.0",
+        "periodo": "2016-2025",
+        "versao_regras": "1.0",
+    },
+}
+
+
+def test_ficha_traz_o_mapa_e_os_biomas(montar):
+    """A5.4: a faixa de cada região (sem as de poucas listas), a legenda, os destaques e o crédito."""
+    m = montar(legenda_ocorrencia=LEGENDA)
+    m.banco["species"].docs[0]["ocorrencia"] = OCORRENCIA
     _entrar(m)
     ficha = m.cliente.get("/api/especies/sp_a").json()
-    assert all(i["rotulo"] != "Biomas" for i in ficha["ficha"])
+    occ = ficha["ocorrencia"]
+    assert occ["regioes"] == {"310053": "comum", "520001": "sem_registro"}  # ausente = sem dados
+    assert occ["legenda"] == LEGENDA
+    assert occ["mais_frequente"] == ["Uberlândia (MG)"]
+    assert occ["credito"] == (
+        "Frequência: eBird, via GBIF (doi.org/10.15468/aomfnb), CC BY 4.0, "
+        "listas de 2016 a 2025. Mapa: IBGE."
+    )
+    assert occ["link"] == "https://doi.org/10.15468/aomfnb"
+    # Só a faixa sai: nem as contagens, nem os meses, nem a fonte crua.
+    assert all(isinstance(f, str) for f in occ["regioes"].values())
+    assert {"rotulo": "Biomas", "valor": "Cerrado, Mata Atlântica"} in ficha["ficha"]
+
+
+def test_ficha_sem_ocorrencia_nao_tem_mapa(montar):
+    m = montar(legenda_ocorrencia=LEGENDA)
+    _entrar(m)
+    assert m.cliente.get("/api/especies/sp_a").json()["ocorrencia"] is None
+
+
+def test_sem_legenda_o_mapa_some_e_os_biomas_ficam(montar):
+    m = montar()
+    m.banco["species"].docs[0]["ocorrencia"] = OCORRENCIA
+    _entrar(m)
+    ficha = m.cliente.get("/api/especies/sp_a").json()
+    assert ficha["ocorrencia"] is None
+    assert any(i["rotulo"] == "Biomas" for i in ficha["ficha"])
+
+
+def test_guardrail_barra_campo_a_mais_ou_faixa_fora_da_legenda_no_mapa():
+    from avesrag_assistant.api.guardrails import SaidaInvalida, conferir_especie
+
+    base = {
+        "regioes": {"310053": "comum"},
+        "legenda": LEGENDA,
+        "mais_frequente": [],
+        "credito": "c",
+        "link": "https://doi.org/x",
+    }
+    assert conferir_especie({"species_id": "sp_a", "ocorrencia": base})
+    with pytest.raises(SaidaInvalida, match="ocorrência"):
+        conferir_especie({"species_id": "sp_a", "ocorrencia": {**base, "meses": []}})
+    with pytest.raises(SaidaInvalida, match="legenda"):
+        conferir_especie({"species_id": "sp_a", "ocorrencia": {**base, "regioes": {"1": "x"}}})

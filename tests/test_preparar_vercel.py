@@ -26,6 +26,7 @@ def test_pacote_leva_o_necessario_e_deixa_o_resto(tmp_path):
     for pasta in ("fuse", "ingest", "resolve", "validate", "extract/pipeline.py"):
         assert not (saida / "src" / "avesrag_builder" / pasta).exists()
     assert sorted(p.name for p in (saida / "builder" / "config").iterdir()) == [
+        "ocorrencia.yaml",
         "regras_bico.yaml",
         "vocabulario.yaml",
     ]

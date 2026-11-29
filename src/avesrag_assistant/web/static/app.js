@@ -35,6 +35,8 @@
     ocupado: false,
     etapa: 0, // etapa do indicador de espera
     erro: null, // { texto, repetir: { texto, id } da mensagem a reenviar, ou null }
+    mapa: null, // o desenho das regiões imediatas (A5.4): null | "carregando" | "erro" | objeto
+    mapaPronto: null, // { species_id, svg }: o mapa da ficha aberta, montado uma vez
   };
   var timers = [];
 
@@ -95,6 +97,72 @@
     });
     return s;
   }
+  // -- mapa "Onde ocorre no Brasil" (A5.4, plano_mapa.md §3.2) ------------------
+  // O desenho (75 KB) só é baixado quando uma ficha com mapa abre, e o navegador o guarda.
+
+  var SVG = "http://www.w3.org/2000/svg";
+  function svgEl(tag, attrs) {
+    var no = document.createElementNS(SVG, tag);
+    Object.keys(attrs || {}).forEach(function (k) { no.setAttribute(k, attrs[k]); });
+    return no;
+  }
+
+  function carregarMapa() {
+    if (estado.mapa) return;
+    estado.mapa = "carregando";
+    fetch("/static/mapa_regioes.json")
+      .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+      .then(function (m) { estado.mapa = m; })
+      .catch(function () { estado.mapa = "erro"; })
+      .then(function () { if (estado.tela === "detalhe") desenhar(); });
+  }
+
+  function desenhoDoMapa(d) {
+    var o = d.ocorrencia;
+    if (estado.mapaPronto && estado.mapaPronto.species_id === d.species_id) return estado.mapaPronto.svg;
+    var m = estado.mapa;
+    var resumo = "Mapa do Brasil por região, com a frequência da ave nas listas do eBird"
+      + (o.mais_frequente.length ? "; mais frequente em " + o.mais_frequente.join(", ") : "") + ".";
+    var svg = svgEl("svg", { viewBox: "0 0 " + m.largura + " " + m.altura, role: "img", "aria-label": resumo });
+    var defs = svgEl("defs");
+    var hachura = svgEl("pattern", { id: "hachura-mapa", width: 8, height: 8, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" });
+    hachura.appendChild(svgEl("rect", { width: 8, height: 8, class: "fundo-sem-dados" }));
+    hachura.appendChild(svgEl("line", { x1: 0, y1: 0, x2: 0, y2: 8, class: "risco-sem-dados" }));
+    defs.appendChild(hachura);
+    svg.appendChild(defs);
+    var regioes = svgEl("g", { class: "regioes" });
+    Object.keys(m.regioes).forEach(function (cod) {
+      regioes.appendChild(svgEl("path", { d: m.regioes[cod], class: "faixa-" + (o.regioes[cod] || "sem_dados") }));
+    });
+    svg.appendChild(regioes);
+    svg.appendChild(svgEl("path", { d: m.ufs, class: "divisas" }));
+    estado.mapaPronto = { species_id: d.species_id, svg: svg };
+    return svg;
+  }
+
+  function secaoMapa(d) {
+    var o = d.ocorrencia;
+    if (!o) return null;
+    carregarMapa();
+    var desenho = estado.mapa === "erro"
+      ? el("p", { class: "restantes", texto: "Não foi possível carregar o mapa." })
+      : typeof estado.mapa === "object" && estado.mapa
+        ? el("div", { class: "mapa" }, desenhoDoMapa(d))
+        : el("div", { class: "mapa mapa-carregando", "aria-busy": "true" }, el("span", { class: "restantes", texto: "Carregando o mapa..." }));
+    var legenda = el("ul", { class: "legenda-mapa" }, o.legenda.map(function (f) {
+      return el("li", {},
+        el("span", { class: "amostra faixa-" + f.chave, "aria-hidden": "true" }),
+        el("span", {}, el("b", { texto: f.rotulo }), " " + f.descricao));
+    }));
+    return el("div", { class: "ocorrencia" },
+      el("h2", { texto: "Onde ocorre no Brasil" }),
+      desenho,
+      o.mais_frequente.length ? el("p", {}, el("b", { texto: "Mais frequente em: " }), o.mais_frequente.join("; ") + ".") : null,
+      legenda,
+      el("p", { class: "credito-mapa" }, "Proporção das listas do eBird de cada região em que a ave aparece. ",
+        el("a", { href: o.link, target: "_blank", rel: "noopener noreferrer" }, o.credito)));
+  }
+
   var SETA = ["M5 12h14", "m13 6 6 6-6 6"];
   var VOLTAR = ["M19 12H5", "m11 18-6-6 6-6"];
 
@@ -980,11 +1048,13 @@
       fotos,
       el("div", { class: "colunas" },
         el("section", {}, primeiro, reconhecer, demais, confusoes),
-        el("aside", {}, el("h2", { texto: "Ficha" }), d.ficha.length ? itens(d.ficha) : el("p", { texto: "Sem dados na ficha." }))),
+        el("aside", {}, secaoMapa(d),
+          el("div", { class: "ficha-itens" }, el("h2", { texto: "Ficha" }), d.ficha.length ? itens(d.ficha) : el("p", { texto: "Sem dados na ficha." })))),
       el("section", { class: "fontes" }, el("h2", { texto: "Fontes" }),
         el("ul", {},
           d.url_wikiaves ? el("li", {}, el("a", { href: d.url_wikiaves, target: "_blank", rel: "noopener noreferrer" }, "WikiAves"), ": página da espécie") : null,
-          el("li", { texto: "AVONET, BIRDBASE, CBRO e eBird, para medidas, dieta, nomes e taxonomia" })),
+          el("li", { texto: "AVONET, BIRDBASE, CBRO e eBird, para medidas, dieta, nomes e taxonomia" }),
+          d.ocorrencia ? el("li", { texto: "eBird (via GBIF) e IBGE, para o mapa e os biomas" }) : null),
         el("p", { texto: "As fotos pertencem aos seus autores e aparecem com crédito e link para a origem." }))
     );
   }

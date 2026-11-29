@@ -236,6 +236,7 @@ CAMPOS_ESPECIE = {
     "como_reconhecer",
     "ficha",
     "confusoes",
+    "ocorrencia",
     "url_wikiaves",
 }
 CAMPOS_CATALOGO = {"species_id", "nome", "nome_cientifico", "familia", "familia_popular", "foto"}
@@ -243,6 +244,8 @@ CAMPOS_TEXTO = {"chave", "titulo", "texto", "origem"}
 CAMPOS_ILUSTRACAO = {"url", "credito", "link", "rotulo"}
 CAMPOS_ITEM = {"rotulo", "valor"}
 CAMPOS_CONFUSAO = {"species_id", "nome", "diferenca"}
+CAMPOS_OCORRENCIA = {"regioes", "legenda", "mais_frequente", "credito", "link"}
+CAMPOS_LEGENDA = {"chave", "rotulo", "descricao"}
 
 
 class SaidaInvalida(RuntimeError):
@@ -285,6 +288,16 @@ def conferir_especie(e: dict[str, Any]) -> dict[str, Any]:
             _conferir(item, CAMPOS_ITEM, lista)
     for item in e.get("confusoes") or []:
         _conferir(item, CAMPOS_CONFUSAO, "confusões")
+    if e.get("ocorrencia"):
+        occ = e["ocorrencia"]
+        _conferir(occ, CAMPOS_OCORRENCIA, "ocorrência")
+        for item in occ["legenda"]:
+            _conferir(item, CAMPOS_LEGENDA, "legenda")
+        faixas = {item["chave"] for item in occ["legenda"]}
+        # Cada região leva só o nome de uma faixa da legenda, nada além.
+        fora = {f for f in occ["regioes"].values() if f not in faixas}
+        if fora:
+            raise SaidaInvalida(f"faixas fora da legenda na ocorrência: {sorted(fora)}")
     return e
 
 

@@ -14,7 +14,7 @@ Assistente que identifica aves do Cerrado a partir de uma descrição em texto (
 | Assistant 2 | extrator de atributos, sugestões de espécies, perguntas e orquestrador, pela linha de comando; página local para sessões moderadas | implementado; o teste com pessoas é o beta fechado |
 | Assistant 3 | geocodificação, eBird como bônus no ranking e redator da resposta | — |
 | Assistant 4 | API FastAPI, guardrails e sessões | parcial: API do beta fechado por convite, limites de uso, sessões no MongoDB com TTL, guardrails de entrada (tamanho, injeção, moderação, escopo) e a saída do `c02` conferida; falta a saída do redator `c03` |
-| Assistant 5 | página web | enxuto: conversa, cartões com foto e crédito, Explorar aves, ficha da espécie, créditos, privacidade e a curadoria das fichas por convite |
+| Assistant 5 | página web | enxuto: conversa, cartões com foto e crédito, Explorar aves, ficha da espécie (com o mapa "Onde ocorre no Brasil": a frequência no eBird por região imediata, calculada no builder), créditos, privacidade e a curadoria das fichas por convite |
 
 ## Como funciona
 

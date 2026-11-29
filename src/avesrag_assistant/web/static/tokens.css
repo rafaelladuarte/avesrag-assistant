@@ -43,6 +43,15 @@
   --terra: #b5552b;
   --terra-escuro: #7a3417;
   --erro-fundo: #fbeae4;
+  /* mapa "Onde ocorre no Brasil" (A5.4): uma escala de verde, do comum ao raro */
+  --mapa-comum: #1f3d27;
+  --mapa-frequente: #3f7a4c;
+  --mapa-ocasional: #8db88f;
+  --mapa-rara: #d3e4cf;
+  --mapa-sem-registro: #ffffff;
+  --mapa-sem-dados: #f3efe6;
+  --mapa-linha: #cfc6b4;
+  --mapa-divisa: #6f675a;
   --titulo: "Bricolage Grotesque", system-ui, sans-serif;
   --corpo: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
@@ -271,6 +280,32 @@ dl.reconhecer dd { margin: 0; font-size: 15px; line-height: 1.5; }
   border-top: 1px solid var(--linha); padding-top: 24px; }
 .fontes h2 { color: var(--texto); }
 .fontes ul { margin: 0; padding-left: 20px; }
+.ficha-itens { display: flex; flex-direction: column; gap: 14px; }
+
+/* mapa de ocorrência (A5.4): na coluna da ficha; no celular, a largura da tela */
+.ocorrencia { display: flex; flex-direction: column; gap: 12px; padding-bottom: 18px; border-bottom: 1px solid var(--linha); }
+.ocorrencia h2 { margin-bottom: 0; }
+.ocorrencia p { margin: 0; font-size: 15px; }
+.mapa svg { width: 100%; height: auto; display: block; }
+.mapa-carregando { aspect-ratio: 1000 / 885; background: var(--papel-2); border-radius: 8px;
+  display: flex; align-items: center; justify-content: center; }
+.mapa .regioes path { stroke: var(--mapa-linha); stroke-width: .6; stroke-linejoin: round; }
+.mapa .divisas { fill: none; stroke: var(--mapa-divisa); stroke-width: 1.4; stroke-linejoin: round; }
+.mapa .fundo-sem-dados { fill: var(--mapa-sem-dados); }
+.mapa .risco-sem-dados { stroke: var(--mapa-linha); stroke-width: 3; }
+.faixa-comum { fill: var(--mapa-comum); background: var(--mapa-comum); }
+.faixa-frequente { fill: var(--mapa-frequente); background: var(--mapa-frequente); }
+.faixa-ocasional { fill: var(--mapa-ocasional); background: var(--mapa-ocasional); }
+.faixa-rara { fill: var(--mapa-rara); background: var(--mapa-rara); }
+.faixa-sem_registro { fill: var(--mapa-sem-registro); background: var(--mapa-sem-registro); }
+.faixa-sem_dados { fill: url(#hachura-mapa);
+  background: repeating-linear-gradient(-45deg, var(--mapa-sem-dados) 0 3px, var(--mapa-linha) 3px 5px); }
+.legenda-mapa { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.legenda-mapa li { display: flex; gap: 8px; align-items: flex-start; line-height: 1.35; }
+.legenda-mapa .amostra { width: 14px; height: 14px; flex: none; margin-top: 2px;
+  border: 1px solid var(--mapa-linha); border-radius: 3px; }
+.ocorrencia .credito-mapa { font-size: 13px; color: var(--texto-2); }
+.credito-mapa a { color: inherit; }
 
 /* explorar aves */
 .explorar { display: flex; flex-direction: column; gap: 24px; }

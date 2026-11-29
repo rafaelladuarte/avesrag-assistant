@@ -16,6 +16,7 @@ from pymongo.database import Database
 from avesrag_assistant.api.exibicao import exibir as _texto
 from avesrag_assistant.api.exibicao import exibir_iucn, exibir_massa
 from avesrag_assistant.api.guardrails import conferir_catalogo, conferir_especie
+from avesrag_assistant.api.ocorrencia import ocorrencia_publica
 
 # Os textos da ficha: (chave, título, campo manual na ficha, domínio do documento de busca).
 TEXTOS = (
@@ -87,8 +88,10 @@ def _ficha(doc: dict[str, Any]) -> list[dict[str, str]]:
         itens.append({"rotulo": "Ordem", "valor": taxonomia["ordem"]})
     if atributos.get("ambiente"):
         itens.append({"rotulo": "Ambiente", "valor": _lista(atributos["ambiente"])})
-    # Sem "Biomas" (29/11): `ocorrencia.biomas` vem do eBird de Uberlândia e dizia "Cerrado" para
-    # as 433 espécies, o bioma da cidade e não onde a espécie ocorre. Volta com o mapa (A5.4).
+    # Os biomas onde a ave é frequente no eBird (etapa `ocorrencia` do builder, A5.4).
+    biomas = (doc.get("ocorrencia") or {}).get("biomas")
+    if biomas:
+        itens.append({"rotulo": "Biomas", "valor": ", ".join(biomas)})
     if doc.get("iucn"):
         itens.append({"rotulo": "Conservação", "valor": exibir_iucn(doc["iucn"])})
     return itens
@@ -127,8 +130,10 @@ def ficha_publica(
     species_id: str,
     exibir_gerados: bool = True,
     confusoes: Sequence[Mapping[str, str]] = (),
+    legenda_ocorrencia: Sequence[Mapping[str, str]] = (),
 ) -> dict[str, Any] | None:
-    """`confusoes`: as vizinhas do "Pode ser confundido com" (A5.1), já prontas."""
+    """`confusoes`: as vizinhas do "Pode ser confundido com" (A5.1), já prontas.
+    `legenda_ocorrencia`: as faixas do mapa (`api/ocorrencia.py`); sem ela, o mapa some."""
     doc = db[SPECIES].find_one(
         {"species_id": species_id},
         {
@@ -144,6 +149,7 @@ def ficha_publica(
             "comportamento": 1,
             "voz": 1,
             "midia": 1,
+            "ocorrencia": 1,
         },
     )
     if doc is None:
@@ -176,6 +182,7 @@ def ficha_publica(
             {"species_id": c["species_id"], "nome": c["nome"], "diferenca": c["diferenca"]}
             for c in confusoes
         ],
+        "ocorrencia": ocorrencia_publica(doc.get("ocorrencia"), legenda_ocorrencia),
         "url_wikiaves": midia.get("url_wikiaves"),
     }
     return conferir_especie(saida)

@@ -132,9 +132,11 @@ def criar_app(
     pausa: Pausa | None = None,
     metricas: Gravador | None = None,
     confusoes: Mapping[str, Sequence[Mapping[str, str]]] | None = None,
+    legenda_ocorrencia: Sequence[Mapping[str, str]] = (),
 ) -> FastAPI:
     """`metricas`: onde gravar a métrica de cada mensagem (DE3); sem ele, só a linha no log.
-    `confusoes`: o "Pode ser confundido com" de cada espécie (A5.1); sem ele, a seção some."""
+    `confusoes`: o "Pode ser confundido com" de cada espécie (A5.1); sem ele, a seção some.
+    `legenda_ocorrencia`: as faixas do mapa "Onde ocorre no Brasil" (A5.4); sem ela, o mapa some."""
     app = FastAPI(title="AvesRAG", docs_url=None, redoc_url=None, openapi_url=None)
     textos = config.textos
     lim = config.limites
@@ -450,6 +452,7 @@ def criar_app(
             species_id,
             config.exibir_textos_gerados,
             (confusoes or {}).get(species_id, ()) if config.exibir_confusoes else (),
+            legenda_ocorrencia,
         )
         if ficha is None:
             raise ErroApi(404, textos.especie_nao_encontrada)

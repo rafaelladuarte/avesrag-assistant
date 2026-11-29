@@ -30,6 +30,7 @@ from avesrag_assistant.api.guardrails import (
 from avesrag_assistant.api.limites import Limitador
 from avesrag_assistant.api.limites_mongo import LimitadorMongo, UsoDiarioMongo
 from avesrag_assistant.api.metricas import GravadorMongo
+from avesrag_assistant.api.ocorrencia import carregar_legenda
 from avesrag_assistant.api.pausa import PausaArquivo, PausaComCache, PausaMongo
 from avesrag_assistant.api.sessoes import RepositorioArquivo, RepositorioMongo
 from avesrag_assistant.api.uso_diario import UsoDiario
@@ -81,6 +82,7 @@ def criar_app_do_ambiente(
     config = carregar_api(settings.CONFIG_DIR / "api.yaml")
     familias = carregar_familias(settings.CONFIG_DIR / "familias.yaml")
     confusoes = carregar_confusoes(settings.CONFIG_DIR / "confusoes_geradas.yaml")
+    legenda_ocorrencia = carregar_legenda(settings.builder_config_dir / "ocorrencia.yaml")
     servicos = construir_servicos(settings, voc, regras)
     _conferir_saida_do_redator(servicos, config)
     compartilhado = settings.armazenamento == "mongo"
@@ -125,4 +127,5 @@ def criar_app_do_ambiente(
         pausa=pausa,
         metricas=metricas,
         confusoes=confusoes,
+        legenda_ocorrencia=legenda_ocorrencia,
     )
