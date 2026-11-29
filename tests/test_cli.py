@@ -95,7 +95,9 @@ def test_buscar_recusar(ambiente):
     banco, _ = ambiente
     runner.invoke(app, ["buscar", "ave", "--recusar", "sp_verde", "--recusar", "sp_cinza"])
     etapa = banco[SPECIES_RETRIEVAL_DOCS].pipelines[0][0]["$vectorSearch"]
-    assert etapa["filter"] == {"species_id": {"$nin": ["sp_verde", "sp_cinza"]}}
+    assert etapa["filter"] == {
+        "$and": [{"ativo": {"$ne": False}}, {"species_id": {"$nin": ["sp_verde", "sp_cinza"]}}]
+    }
 
 
 @pytest.mark.parametrize(

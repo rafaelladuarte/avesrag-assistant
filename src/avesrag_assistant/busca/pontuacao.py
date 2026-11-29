@@ -82,6 +82,9 @@ class ConfigVetor(_Base):
     candidatos: PositiveInt  # numCandidates do $vectorSearch
     documentos: PositiveInt  # limit do $vectorSearch
     especies: PositiveInt  # espécies que seguem para a reordenação
+    # true: a busca vê também os documentos com `ativo: false` (o `descricao_imagem` do b04,
+    # B22). Só nos rankings de experimento, até a medição decidir.
+    incluir_inativos: bool = False
 
     @model_validator(mode="after")
     def _ordem(self) -> Self:

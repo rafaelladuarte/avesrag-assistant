@@ -19,7 +19,7 @@ from pymongo.database import Database
 
 from avesrag_assistant.busca.modelos import AtributosObservados, Candidata, Consulta
 from avesrag_assistant.busca.pontuacao import Ranking
-from avesrag_assistant.busca.retriever import TOP, agregar, montar_candidatas
+from avesrag_assistant.busca.retriever import FILTRO_ATIVOS, TOP, agregar, montar_candidatas
 
 CAMPOS_TEXTO = ("texto", "nomes")
 
@@ -27,8 +27,8 @@ CAMPOS_TEXTO = ("texto", "nomes")
 def etapa_texto(
     descricao: str, ranking: Ranking, recusadas: Sequence[str] = ()
 ) -> list[dict[str, Any]]:
-    """Pipeline do `$search`. As recusadas saem num `$match`, porque o índice de
-    texto só mapeia `texto` e `nomes`."""
+    """Pipeline do `$search`. As recusadas e os documentos inativos saem num `$match`,
+    porque o índice de texto só mapeia `texto` e `nomes`."""
     pipeline: list[dict[str, Any]] = [
         {
             "$search": {
@@ -37,8 +37,13 @@ def etapa_texto(
             }
         },
     ]
+    filtro: dict[str, Any] = {}
+    if not ranking.vetor.incluir_inativos:
+        filtro.update(FILTRO_ATIVOS)
     if recusadas:
-        pipeline.append({"$match": {"species_id": {"$nin": list(recusadas)}}})
+        filtro["species_id"] = {"$nin": list(recusadas)}
+    if filtro:
+        pipeline.append({"$match": filtro})
     pipeline += [
         {"$limit": ranking.vetor.documentos},
         {

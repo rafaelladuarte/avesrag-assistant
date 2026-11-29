@@ -6,6 +6,7 @@ from avesrag_builder.db.collections import SPECIES_RETRIEVAL_DOCS
 from avesrag_assistant.busca.modelos import Consulta, contexto
 from avesrag_assistant.busca.pontuacao import carregar_ranking
 from avesrag_assistant.busca.retriever import (
+    FILTRO_ATIVOS,
     Acerto,
     agregar,
     buscar,
@@ -27,25 +28,44 @@ def ranking():
 # ---------------------------------------------------------------------------
 
 
-def test_etapa_vetor_usa_o_ranking_e_sem_filtro(ranking):
+def test_etapa_vetor_usa_o_ranking_e_so_filtra_os_inativos(ranking):
     pipeline = etapa_vetor([0.1], ranking)
     etapa = pipeline[0]["$vectorSearch"]
     assert etapa["numCandidates"] == ranking.vetor.candidatos
     assert etapa["limit"] == ranking.vetor.documentos
-    assert "filter" not in etapa
+    assert etapa["filter"] == {"ativo": {"$ne": False}}
     assert pipeline[1]["$project"]["nota"] == {"$meta": "vectorSearchScore"}
 
 
 def test_etapa_vetor_com_recusadas(ranking):
     etapa = etapa_vetor([0.1], ranking, ["sp_a"])[0]["$vectorSearch"]
-    assert etapa["filter"] == {"species_id": {"$nin": ["sp_a"]}}
+    assert etapa["filter"] == {
+        "$and": [{"ativo": {"$ne": False}}, {"species_id": {"$nin": ["sp_a"]}}]
+    }
 
 
 def test_etapa_vetor_com_recusadas_e_filtro(ranking):
     etapa = etapa_vetor([0.1], ranking, ["sp_a"], {"filtros.cores": "amarelo"})[0]["$vectorSearch"]
     assert etapa["filter"] == {
-        "$and": [{"species_id": {"$nin": ["sp_a"]}}, {"filtros.cores": "amarelo"}]
+        "$and": [
+            {"ativo": {"$ne": False}},
+            {"species_id": {"$nin": ["sp_a"]}},
+            {"filtros.cores": "amarelo"},
+        ]
     }
+
+
+def test_etapa_vetor_com_os_inativos_no_experimento(ranking):
+    experimento = ranking.model_copy(
+        update={"vetor": ranking.vetor.model_copy(update={"incluir_inativos": True})}
+    )
+    assert "filter" not in etapa_vetor([0.1], experimento)[0]["$vectorSearch"]
+    etapa = etapa_vetor([0.1], experimento, ["sp_a"])[0]["$vectorSearch"]
+    assert etapa["filter"] == {"species_id": {"$nin": ["sp_a"]}}
+
+
+def test_ranking_de_producao_nao_inclui_os_inativos(ranking):
+    assert ranking.vetor.incluir_inativos is False
 
 
 # ---------------------------------------------------------------------------
@@ -165,14 +185,15 @@ def test_buscar_modo_vetor_ignora_os_atributos(consulta, ranking, vocab_regras):
     saida = buscar(db, c, [0.1], ranking, vocab_regras[1], modo="vetor")
     assert [x.species_id for x in saida] == ["sp_verde", "sp_amarela", "sp_cinza"]
     assert all(x.detalhes == [] and x.pontos == 0 for x in saida)
-    assert "filter" not in db[SPECIES_RETRIEVAL_DOCS].pipelines[0][0]["$vectorSearch"]
+    etapa = db[SPECIES_RETRIEVAL_DOCS].pipelines[0][0]["$vectorSearch"]
+    assert etapa["filter"] == {"ativo": {"$ne": False}}
 
 
 def test_buscar_filtros_duros_manda_o_filtro(consulta, ranking, vocab_regras):
     db = BancoFalso(DOCS, FICHAS)
     buscar(db, consulta(cores=["amarelo"]), [0.1], ranking, vocab_regras[1], modo="filtros_duros")
     etapa = db[SPECIES_RETRIEVAL_DOCS].pipelines[0][0]["$vectorSearch"]
-    assert etapa["filter"] == {"filtros.cores": "amarelo"}
+    assert etapa["filter"] == {"$and": [{"ativo": {"$ne": False}}, {"filtros.cores": "amarelo"}]}
 
 
 def test_buscar_corta_em_k_e_tira_sem_ficha(consulta, ranking, vocab_regras):
@@ -205,7 +226,13 @@ def _so_niveis(ranking):
 
 
 def _filtro(pipeline):
-    return pipeline[0]["$vectorSearch"].get("filter")
+    """O filtro da busca sem a condição dos ativos, que vai em toda busca de produção."""
+    filtro = pipeline[0]["$vectorSearch"].get("filter")
+    assert filtro == FILTRO_ATIVOS or FILTRO_ATIVOS in filtro.get("$and", [])
+    if filtro == FILTRO_ATIVOS:
+        return None
+    resto = [c for c in filtro["$and"] if c != FILTRO_ATIVOS]
+    return resto[0] if len(resto) == 1 else {"$and": resto}
 
 
 def _banco_hibrido():

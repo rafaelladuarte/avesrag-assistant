@@ -20,15 +20,23 @@ def test_etapa_texto_sem_recusadas(ranking):
     busca = pipeline[0]["$search"]
     assert busca["index"] == "texto_especies"
     assert busca["text"] == {"query": "bem-te-vi", "path": ["texto", "nomes"]}
-    assert [list(etapa)[0] for etapa in pipeline] == ["$search", "$limit", "$project"]
-    assert pipeline[1]["$limit"] == ranking.vetor.documentos
-    assert pipeline[2]["$project"]["nota"] == {"$meta": "searchScore"}
+    assert [list(etapa)[0] for etapa in pipeline] == ["$search", "$match", "$limit", "$project"]
+    assert pipeline[1] == {"$match": {"ativo": {"$ne": False}}}
+    assert pipeline[2]["$limit"] == ranking.vetor.documentos
+    assert pipeline[3]["$project"]["nota"] == {"$meta": "searchScore"}
 
 
 def test_etapa_texto_tira_as_recusadas_antes_do_limite(ranking):
     pipeline = etapa_texto("bem-te-vi", ranking, ["sp_a"])
-    assert pipeline[1] == {"$match": {"species_id": {"$nin": ["sp_a"]}}}
+    assert pipeline[1] == {"$match": {"ativo": {"$ne": False}, "species_id": {"$nin": ["sp_a"]}}}
     assert "$limit" in pipeline[2]
+
+
+def test_etapa_texto_com_os_inativos_no_experimento(ranking):
+    experimento = ranking.model_copy(
+        update={"vetor": ranking.vetor.model_copy(update={"incluir_inativos": True})}
+    )
+    assert [list(e)[0] for e in etapa_texto("x", experimento)] == ["$search", "$limit", "$project"]
 
 
 def test_buscar_degradado_ignora_os_atributos(ranking, vocab_regras):

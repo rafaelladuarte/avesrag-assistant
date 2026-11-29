@@ -83,6 +83,11 @@ class Ficha:
 # ---------------------------------------------------------------------------
 
 
+# Documentos de busca gravados inativos pelo builder (`ativo: false`) ficam de fora; `$ne`
+# deixa passar os documentos sem o campo (conferido no atlas-local em 29/11).
+FILTRO_ATIVOS = {"ativo": {"$ne": False}}
+
+
 def etapa_vetor(
     vetor: list[float],
     ranking: Ranking,
@@ -97,7 +102,9 @@ def etapa_vetor(
         "numCandidates": ranking.vetor.candidatos,
         "limit": ranking.vetor.documentos,
     }
-    condicoes = []
+    condicoes: list[dict[str, Any]] = []
+    if not ranking.vetor.incluir_inativos:
+        condicoes.append(FILTRO_ATIVOS)
     if recusadas:
         condicoes.append({"species_id": {"$nin": list(recusadas)}})
     if filtro:
