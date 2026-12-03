@@ -23,7 +23,7 @@ jobs:
           # Fixo de propósito: uma branch anda sozinha e quebra este CI sem mudança aqui.
           # Toda mudança do builder que o assistant passa a usar sobe este SHA no mesmo
           # PR do assistant. Conferir antes do push: RUNBOOK.md, "Conferir o CI do assistant".
-          ref: f1dff98127068e71e5a9e402af21e37f181db052
+          ref: 2a019d65cc926b2981e49fae7faaba5664775cf5
           path: avesrag-dataset-builder
 
       - uses: actions/setup-python@v5

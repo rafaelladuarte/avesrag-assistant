@@ -238,6 +238,7 @@ CAMPOS_ESPECIE = {
     "confusoes",
     "ocorrencia",
     "url_wikiaves",
+    "chat",  # o chat da espécie está ligado (A5.7)
 }
 CAMPOS_CATALOGO = {"species_id", "nome", "nome_cientifico", "familia", "familia_popular", "foto"}
 CAMPOS_TEXTO = {"chave", "titulo", "texto", "origem"}
@@ -246,6 +247,24 @@ CAMPOS_ITEM = {"rotulo", "valor"}
 CAMPOS_CONFUSAO = {"species_id", "nome", "diferenca"}
 CAMPOS_OCORRENCIA = {"regioes", "legenda", "mais_frequente", "credito", "link"}
 CAMPOS_LEGENDA = {"chave", "rotulo", "descricao"}
+
+
+# Chat da espécie (A5.7): a resposta e as fontes; o texto do WikiAves nunca vem cru (a cópia é
+# barrada antes, em `chat/respondedor.py`), e cada fonte só traz rótulo, título, seções e links.
+CAMPOS_RESPOSTA_ESPECIE = {"tipo", "texto", "fontes"}
+CAMPOS_FONTE_CHAT = {
+    "origem",
+    "rotulo",
+    "titulo",
+    "secoes",
+    "link",
+    "licenca",
+    "licenca_link",
+    "aviso",
+}
+TIPOS_RESPOSTA_ESPECIE = {
+    "resposta", "sem_resposta", "sensivel", "fora_do_tema", "sem_fontes", "falhou",
+}  # fmt: skip
 
 
 class SaidaInvalida(RuntimeError):
@@ -299,6 +318,15 @@ def conferir_especie(e: dict[str, Any]) -> dict[str, Any]:
         if fora:
             raise SaidaInvalida(f"faixas fora da legenda na ocorrência: {sorted(fora)}")
     return e
+
+
+def conferir_resposta_especie(r: dict[str, Any]) -> dict[str, Any]:
+    _conferir(r, CAMPOS_RESPOSTA_ESPECIE, "resposta da espécie")
+    if r["tipo"] not in TIPOS_RESPOSTA_ESPECIE:
+        raise SaidaInvalida(f"tipo de resposta desconhecido: {r['tipo']!r}")
+    for fonte in r["fontes"]:
+        _conferir(fonte, CAMPOS_FONTE_CHAT, "fonte do chat")
+    return r
 
 
 def conferir_catalogo(itens: list[dict[str, Any]]) -> list[dict[str, Any]]:

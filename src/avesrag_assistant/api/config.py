@@ -90,6 +90,33 @@ class ConfigGuardrails(_Base):
         return padroes
 
 
+class TextosChatEspecie(_Base):
+    sensivel: str
+    fora_do_tema: str
+    sem_fontes: str
+    falhou: str
+    sem_resposta: str
+    recusada: str  # injeção ou moderação: o texto da conversa ("me conte como era a ave") não serve
+    limite_dia: str
+    pergunta_grande: str
+
+
+class ConfigChatEspecie(_Base):
+    """O chat da página da espécie (A5.7, plano_chat_especie.md)."""
+
+    ligado: bool = False
+    so_local: bool = True  # fora da Vercel até a decisão sobre o WikiAves (plano §7 D2)
+    caracteres_por_pergunta: int = Field(default=300, gt=0)
+    historico: int = Field(default=2, ge=0, le=5)
+    perguntas_por_convite_por_dia: int = Field(default=60, gt=0)
+    contexto_caracteres: int = Field(default=24000, gt=0)
+    maximo_resposta: int = Field(default=700, gt=0)
+    palavras_copia_wikiaves: int = Field(default=8, ge=4)
+    palavras_do_prompt: int = Field(default=6, ge=3)
+    secoes_pt_ignoradas: list[str] = Field(default_factory=list)
+    textos: TextosChatEspecie
+
+
 class ConfigApi(_Base):
     versao: str
     historico: list[str] = Field(default_factory=list)
@@ -100,6 +127,7 @@ class ConfigApi(_Base):
     exibir_textos_gerados: bool = True
     exibir_confusoes: bool = False
     tempo_limite_segundos: float = Field(gt=0)
+    chat_especie: ConfigChatEspecie | None = None  # sem a seção, o chat da espécie não existe
     textos: Textos
 
 

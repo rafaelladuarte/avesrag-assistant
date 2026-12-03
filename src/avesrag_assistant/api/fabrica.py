@@ -11,6 +11,7 @@ A curadoria das fichas só entra se `settings.curadoria_habilitada` (traz o `fus
 from __future__ import annotations
 
 import json
+import os
 from typing import Literal
 
 from fastapi import FastAPI
@@ -73,6 +74,31 @@ def _conferir_saida_do_redator(servicos, config) -> None:
     )
 
 
+def criar_chat_especie(settings: Settings, config, servicos, voc, regras, armazem=None):
+    """O respondedor do chat da espécie (A5.7), ou None se a seção está desligada ou se é a
+    Vercel com `so_local` (plano_chat_especie.md §7 D2)."""
+    cfg = config.chat_especie
+    if cfg is None or not cfg.ligado or (cfg.so_local and os.environ.get("VERCEL")):
+        return None
+    from avesrag_assistant.chat.contexto import carregar_contexto
+    from avesrag_assistant.chat.respondedor import ParametrosChat, TextosChat, criar_respondedor
+
+    def carregar(species_id: str):
+        return carregar_contexto(
+            servicos.db, species_id, cfg.secoes_pt_ignoradas, cfg.contexto_caracteres
+        )
+
+    t = cfg.textos
+    parametros = ParametrosChat(
+        textos=TextosChat(t.sensivel, t.fora_do_tema, t.sem_fontes, t.falhou, t.sem_resposta),
+        maximo_resposta=cfg.maximo_resposta,
+        palavras_copia=cfg.palavras_copia_wikiaves,
+        palavras_do_prompt=cfg.palavras_do_prompt,
+    )
+    extra = (armazem,) if armazem is not None else ()
+    return criar_respondedor(settings, voc, regras, carregar, parametros, *extra)
+
+
 def criar_app_do_ambiente(
     settings: Settings | None = None,
     sessoes_em: Literal["mongo", "arquivo"] | None = None,
@@ -128,4 +154,5 @@ def criar_app_do_ambiente(
         metricas=metricas,
         confusoes=confusoes,
         legenda_ocorrencia=legenda_ocorrencia,
+        chat_especie=criar_chat_especie(settings, config, servicos, voc, regras),
     )

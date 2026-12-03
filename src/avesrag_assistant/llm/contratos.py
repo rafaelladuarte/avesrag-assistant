@@ -84,12 +84,27 @@ class C04Candidatas(_Base):
     especies: list[EspecieSugerida] = Field(max_length=10)
 
 
+# Tamanho máximo da resposta do chat da espécie (o prompt pede até 600 caracteres).
+LIMITE_RESPOSTA_ESPECIE = 900
+
+
+class C05Especie(_Base):
+    """Resposta do chat da espécie (plano_chat_especie.md §3.2)."""
+
+    resposta: str = Field(max_length=LIMITE_RESPOSTA_ESPECIE)
+    fontes: list[str] = Field(max_length=12)  # os ids dos trechos usados (W1, P2, A3, F)
+    sem_resposta: bool
+    sensivel: bool
+    fora_do_tema: bool
+
+
 @lru_cache
 def _schemas(voc: Vocabulario, regras: RegrasBico) -> dict[str, type[BaseModel]]:
     return {
         "C01Extrator": contrato_c01(voc, regras),
         "C02Pergunta": C02Pergunta,
         "C04Candidatas": C04Candidatas,
+        "C05Especie": C05Especie,
     }
 
 
@@ -107,4 +122,5 @@ ENTRADAS = {
     "C01Extrator": {"estado", "pergunta", "mensagem"},
     "C02Pergunta": {"pedido", "estado"},
     "C04Candidatas": {"mensagem"},
+    "C05Especie": {"ave", "fontes", "historico", "pergunta"},
 }

@@ -391,3 +391,20 @@ input[type="number"] { font: inherit; font-size: 16px; height: 48px; padding: 0 
 /* fila de revisão: cartão com o botão de concluir embaixo */
 .item-fila { display: flex; flex-direction: column; gap: 8px; }
 .item-fila .botao-mini { align-self: flex-start; }
+
+/* chat da espécie (A5.7) */
+.chat-especie { display: flex; flex-direction: column; gap: 14px; background: var(--papel);
+  border: 1px solid var(--linha); border-radius: 16px; padding: 20px; }
+.chat-especie h2 { margin: 0; }
+.chat-form { display: flex; gap: 10px; flex-wrap: wrap; }
+.chat-form input { flex: 1 1 240px; min-width: 0; }
+.chat-form .botao { flex: none; }
+.trocas-chat { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+.trocas-chat li { display: flex; flex-direction: column; gap: 6px; }
+.pergunta-chat { margin: 0; align-self: flex-end; max-width: 85%; background: var(--verde-claro);
+  color: var(--verde-escuro); border-radius: 14px 14px 4px 14px; padding: 8px 14px; font-weight: 500; }
+.resposta-chat { margin: 0; font-size: 16px; line-height: 1.6; max-width: 70ch; }
+.resposta-chat.neutra, .resposta-chat.espera { color: var(--texto-2); }
+.fontes-chat { margin: 0; padding-left: 18px; font-size: 13px; color: var(--texto-2); line-height: 1.5; }
+.fontes-chat a { color: inherit; }
+.erro-chat { margin: 0; color: var(--terra-escuro); font-size: 14px; }

@@ -95,6 +95,7 @@ def montar(tmp_path, vocab_regras):
         metricas=None,
         confusoes=None,
         legenda_ocorrencia=(),
+        chat_especie=None,
         **limites,
     ):
         banco = _banco()
@@ -148,6 +149,7 @@ def montar(tmp_path, vocab_regras):
             metricas=metricas,
             confusoes=confusoes,
             legenda_ocorrencia=legenda_ocorrencia,
+            chat_especie=chat_especie,
             curadoria=Curadoria(
                 banco,
                 vocab_regras[0],

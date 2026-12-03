@@ -13,6 +13,7 @@ import os
 import re
 import secrets
 import threading
+import time
 from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as TempoEsgotado
@@ -35,6 +36,7 @@ from avesrag_assistant.api.guardrails import (
     Moderador,
     compilar_padroes,
     conferir_injecao,
+    conferir_resposta_especie,
     limpar_entrada,
 )
 from avesrag_assistant.api.limites import Limitador
@@ -57,6 +59,7 @@ from avesrag_assistant.uso import CONTADOR, Contador
 
 if TYPE_CHECKING:  # a curadoria traz o `fuse` do builder; só entra quando está habilitada
     from avesrag_assistant.api.curadoria import Curadoria
+    from avesrag_assistant.chat.respondedor import RespondedorEspecie
 
 log = logging.getLogger(__name__)
 
@@ -92,6 +95,11 @@ class CorpoTexto(BaseModel):
 
 class CorpoVoto(BaseModel):
     voto: str
+
+
+class CorpoPergunta(BaseModel):
+    texto: Any = None
+    historico: Any = None  # as perguntas anteriores da pessoa na mesma ficha, sem as respostas
 
 
 # Na Vercel, o proxy dela calcula o IP de quem chama e sobrescreve os cabeçalhos que vêm de fora
@@ -133,10 +141,13 @@ def criar_app(
     metricas: Gravador | None = None,
     confusoes: Mapping[str, Sequence[Mapping[str, str]]] | None = None,
     legenda_ocorrencia: Sequence[Mapping[str, str]] = (),
+    chat_especie: RespondedorEspecie | None = None,
 ) -> FastAPI:
     """`metricas`: onde gravar a métrica de cada mensagem (DE3); sem ele, só a linha no log.
     `confusoes`: o "Pode ser confundido com" de cada espécie (A5.1); sem ele, a seção some.
-    `legenda_ocorrencia`: as faixas do mapa "Onde ocorre no Brasil" (A5.4); sem ela, o mapa some."""
+    `legenda_ocorrencia`: as faixas do mapa "Onde ocorre no Brasil" (A5.4); sem ela, o mapa some.
+    `chat_especie`: quem responde as perguntas da página da espécie (A5.7); sem ele, ou sem a
+    seção `chat_especie` no api.yaml, o chat some."""
     app = FastAPI(title="AvesRAG", docs_url=None, redoc_url=None, openapi_url=None)
     textos = config.textos
     lim = config.limites
@@ -456,7 +467,86 @@ def criar_app(
         )
         if ficha is None:
             raise ErroApi(404, textos.especie_nao_encontrada)
+        ficha["chat"] = chat_ligado
         return ficha
+
+    chat_cfg = config.chat_especie
+    chat_ligado = chat_especie is not None and chat_cfg is not None and chat_cfg.ligado
+
+    @app.post("/api/especies/{species_id}/perguntas")
+    def perguntar(
+        species_id: str, corpo: CorpoPergunta, convite: str = Depends(convite_atual)
+    ) -> dict[str, Any]:
+        """Chat da espécie (A5.7): a mesma entrada da conversa, e a resposta só das fontes."""
+        if not chat_ligado:
+            raise ErroApi(404, textos.especie_nao_encontrada)
+        assert chat_cfg is not None and chat_especie is not None
+        bruto = corpo.historico if corpo.historico is not None else []
+        if not isinstance(bruto, list) or not all(isinstance(h, str) for h in bruto):
+            raise ErroApi(400, textos.erro)
+        anteriores = bruto[-chat_cfg.historico :] if chat_cfg.historico else []
+        grande = chat_cfg.textos.pergunta_grande
+        try:
+            texto = limpar_entrada(
+                corpo.texto, chat_cfg.caracteres_por_pergunta, textos.mensagem_vazia, grande,
+                None, chat_cfg.textos.recusada,
+            )  # fmt: skip
+            historico = [
+                limpar_entrada(
+                    h,
+                    chat_cfg.caracteres_por_pergunta,
+                    textos.mensagem_vazia,
+                    grande,
+                    None,
+                    chat_cfg.textos.recusada,
+                )
+                for h in anteriores
+            ]
+            for t in (*historico, texto):
+                conferir_injecao(t, padroes_injecao, chat_cfg.textos.recusada)
+        except EntradaRecusada as r:
+            if r.motivo == "injecao":
+                log.warning("injeção barrada no chat da espécie (convite %s, padrão %s)",
+                            convite, r.detalhe)  # fmt: skip
+            raise ErroApi(400, r.texto) from None
+        _teto_diario()
+        chave = f"perguntas_especie:{convite}"
+        if not limitador.consumir_dia(chave, chat_cfg.perguntas_por_convite_por_dia):
+            raise ErroApi(429, chat_cfg.textos.limite_dia)
+        try:
+            if moderador is not None and moderador.sinaliza("\n".join((*historico, texto))):
+                raise ErroApi(400, chat_cfg.textos.recusada)
+        except ModeracaoIndisponivel:  # falha fechada (P3d), como na conversa
+            raise ErroApi(503, textos.moderacao_indisponivel) from None
+
+        def rodar() -> dict[str, Any]:
+            antes = contador.llm
+            inicio = time.monotonic()
+            resposta = chat_especie.responder(species_id, texto, historico)
+            chamadas = max(contador.llm - antes, 0)
+            if uso_diario:
+                uso_diario.registrar(mensagens=0, chamadas_llm=chamadas, chamadas_embedding=0)
+            if resposta is None:
+                raise ErroApi(404, textos.especie_nao_encontrada)
+            log.info(
+                "chat da espécie: %s, %s, %d chamada(s), %.1f s",
+                species_id,
+                resposta.tipo,
+                chamadas,
+                time.monotonic() - inicio,
+            )  # fmt: skip (nunca o texto da pessoa)
+            return conferir_resposta_especie(resposta.para_api())
+
+        futuro = executor.submit(rodar)
+        try:
+            return futuro.result(timeout=config.tempo_limite_segundos)
+        except TempoEsgotado:
+            raise ErroApi(504, textos.demorou) from None
+        except ErroApi:
+            raise
+        except Exception:
+            log.exception("falha no chat da espécie %s", species_id)
+            raise ErroApi(500, textos.erro) from None
 
     @app.get("/api/eu")
     def quem_sou(convite: str = Depends(convite_atual)) -> dict[str, str]:

@@ -37,7 +37,12 @@
     erro: null, // { texto, repetir: { texto, id } da mensagem a reenviar, ou null }
     mapa: null, // o desenho das regiões imediatas (A5.4): null | "carregando" | "erro" | objeto
     mapaPronto: null, // { species_id, svg }: o mapa da ficha aberta, montado uma vez
+    chat: null, // A5.7: { species_id, trocas: [{ pergunta, tipo, texto, fontes }], rascunho, ocupado, erro }
   };
+  // A5.7: o chat da espécie manda as últimas perguntas da pessoa, nunca as respostas (plano §3.3)
+  var HISTORICO_CHAT = 2;
+  var LIMITE_PERGUNTA = 300;
+  var PERGUNTAS_PRONTAS = ["O que ela come?", "Como é o ninho?", "Onde ela vive no Brasil?"];
   var timers = [];
 
   // -- utilidades ---------------------------------------------------------------
@@ -325,6 +330,9 @@
         var topo = estado.vindoDe[estado.vindoDe.length - 1];
         if (topo && topo.species_id === d.species_id) estado.vindoDe.pop(); // voltou pelo navegador
         estado.detalhe = ajustarDetalhe(d);
+        if (!estado.chat || estado.chat.species_id !== d.species_id) {
+          estado.chat = { species_id: d.species_id, trocas: [], rascunho: "", ocupado: false, erro: null };
+        }
         estado.tela = "detalhe";
         if (estado.origem === "fila") carregarTextoWa(d.species_id);
         desenhar();
@@ -956,6 +964,76 @@
     return el("section", { class: "curadoria" }, topo, aviso, estado.edicao ? el("div", { class: "campos-curadoria" }, linhas) : el("p", { class: "restantes", texto: "Carregando os campos..." }));
   }
 
+  // -- chat da espécie (A5.7) ----------------------------------------------------
+
+  function perguntarSobre(speciesId, texto) {
+    var c = estado.chat;
+    texto = (texto || "").trim();
+    if (!c || c.ocupado || !texto) return;
+    var historico = c.trocas.filter(function (t) { return t.tipo; })
+      .map(function (t) { return t.pergunta; }).slice(-HISTORICO_CHAT);
+    var troca = { pergunta: texto, tipo: null, texto: "", fontes: [] };
+    c.trocas.push(troca);
+    c.ocupado = true; c.erro = null; c.rascunho = "";
+    desenhar();
+    api("POST", "/api/especies/" + encodeURIComponent(speciesId) + "/perguntas", { texto: texto, historico: historico })
+      .then(function (r) {
+        troca.tipo = r.tipo; troca.texto = r.texto; troca.fontes = r.fontes || [];
+      })
+      .catch(function (e) {
+        c.trocas.pop(); // a pergunta volta para a caixa, para tentar de novo
+        c.rascunho = texto;
+        c.erro = e.message;
+      })
+      .then(function () {
+        c.ocupado = false;
+        if (estado.chat === c) desenhar();
+      });
+  }
+
+  function fontesDaResposta(fontes) {
+    if (!fontes.length) return null;
+    return el("ul", { class: "fontes-chat" }, fontes.map(function (f) {
+      var titulo = f.titulo && f.origem !== "ficha" ? ", “" + f.titulo + "”" : "";
+      var secoes = f.secoes && f.secoes.length ? " (" + f.secoes.join(", ") + ")" : "";
+      return el("li", {},
+        f.link ? el("a", { href: f.link, target: "_blank", rel: "noopener noreferrer" }, f.rotulo + titulo) : f.rotulo + titulo,
+        secoes,
+        f.licenca ? [" · ", f.licenca_link ? el("a", { href: f.licenca_link, target: "_blank", rel: "noopener noreferrer" }, f.licenca) : f.licenca] : null,
+        f.aviso ? " · " + f.aviso : null);
+    }));
+  }
+
+  function secaoChat(d) {
+    var c = estado.chat;
+    if (!d.chat || !c || c.species_id !== d.species_id) return null;
+    var campo = el("input", {
+      id: "pergunta-especie", type: "text", maxlength: String(LIMITE_PERGUNTA), autocomplete: "off",
+      placeholder: "Escreva sua pergunta", "aria-label": "Sua pergunta sobre esta ave",
+      oninput: function () { c.rascunho = campo.value; },
+    });
+    campo.value = c.rascunho;
+    var form = el("form", { class: "chat-form", onsubmit: function (ev) { ev.preventDefault(); perguntarSobre(d.species_id, campo.value); } },
+      campo,
+      el("button", { class: "botao botao-pequeno", type: "submit", disabled: c.ocupado }, c.ocupado ? "Pensando..." : "Perguntar"));
+    var prontas = c.trocas.length ? null : el("div", { class: "exemplos" }, PERGUNTAS_PRONTAS.map(function (p) {
+      return el("button", { class: "opcao", type: "button", disabled: c.ocupado, onclick: function () { perguntarSobre(d.species_id, p); } }, p);
+    }));
+    var trocas = c.trocas.length ? el("ol", { class: "trocas-chat", "aria-live": "polite" }, c.trocas.map(function (t) {
+      return el("li", {},
+        el("p", { class: "pergunta-chat", texto: t.pergunta }),
+        t.tipo === null ? el("p", { class: "resposta-chat espera", texto: "Consultando as fontes..." })
+          : el("p", { class: "resposta-chat" + (t.tipo === "resposta" ? "" : " neutra"), texto: t.texto }),
+        fontesDaResposta(t.fontes));
+    })) : null;
+    return el("section", { class: "chat-especie", "aria-label": "Perguntas sobre esta ave" },
+      el("h2", { texto: "Pergunte sobre esta ave" }),
+      el("p", { class: "restantes", texto: "Respostas geradas por IA a partir da Wikipedia e do WikiAves; podem ter erros." }),
+      trocas, prontas,
+      c.erro ? el("p", { class: "erro-chat", role: "alert", texto: c.erro }) : null,
+      form);
+  }
+
   function telaDetalhe() {
     var d = estado.detalhe;
     var v = estado.visao;
@@ -1047,7 +1125,7 @@
         botoesTopo),
       fotos,
       el("div", { class: "colunas" },
-        el("section", {}, primeiro, reconhecer, demais, confusoes),
+        el("section", {}, primeiro, reconhecer, demais, secaoChat(d), confusoes),
         el("aside", {}, secaoMapa(d),
           el("div", { class: "ficha-itens" }, el("h2", { texto: "Ficha" }), d.ficha.length ? itens(d.ficha) : el("p", { texto: "Sem dados na ficha." })))),
       el("section", { class: "fontes" }, el("h2", { texto: "Fontes" }),

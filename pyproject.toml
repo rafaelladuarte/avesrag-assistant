@@ -58,6 +58,7 @@ ignore = ["E501"]
 # Este teste usa a montagem da API de test_api.py: a fixture `montar` é importada e reaparece como argumento.
 "tests/test_guardrails_adversarial.py" = ["F811"]
 "tests/test_pausa.py" = ["F811"]  # idem: usa a montagem da API de test_api.py
+"tests/test_chat_especie.py" = ["F811"]  # idem
 
 [tool.ruff.lint.flake8-bugbear]
 extend-immutable-calls = ["typer.Argument", "typer.Option"]
