@@ -433,3 +433,112 @@ def test_estaticos_sempre_conferidos_com_o_servidor(montar):
     m = montar()
     assert m.cliente.get("/static/app.js").headers["cache-control"] == "no-cache"
     assert m.cliente.get("/creditos").headers["cache-control"] == "no-cache"
+
+
+# ---------------------------------------------------------------------------
+# Cópia por pedaço e notas do WikiAves (§10.6)
+# ---------------------------------------------------------------------------
+
+
+def test_copia_pega_frase_e_deixa_passar_lista_de_fatos():
+    from avesrag_assistant.chat.copia import indice_copia, trechos_copiados
+
+    original = (
+        "Ocorre no Brasil, Suriname, Guiana Francesa, Guiana, Venezuela e Colômbia. "
+        "Os pais se revezam na criação dos filhotes durante semanas. Constrói o ninho com "
+        "barro, palha e esterco, que o casal leva no bico até a forquilha mais alta da árvore."
+    )
+    indice = indice_copia(original, 8, 12)
+    lista = "Vive no Brasil, Suriname, Guiana Francesa, Guiana, Venezuela e Colômbia."
+    assert trechos_copiados(lista, indice) == []
+    assert trechos_copiados("Os pais se revezam na criação dos filhotes.", indice)
+    # a frase longa com vírgulas no meio cai na régua corrida de 12 palavras
+    longa = "Usa barro, palha e esterco, que o casal leva no bico até a forquilha."
+    assert trechos_copiados(longa, indice)
+
+
+def _textos_notas():
+    return {
+        "reproducao": "Os pais se revezam na criação dos filhotes. Põe 3 ovos brancos em 1998.",
+        "habitos": "Vive em capoeiras, matas abertas e ciliares, áreas cultivadas, parques e jardins.",
+    }
+
+
+def _notas(**secoes):
+    from avesrag_assistant.llm.contratos import C06NotasWikiaves
+
+    return C06NotasWikiaves.model_validate(
+        {"secoes": [{"secao": k, "notas": v} for k, v in secoes.items()]}
+    )
+
+
+def test_conferir_notas():
+    from avesrag_assistant.chat.notas import conferir_notas, numeros_faltando
+
+    textos = _textos_notas()
+    boa = _notas(reproducao=["casal divide o cuidado da prole", "postura: 3 ovos brancos"],
+                 habitos=["capoeiras, matas abertas e ciliares, áreas cultivadas, parques e jardins"])  # fmt: skip
+    assert conferir_notas(boa, textos).motivo is None
+    assert numeros_faltando(boa, textos) == {"reproducao": ["1998"]}
+    copia = _notas(reproducao=["os pais se revezam na criação dos filhotes"], habitos=["mata"])
+    c = conferir_notas(copia, textos)
+    assert c.motivo == "copia" and c.copiados
+    assert conferir_notas(_notas(reproducao=["x"]), textos).motivo == "secao_faltando"
+    inventada = _notas(reproducao=["x"], habitos=["y"], alimentacao=["z"])
+    assert conferir_notas(inventada, textos).motivo == "secao_inventada"
+
+
+class LLMNotas:
+    nome = "falso"
+
+    def __init__(self, *respostas):
+        self.respostas = list(respostas)
+        self.pedidos = []
+
+    def gerar(self, pedido):
+        self.pedidos.append(pedido)
+        r = self.respostas.pop(0) if len(self.respostas) > 1 else self.respostas[0]
+        return Resposta(id=pedido.id, conteudo=r.model_dump_json(), tokens_entrada=1)
+
+
+def _gerador(tmp_path, vocab_regras, *respostas):
+    from avesrag_assistant.chat.notas import GeradorNotas
+
+    prompt = carregar_prompt(
+        ROOT_DIR / "config" / "prompts" / "c06_notas_wikiaves.yaml", vocab_regras[0]
+    )
+    falso = LLMNotas(*respostas)
+    return GeradorNotas(prompt, CacheLLM(tmp_path / "llm.json", falso), *vocab_regras, "m"), falso
+
+
+def test_gerador_pede_de_novo_com_o_aviso_e_tira_so_a_nota_que_copia(tmp_path, vocab_regras):
+    copia = _notas(
+        reproducao=["os pais se revezam na criação dos filhotes", "3 ovos brancos"],
+        habitos=["matas e parques"],
+    )
+    g, falso = _gerador(tmp_path, vocab_regras, copia)
+    saida, recusas, tiradas = g.gerar("ave-a", _textos_notas())
+    assert tiradas == ["os pais se revezam na criação dos filhotes"]
+    assert [s.notas for s in saida.secoes] == [["3 ovos brancos"], ["matas e parques"]]
+    assert len(falso.pedidos) == 4 and "<aviso>" in falso.pedidos[2].entrada
+    assert falso.pedidos[2].temperatura > falso.pedidos[0].temperatura
+    assert recusas[-1] == "copia"
+
+
+def test_gerador_aceita_a_segunda_rodada(tmp_path, vocab_regras):
+    copia = _notas(reproducao=["os pais se revezam na criação dos filhotes"], habitos=["mata"])
+    boa = _notas(reproducao=["casal divide o cuidado"], habitos=["mata"])
+    g, falso = _gerador(tmp_path, vocab_regras, copia, copia, boa)
+    saida, _, tiradas = g.gerar("ave-a", _textos_notas())
+    assert saida == boa and tiradas == [] and len(falso.pedidos) == 3
+
+
+def test_contexto_usa_as_notas_e_confere_a_copia_com_o_original():
+    textos = {"alimentacao": TEXTO_WA}
+    c = montar_contexto(DOC, None, None, None, LICENCA, textos, None, [], 100_000,
+                        {"alimentacao": ["insetos pegos no ar", "frutinhas das copas"]})  # fmt: skip
+    a1 = c.trecho("A1")
+    assert a1.texto == "- insetos pegos no ar\n- frutinhas das copas"
+    assert TEXTO_WA in c.texto_wikiaves  # a conferência de cópia usa o original
+    sem_notas = montar_contexto(DOC, None, None, None, LICENCA, textos, None, [], 100_000)
+    assert sem_notas.trecho("A1").texto == TEXTO_WA

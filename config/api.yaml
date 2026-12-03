@@ -83,12 +83,14 @@ exibir_confusoes: false
 chat_especie:
   ligado: true
   so_local: true                  # fora da Vercel até a decisão sobre o WikiAves (plano §7 D2)
+  notas_wikiaves: true            # o chat lê as notas (wikiaves_notas) no lugar do texto do WikiAves
   caracteres_por_pergunta: 300
   historico: 2                    # perguntas anteriores da pessoa (sem as respostas; plano §3.3)
   perguntas_por_convite_por_dia: 60
   contexto_caracteres: 24000      # das fontes no prompt; passando, saem primeiro as seções em português
   maximo_resposta: 700
-  palavras_copia_wikiaves: 8      # palavras seguidas do texto do WikiAves que contam como cópia (A11)
+  palavras_copia_wikiaves: 8            # num mesmo pedaço entre vírgulas e pontos (chat/copia.py)
+  palavras_copia_wikiaves_corrida: 12    # atravessando a pontuação (frase longa copiada)
   palavras_do_prompt: 6
   # Seções do artigo em português que não entram (referências e listas).
   secoes_pt_ignoradas:

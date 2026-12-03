@@ -2,7 +2,7 @@
 
 O código monta as fontes da espécie (`contexto.py`), o LLM responde só com elas, e a resposta
 passa por uma conferência antes de chegar à página: ids de fonte que existem, tamanho, nada de
-marcação nem letra de outro alfabeto, nenhuma cópia de 8 palavras seguidas do texto do WikiAves (A11) e nenhum trecho do
+marcação nem letra de outro alfabeto, nenhuma cópia do texto do WikiAves (A11, as réguas de `copia.py`) e nenhum trecho do
 system prompt. Recusada, a resposta é pedida de novo (dentro do `CacheLLM`); se falhar de novo,
 vale um texto fixo. As perguntas sensíveis e as fora do tema recebem textos fixos do
 `config/api.yaml`. Nada do texto da pessoa vai para o log.
@@ -30,6 +30,7 @@ from avesrag_assistant.chat.contexto import (
     Contexto,
     formatar_fontes,
 )
+from avesrag_assistant.chat.copia import IndiceCopia, indice_copia, trechos_copiados
 from avesrag_assistant.llm.cache import ARQUIVO_PADRAO, CacheLLM, ErroLLM
 from avesrag_assistant.llm.contratos import C05Especie, schema_do_contrato
 from avesrag_assistant.llm.prompts import PromptChat, carregar_prompt
@@ -62,7 +63,10 @@ class ParametrosChat:
     textos: TextosChat
     maximo_resposta: int = 700
     marcas_proibidas: tuple[str, ...] = ("http", "www.", "`", "<", ">", "{", "}", "|")
-    palavras_copia: int = 8  # palavras seguidas do WikiAves que contam como cópia (A11)
+    palavras_copia: int = (
+        8  # palavras seguidas do WikiAves num mesmo pedaço da frase (A11, copia.py)
+    )
+    palavras_copia_corrida: int = 12  # palavras seguidas, atravessando vírgulas e pontos
     palavras_do_prompt: int = 6  # palavras seguidas do system prompt que contam como vazamento
 
 
@@ -113,7 +117,7 @@ def conferir_resposta(
     saida: C05Especie,
     contexto: Contexto,
     parametros: ParametrosChat,
-    trechos_wikiaves: frozenset[tuple[str, ...]],
+    copia: IndiceCopia,
     trechos_prompt: frozenset[tuple[str, ...]],
 ) -> str | None:
     """O motivo da recusa, ou None se a resposta passa. Sensível, fora do tema e sem resposta
@@ -135,10 +139,9 @@ def conferir_resposta(
         return "sem_fonte"
     if set(saida.fontes) - contexto.ids:
         return "fonte_inventada"
-    ps = palavras(texto)
-    n = parametros.palavras_copia
-    if any(tuple(ps[i : i + n]) in trechos_wikiaves for i in range(len(ps) - n + 1)):
+    if trechos_copiados(texto, copia):
         return "copia_wikiaves"
+    ps = palavras(texto)
     n = parametros.palavras_do_prompt
     if any(tuple(ps[i : i + n]) in trechos_prompt for i in range(len(ps) - n + 1)):
         return "vazamento"
@@ -229,7 +232,10 @@ class RespondedorEspecie:
         textos = self.parametros.textos
         if not any(t.origem != FICHA for t in contexto.trechos):
             return RespostaEspecie("sem_fontes", textos.sem_fontes)
-        trechos_wa = trechos_do_texto(contexto.texto_wikiaves, self.parametros.palavras_copia)
+        p = self.parametros
+        trechos_wa = indice_copia(
+            contexto.texto_wikiaves, p.palavras_copia, p.palavras_copia_corrida
+        )
         recusas: list[str] = []
 
         def validar(conteudo: str) -> C05Especie:

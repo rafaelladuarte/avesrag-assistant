@@ -112,8 +112,11 @@ class ConfigChatEspecie(_Base):
     contexto_caracteres: int = Field(default=24000, gt=0)
     maximo_resposta: int = Field(default=700, gt=0)
     palavras_copia_wikiaves: int = Field(default=8, ge=4)
+    palavras_copia_wikiaves_corrida: int = Field(default=12, ge=6)
     palavras_do_prompt: int = Field(default=6, ge=3)
     secoes_pt_ignoradas: list[str] = Field(default_factory=list)
+    # As notas de wikiaves_notas no lugar do texto do WikiAves, quando a espécie tem (§10.6)
+    notas_wikiaves: bool = False
     textos: TextosChatEspecie
 
 

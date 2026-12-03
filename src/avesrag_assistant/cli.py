@@ -15,6 +15,7 @@ substitui como teste com pessoas). Assistant 4: `servir` (a API e a página do b
 
 import csv
 import json
+from collections import Counter
 from collections.abc import Sequence
 from pathlib import Path
 from typing import get_args
@@ -975,6 +976,99 @@ def avaliar_chat(
         typer.echo(linha)
     destino = tsv or settings.REPORTS_DIR / "chat_especie" / "avaliacao.tsv"
     typer.echo(f"relatório: {avaliacao_chat.gravar_tsv(linhas, destino)}")
+
+
+@app.command(name="notas-wikiaves")
+def notas_wikiaves(
+    especie: list[str] = typer.Option([], "--especie", help="species_id (pode repetir)."),
+    perguntas: list[Path] = typer.Option(
+        [],
+        "--perguntas",
+        help="As espécies de um YAML de perguntas do avaliar-chat (pode repetir).",
+    ),
+    todas: bool = typer.Option(False, "--todas", help="Todas as espécies da `species`."),
+    refazer: bool = typer.Option(False, "--refazer", help="Gera de novo mesmo sem mudança."),
+    tsv: Path | None = typer.Option(
+        None,
+        "--tsv",
+        help="Revisão: original e notas por seção (padrão: reports/chat_especie/notas.tsv).",
+    ),
+) -> None:
+    """Notas do WikiAves para o chat da espécie (c06): o chat as lê no lugar do texto original.
+
+    Chama o LLM só para as espécies sem notas ou com o texto mudado; grava em wikiaves_notas.
+    """
+    from avesrag_builder.db.collections import SPECIES
+
+    from avesrag_assistant.avaliacao import chat_especie as avaliacao_chat
+    from avesrag_assistant.chat import notas as modulo
+    from avesrag_assistant.chat.contexto import SECOES_WIKIAVES, textos_wikiaves
+
+    settings = get_settings()
+    try:
+        voc, regras = vocabulario.carregar()
+        ids = list(especie)
+        for arquivo in perguntas:
+            ids += [p.especie for p in avaliacao_chat.carregar_perguntas(arquivo)]
+        db = get_db()
+        if todas:
+            ids += [d["species_id"] for d in db[SPECIES].find({}, {"species_id": 1})]
+        ids = list(dict.fromkeys(ids))
+        if not ids:
+            falhar("diga as espécies: --especie, --perguntas ou --todas", 2)
+        nomes = {
+            d["species_id"]: ((d.get("nomes") or {}).get("pt") or [d["species_id"]])[0]
+            for d in db[SPECIES].find({"species_id": {"$in": ids}}, {"species_id": 1, "nomes": 1})
+        }
+        gerador = modulo.criar_gerador(settings, voc, regras)
+        resultados = modulo.gerar_notas(db, ids, gerador, nomes, textos_wikiaves, refazer)
+    except (VocabularioInvalido, PromptInvalido, MissingSettingError) as e:
+        falhar(str(e), 2)
+    except avaliacao_chat.PerguntasInvalidas as e:
+        falhar(str(e), 2)
+    except PyMongoError as e:
+        falhar(f"falha no MongoDB ({settings.MONGODB_URI}): {e}")
+    llm = gerador.cache
+    contagem = Counter(r.status for r in resultados)
+    typer.echo(
+        f"c06 {gerador.prompt.versao} ({gerador.modelo}) · {len(ids)} espécies: "
+        + ", ".join(f"{k} {v}" for k, v in contagem.most_common())
+        + f" · {llm.chamadas} chamada(s), {llm.tokens_entrada} + {llm.tokens_saida} tokens"
+    )
+    refeitas = [r for r in resultados if r.recusas and r.status == "gerada"]
+    if refeitas:
+        typer.echo(f"  refeitas depois de recusa: {len(refeitas)}")
+    tiradas = [(r.species_id, len(r.tiradas)) for r in resultados if r.tiradas]
+    if tiradas:
+        typer.echo(
+            f"  notas tiradas por cópia: {sum(n for _, n in tiradas)} em {len(tiradas)} espécie(s)"
+        )
+    for r in resultados:
+        if r.status == "falhou":
+            typer.echo(f"  ✗ {r.species_id}: {', '.join(r.recusas)}")
+    destino = tsv or settings.REPORTS_DIR / "chat_especie" / "notas.tsv"
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    with destino.open("w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f, delimiter="\t", lineterminator="\n")
+        w.writerow(
+            ["species_id", "nome", "secao", "original", "notas", "numeros_faltando", "revisao"]
+        )
+        for sid in ids:
+            doc = db[modulo.COLECAO].find_one({"_id": sid})
+            if not doc:
+                continue
+            textos, _ = textos_wikiaves(db, sid)
+            for s in doc["secoes"]:
+                w.writerow([
+                    sid, nomes.get(sid, sid), dict(SECOES_WIKIAVES)[s["secao"]],
+                    " ".join((textos.get(s["secao"]) or "").split()),
+                    " | ".join(s["notas"]),
+                    " ".join((doc.get("numeros_faltando") or {}).get(s["secao"], [])),
+                    "",
+                ])  # fmt: skip
+            for nota in doc.get("notas_tiradas") or []:
+                w.writerow([sid, nomes.get(sid, sid), "(tirada por cópia)", "", nota, "", ""])
+    typer.echo(f"revisão: {destino}")
 
 
 @app.command()

@@ -98,6 +98,23 @@ class C05Especie(_Base):
     fora_do_tema: bool
 
 
+# As seções do WikiAves que o chat da espécie lê (chat/contexto.py, SECOES_WIKIAVES).
+SecaoWikiaves = Literal[
+    "caracteristicas", "alimentacao", "reproducao", "habitos", "distribuicao_geografica"
+]  # fmt: skip
+
+
+class SecaoNotas(_Base):
+    secao: SecaoWikiaves
+    notas: list[str] = Field(max_length=80)  # notas curtas, com outras palavras
+
+
+class C06NotasWikiaves(_Base):
+    """As notas de uma espécie feitas a partir do WikiAves (plano_chat_especie.md §10.6)."""
+
+    secoes: list[SecaoNotas] = Field(max_length=5)
+
+
 @lru_cache
 def _schemas(voc: Vocabulario, regras: RegrasBico) -> dict[str, type[BaseModel]]:
     return {
@@ -105,6 +122,7 @@ def _schemas(voc: Vocabulario, regras: RegrasBico) -> dict[str, type[BaseModel]]
         "C02Pergunta": C02Pergunta,
         "C04Candidatas": C04Candidatas,
         "C05Especie": C05Especie,
+        "C06NotasWikiaves": C06NotasWikiaves,
     }
 
 
@@ -123,4 +141,5 @@ ENTRADAS = {
     "C02Pergunta": {"pedido", "estado"},
     "C04Candidatas": {"mensagem"},
     "C05Especie": {"ave", "fontes", "historico", "pergunta"},
+    "C06NotasWikiaves": {"ave", "texto", "aviso"},
 }

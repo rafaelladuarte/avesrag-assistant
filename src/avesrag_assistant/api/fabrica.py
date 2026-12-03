@@ -84,13 +84,16 @@ def criar_chat_especie(settings: Settings, config, db, voc, regras, armazem=None
     from avesrag_assistant.chat.respondedor import ParametrosChat, TextosChat, criar_respondedor
 
     def carregar(species_id: str):
-        return carregar_contexto(db, species_id, cfg.secoes_pt_ignoradas, cfg.contexto_caracteres)
+        return carregar_contexto(
+            db, species_id, cfg.secoes_pt_ignoradas, cfg.contexto_caracteres, cfg.notas_wikiaves
+        )
 
     t = cfg.textos
     parametros = ParametrosChat(
         textos=TextosChat(t.sensivel, t.fora_do_tema, t.sem_fontes, t.falhou, t.sem_resposta),
         maximo_resposta=cfg.maximo_resposta,
         palavras_copia=cfg.palavras_copia_wikiaves,
+        palavras_copia_corrida=cfg.palavras_copia_wikiaves_corrida,
         palavras_do_prompt=cfg.palavras_do_prompt,
     )
     extra = (armazem,) if armazem is not None else ()

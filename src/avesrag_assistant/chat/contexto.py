@@ -72,10 +72,15 @@ class Contexto:
     trechos: list[Trecho] = field(default_factory=list)
     fontes: dict[str, Fonte] = field(default_factory=dict)  # origem → fonte
     cortados: int = 0  # trechos que saíram pelo limite
+    # O texto original do WikiAves quando os trechos A são as notas (wikiaves_notas): a conferência
+    # de cópia compara a resposta com o original, não com as notas.
+    original_wikiaves: str | None = None
 
     @property
     def texto_wikiaves(self) -> str:
         """Para a conferência de cópia na saída (A11)."""
+        if self.original_wikiaves is not None:
+            return self.original_wikiaves
         return "\n".join(t.texto for t in self.trechos if t.origem == WIKIAVES)
 
     @property
@@ -122,10 +127,16 @@ def trechos_wikipedia_pt(
     return saida
 
 
-def trechos_wikiaves(textos: Mapping[str, str]) -> list[Trecho]:
+def trechos_wikiaves(
+    textos: Mapping[str, str], notas: Mapping[str, Sequence[str]] | None = None
+) -> list[Trecho]:
+    """Um trecho por seção. Com `notas` (de `wikiaves_notas`), a seção que tem notas entra com
+    elas, uma por linha, no lugar do texto original."""
     saida = []
     for chave, titulo in SECOES_WIKIAVES:
         texto = _limpo(textos.get(chave))
+        if notas is not None and chave in notas:
+            texto = "\n".join(f"- {n.strip()}" for n in notas[chave] if n.strip())
         if texto:
             saida.append(Trecho(f"A{len(saida) + 1}", WIKIAVES, titulo, texto))
     return saida
@@ -205,13 +216,14 @@ def montar(
     url_wikiaves: str | None,
     ignorar_pt: Iterable[str],
     limite: int,
+    notas_wikiaves: Mapping[str, Sequence[str]] | None = None,
 ) -> Contexto:
     """O contexto de uma espécie a partir do que já foi lido do banco."""
     nomes = (doc_especie.get("nomes") or {}).get("pt") or [doc_especie["nome_cientifico"]]
     trechos = [
         *(trechos_traducao(traducao) if traducao else []),
         *(trechos_wikipedia_pt(artigo_pt.get("secoes") or [], ignorar_pt) if artigo_pt else []),
-        *trechos_wikiaves(textos_wikiaves),
+        *trechos_wikiaves(textos_wikiaves, notas_wikiaves),
     ]
     ficha = trecho_ficha(doc_especie)
     if ficha is not None:
@@ -241,6 +253,11 @@ def montar(
         trechos=trechos,
         fontes=fontes,
         cortados=cortados,
+        original_wikiaves=(
+            "\n".join(_limpo(textos_wikiaves.get(c)) for c, _ in SECOES_WIKIAVES)
+            if notas_wikiaves is not None
+            else None
+        ),
     )
 
 
@@ -249,13 +266,36 @@ def montar(
 # ---------------------------------------------------------------------------
 
 
-def carregar_contexto(
-    db: Database, species_id: str, ignorar_pt: Iterable[str], limite: int
-) -> Contexto | None:
-    """O contexto da espécie, ou None se ela não existe na `species`."""
-    # Só aqui: o `extract` e a tradução do builder não entram no import da API.
+def textos_wikiaves(db: Database, species_id: str) -> tuple[dict[str, str], str | None]:
+    """As 5 seções do WikiAves da espécie (com o texto colado à mão, como no `extract`) e o link
+    da página; vazias se a página não foi coletada."""
     from avesrag_builder.extract.pipeline import carregar_textos
+
+    registro = db[SPECIES_REGISTRY].find_one({"species_id": species_id}, {"chaves.wikiaves": 1})
+    chave = ((registro or {}).get("chaves") or {}).get("wikiaves")
+    if not chave:
+        return {}, None
+    textos = carregar_textos(db, [species_id]).get(species_id, {})
+    pagina = (db[RAW_WIKIAVES].find_one({"_id": chave}, {"dados.pagina": 1}) or {}).get(
+        "dados", {}
+    ).get("pagina") or {}
+    textos = {**textos, "distribuicao_geografica": pagina.get("distribuicao_geografica") or ""}
+    return textos, pagina.get("url")
+
+
+def carregar_contexto(
+    db: Database,
+    species_id: str,
+    ignorar_pt: Iterable[str],
+    limite: int,
+    usar_notas: bool = False,
+) -> Contexto | None:
+    """O contexto da espécie, ou None se ela não existe na `species`. Com `usar_notas`, as notas
+    de `wikiaves_notas` entram no lugar do texto do WikiAves, se a espécie tiver."""
+    # Só aqui: o `extract` e a tradução do builder não entram no import da API.
     from avesrag_builder.traducao import traducao_do_artigo
+
+    from avesrag_assistant.chat.notas import notas_da_especie
 
     doc = db[SPECIES].find_one(
         {"species_id": species_id},
@@ -269,18 +309,7 @@ def carregar_contexto(
     artigos = dados.get("artigos") or {}
     qid = str(wiki["_id"]).split(":", 1)[1] if wiki else None
     traducao = traducao_do_artigo(db, qid) if qid else None
-
-    textos: dict[str, str] = {}
-    url_wikiaves = None
-    registro = db[SPECIES_REGISTRY].find_one({"species_id": species_id}, {"chaves.wikiaves": 1})
-    chave = ((registro or {}).get("chaves") or {}).get("wikiaves")
-    if chave:
-        textos = carregar_textos(db, [species_id]).get(species_id, {})
-        pagina = (db[RAW_WIKIAVES].find_one({"_id": chave}, {"dados.pagina": 1}) or {}).get(
-            "dados", {}
-        ).get("pagina") or {}
-        textos = {**textos, "distribuicao_geografica": pagina.get("distribuicao_geografica") or ""}
-        url_wikiaves = pagina.get("url")
+    textos, url_wikiaves = textos_wikiaves(db, species_id)
     return montar(
         doc,
         traducao,
@@ -291,4 +320,5 @@ def carregar_contexto(
         url_wikiaves,
         ignorar_pt,
         limite,
+        notas_da_especie(db, species_id) if usar_notas else None,
     )
