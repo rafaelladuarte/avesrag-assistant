@@ -416,3 +416,9 @@ def test_resposta_guardada_que_nao_passa_mais_e_pedida_de_novo(tmp_path, vocab_r
     resposta = r.responder("sp_a", "O que come?")
     assert resposta.tipo == "resposta" and resposta.recusas == ("alfabeto", "alfabeto")
     assert len(falso.pedidos) == 2  # a guardada e a primeira nova, ruins; a segunda passou
+
+
+def test_estaticos_sempre_conferidos_com_o_servidor(montar):
+    m = montar()
+    assert m.cliente.get("/static/app.js").headers["cache-control"] == "no-cache"
+    assert m.cliente.get("/creditos").headers["cache-control"] == "no-cache"

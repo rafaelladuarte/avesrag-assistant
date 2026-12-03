@@ -179,6 +179,10 @@ def criar_app(
         resposta = await call_next(request)
         if request.url.path.startswith("/api/"):
             resposta.headers["Cache-Control"] = "no-store"
+        elif "Cache-Control" not in resposta.headers:
+            # Páginas e estáticos: o navegador sempre confere com o servidor (o etag evita baixar
+            # de novo). Sem isso, guardava o app.js antigo e a seção nova da ficha não aparecia.
+            resposta.headers["Cache-Control"] = "no-cache"
         resposta.headers["X-Content-Type-Options"] = "nosniff"
         resposta.headers["Referrer-Policy"] = "no-referrer"
         return resposta
