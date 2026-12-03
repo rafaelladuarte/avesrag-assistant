@@ -116,9 +116,9 @@ def test_csv_real_das_sessoes():
     assert all(a.foto_url.startswith("https://inaturalist-open-data") for a in aves.values())
 
 
-def test_teste_e_as_aves_dos_formularios_d_e_f(vocab_regras):
-    """O teste são as 15 aves de D, E e F (`especie_formulario_v2.csv`), e nenhuma delas
-    fica na calibração (plano_ciclo1.md §3.1, opção 1)."""
+def test_teste_e_as_aves_dos_formularios_d_a_f_e_t1_a_t3(vocab_regras):
+    """O teste são as 15 aves de D, E e F (`especie_formulario_v2.csv`, plano_ciclo1.md §3.1,
+    opção 1) e as 15 da rodada limpa T1 a T3 (§9.3), e nenhuma delas fica na calibração."""
     from avesrag_assistant.avaliacao.casos import carregar_casos
     from avesrag_assistant.avaliacao.sorteio import ler_species_ids
     from avesrag_assistant.settings import ROOT_DIR
@@ -127,14 +127,15 @@ def test_teste_e_as_aves_dos_formularios_d_e_f(vocab_regras):
     def_ = ler_species_ids(pasta / "especie_formulario_v2.csv")
     assert len(def_) == 15
     casos = carregar_casos(pasta / "casos.yaml", *vocab_regras)
-    assert not def_ & {c.esperada for c in casos if c.uso == "calibracao"}
-    assert {c.esperada for c in casos if c.uso == "teste"} <= def_
+    futura = ler_species_ids(pasta / "especies_rodada_futura.csv")
+    assert not (def_ | futura) & {c.esperada for c in casos if c.uso == "calibracao"}
+    assert {c.esperada for c in casos if c.uso == "teste"} <= def_ | futura
     assert not def_ & ler_species_ids(pasta / "especies_formulario.csv")  # A, B e C
 
 
-def test_aves_da_rodada_futura_fora_de_tudo(vocab_regras):
-    """As 15 aves sorteadas para uma rodada futura de teste (T1 a T3) nunca nos casos,
-    nas sessões ou nos formulários A a F."""
+def test_aves_da_rodada_limpa_fora_de_tudo(vocab_regras):
+    """As 15 aves da rodada limpa (T1 a T3) só nos casos de teste, e nunca nas sessões ou nos
+    formulários A a F."""
     from avesrag_assistant.avaliacao.casos import carregar_casos
     from avesrag_assistant.avaliacao.sorteio import ler_species_ids
     from avesrag_assistant.settings import ROOT_DIR
@@ -143,7 +144,8 @@ def test_aves_da_rodada_futura_fora_de_tudo(vocab_regras):
     futura = ler_species_ids(pasta / "especies_rodada_futura.csv")
     assert len(futura) == 15
     casos = carregar_casos(pasta / "casos.yaml", *vocab_regras)
-    assert not futura & {c.esperada for c in casos}
+    assert not futura & {c.esperada for c in casos if c.uso != "teste"}
+    assert {c.esperada for c in casos if c.id.startswith("t")} == futura
     assert not futura & ler_species_ids(pasta / "especies_sessoes.csv")
     assert not futura & ler_species_ids(pasta / "especies_formulario.csv")
     assert not futura & ler_species_ids(pasta / "especie_formulario_v2.csv")

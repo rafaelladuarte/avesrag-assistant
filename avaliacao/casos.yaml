@@ -28,6 +28,14 @@
 # teste conta só os casos `origem: foto`; os outros ficam como referência. É um
 # teste otimista: 8 das 15 aves têm correção de curadoria anterior e quase todas são
 # muito conhecidas. As fichas das 15 ficam congeladas daqui em diante (§3.2).
+# 03/12/2026 (fecha o ciclo 1, planos/plano_ciclo1.md §9.3): as respostas dos formulários
+# entraram no teste. p051–p111: D, E e F (respostas de 26/11 a 30/11); a foto 2 do E
+# (sabiá-laranjeira) ficou de fora, porque as 8 pessoas descreveram uma ave branca: a foto do
+# formulário não confere com o registro. t001–t056: T1, T2 e T3 (30/11), a rodada limpa
+# (AV4: 15 aves fora de todos os casos, das sessões e dos formulários A a F; só a
+# maria-preta-de-penacho tem correção, de antes do sorteio). Como em p001–p050, saíram as
+# respostas vazias, as que são só o nome ("Coruja", "Tucano", "Um periquito") e as que não
+# descrevem a ave ("Ave porte pequeno", "Pequena."). Anotação proposta pelo Claude, a revisar.
 versao: "1.0"
 casos:
   - id: c001
@@ -1109,3 +1117,1095 @@ casos:
       cores_por_parte: [{ parte: bico, cor: marrom }]
       marcas: [pintado, coleira]
       bico: { comprimento: longo, espessura: fino }
+  - id: p051
+    descricao: "ave marrom com cara redondo e olhos amarelos arregalado"
+    esperada: sp_megascops_choliba # corujinha-do-mato
+    autoria: form_D_r1
+    origem: foto
+    uso: teste
+    atributos:
+      cores: [marrom]
+      cores_por_parte: [{ parte: olho, cor: amarelo }]
+  - id: p052
+    descricao: "ave fofinha com peito amarelo e garganta preta, na regiao do olho é branco e em cima da cabeça é preto também, o peito dela é branco mas cheio de pintinhas preta, estava em uma arvore com casca grossa"
+    esperada: sp_colaptes_campestris # pica-pau-do-campo
+    autoria: form_D_r1
+    origem: foto
+    uso: teste
+    atributos:
+      cores: [amarelo, preto, branco]
+      cores_por_parte: [{ parte: peito, cor: amarelo }, { parte: garganta, cor: preto }, { parte: cabeca, cor: preto }]
+      marcas: [pintado, garganta_contrastante]
+  - id: p053
+    descricao: "pequena ave amarela com cabeça laranja em cima de um arbusto"
+    esperada: sp_sicalis_flaveola # canário-da-terra
+    autoria: form_D_r1
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [pequeno]
+      cores: [amarelo, laranja]
+      cores_por_parte: [{ parte: cabeca, cor: laranja }]
+      onde_estava: [vegetacao_baixa]
+  - id: p054
+    descricao: "ave linda, serena branca com manchas bege, parecia estar dormindo ou com olhos cerrados por conta do sol, bico pequeno e curvo, pode ser uma especie de coruja"
+    esperada: sp_athene_cunicularia # coruja-buraqueira
+    autoria: form_D_r1
+    origem: foto
+    uso: teste
+    atributos:
+      cores: [branco, bege]
+      marcas: [pintado]
+      bico: { comprimento: curto }
+  - id: p055
+    descricao: "ave linda, com bico grande e laranja, tem garganta branca e corpo todo preto, olhos azul na copa de uma arvore seca"
+    esperada: sp_ramphastos_toco # tucanuçu
+    autoria: form_D_r1
+    origem: foto
+    uso: teste
+    atributos:
+      cores: [preto, branco, laranja]
+      cores_por_parte: [{ parte: bico, cor: laranja }, { parte: garganta, cor: branco }, { parte: olho, cor: azul }]
+      marcas: [garganta_contrastante]
+      bico: { comprimento: longo }
+      onde_estava: [copa]
+  - id: p056
+    descricao: "ave marrom e com olhos bem redondos"
+    esperada: sp_megascops_choliba # corujinha-do-mato
+    autoria: form_D_r2
+    origem: foto
+    uso: teste
+    atributos:
+      cores: [marrom]
+  - id: p057
+    descricao: "ave pequena, amarela e com um bico bem fino e pontudo"
+    esperada: sp_colaptes_campestris # pica-pau-do-campo
+    autoria: form_D_r2
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [pequeno]
+      cores: [amarelo]
+      bico: { espessura: fino }
+  - id: p058
+    descricao: "ave pequena e toda amarela"
+    esperada: sp_sicalis_flaveola # canário-da-terra
+    autoria: form_D_r2
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [pequeno]
+      cores: [amarelo]
+  - id: p059
+    descricao: "ave pequena, branca e bege"
+    esperada: sp_athene_cunicularia # coruja-buraqueira
+    autoria: form_D_r2
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [pequeno]
+      cores: [branco, bege]
+  - id: p060
+    descricao: "ave média e com bico amarelo e laranja"
+    esperada: sp_ramphastos_toco # tucanuçu
+    autoria: form_D_r2
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [medio]
+      cores_por_parte: [{ parte: bico, cor: amarelo }, { parte: bico, cor: laranja }]
+  - id: p061
+    descricao: "Uma ave com olhos grandes e redondos, marrom com bico estreito"
+    esperada: sp_megascops_choliba # corujinha-do-mato
+    autoria: form_D_r4
+    origem: foto
+    uso: teste
+    atributos:
+      cores: [marrom]
+      bico: { espessura: fino }
+  - id: p062
+    descricao: "Penugem do corpo igual de uma zebra, do papo laranja e na cabeça uma mistura de laranja, branco e preto, bico longo"
+    esperada: sp_colaptes_campestris # pica-pau-do-campo
+    autoria: form_D_r4
+    origem: foto
+    uso: teste
+    atributos:
+      cores: [preto, branco, laranja]
+      cores_por_parte: [{ parte: garganta, cor: laranja }, { parte: cabeca, cor: laranja }]
+      marcas: [listrado]
+      bico: { comprimento: longo }
+  - id: p063
+    descricao: "Ave de porte pequeno, todo amarelo e bico curto"
+    esperada: sp_sicalis_flaveola # canário-da-terra
+    autoria: form_D_r4
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [pequeno]
+      cores: [amarelo]
+      bico: { comprimento: curto }
+  - id: p064
+    descricao: "Ave que fica de pé, toda branca e um pouco laranja na cabeça, bico estreito e olhos finos"
+    esperada: sp_athene_cunicularia # coruja-buraqueira
+    autoria: form_D_r4
+    origem: foto
+    uso: teste
+    atributos:
+      cores: [branco, laranja]
+      cores_por_parte: [{ parte: cabeca, cor: laranja }]
+      bico: { espessura: fino }
+  - id: p065
+    descricao: "Ave preta e branca com o bico muito comprido e laranja com a ponta preta"
+    esperada: sp_ramphastos_toco # tucanuçu
+    autoria: form_D_r4
+    origem: foto
+    uso: teste
+    atributos:
+      cores: [preto, branco]
+      cores_por_parte: [{ parte: bico, cor: laranja }, { parte: bico, cor: preto }]
+      bico: { comprimento: muito_longo }
+  - id: p066
+    descricao: "Ave pequena amarelada, com olhos vermelho em um pé de jabuticaba"
+    esperada: sp_furnarius_rufus # joão-de-barro
+    autoria: form_E_r1
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [pequeno]
+      cores: [amarelo]
+      cores_por_parte: [{ parte: olho, cor: vermelho }]
+  - id: p067
+    descricao: "ave voando, com peito e asas amareto, mascara preta, garganta branca"
+    esperada: sp_pitangus_sulphuratus # bem-te-vi
+    autoria: form_E_r1
+    origem: foto
+    uso: teste
+    atributos:
+      cores: [amarelo, preto, branco]
+      cores_por_parte: [{ parte: peito, cor: amarelo }, { parte: asas, cor: amarelo }, { parte: garganta, cor: branco }]
+      marcas: [mascara, garganta_contrastante]
+      onde_estava: [no_ar]
+  - id: p068
+    descricao: "ave verde com olhos vermelho e cabeça amarela, perto do bico parece ter uma mancha azul, bico é curvo e curto"
+    esperada: sp_amazona_aestiva # papagaio-verdadeiro
+    autoria: form_E_r1
+    origem: foto
+    uso: teste
+    atributos:
+      cores: [verde, amarelo, azul]
+      cores_por_parte: [{ parte: olho, cor: vermelho }, { parte: cabeca, cor: amarelo }]
+      bico: { comprimento: curto }
+  - id: p069
+    descricao: "ave grande, com pernas comprida na cor cinza, ela tambem tem pescoço comprido com peito preto"
+    esperada: sp_rhea_americana # ema
+    autoria: form_E_r1
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [grande]
+      cores: [cinza, preto]
+      cores_por_parte: [{ parte: peito, cor: preto }]
+  - id: p070
+    descricao: "Passarinho todo marrozinho, que me lembra uma pomba"
+    esperada: sp_furnarius_rufus # joão-de-barro
+    autoria: form_E_r2
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [pequeno]
+      cores: [marrom]
+  - id: p071
+    descricao: "Todo amarelo com olhos que parecem que tem delineado e a cabeça branca"
+    esperada: sp_pitangus_sulphuratus # bem-te-vi
+    autoria: form_E_r2
+    origem: foto
+    uso: teste
+    atributos:
+      cores: [amarelo, branco]
+      cores_por_parte: [{ parte: cabeca, cor: branco }]
+      marcas: [mascara]
+  - id: p072
+    descricao: "Uma mulata verde, manchada de vermelho e ponta azul perto do bico"
+    esperada: sp_amazona_aestiva # papagaio-verdadeiro
+    autoria: form_E_r2
+    origem: foto
+    uso: teste
+    atributos:
+      cores: [verde, vermelho, azul]
+  - id: p073
+    descricao: "Pernas e pescoço longos, corpo oval e penas longa, ave bem grande."
+    esperada: sp_rhea_americana # ema
+    autoria: form_E_r2
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [grande]
+  - id: p074
+    descricao: "Um pássaro dourado / com detalhes pretos de pequeno porte, bico escuro"
+    esperada: sp_furnarius_rufus # joão-de-barro
+    autoria: form_E_r3
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [pequeno]
+      cores: [amarelo, preto]
+      cores_por_parte: [{ parte: bico, cor: preto }]
+  - id: p075
+    descricao: "Um pássaro de corpo amarelo, cabeça branca com uma faixa negra que a circunda na altura dos olhos, pequeno porte"
+    esperada: sp_pitangus_sulphuratus # bem-te-vi
+    autoria: form_E_r3
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [pequeno]
+      cores: [amarelo, branco, preto]
+      cores_por_parte: [{ parte: cabeca, cor: branco }]
+      marcas: [mascara]
+  - id: p076
+    descricao: "Pássaro colorido, tonalidades vivas como verde e amarelo, bico curto, médio porte"
+    esperada: sp_amazona_aestiva # papagaio-verdadeiro
+    autoria: form_E_r3
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [medio]
+      cores: [verde, amarelo]
+      bico: { comprimento: curto }
+  - id: p077
+    descricao: "Ave de grande porte, majoritamente terrestre, longas e poderosas pernas, asas grande e pesadas sem serem feitas para voar, pescoço longo"
+    esperada: sp_rhea_americana # ema
+    autoria: form_E_r3
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [grande]
+      onde_estava: [chao]
+  - id: p078
+    descricao: "passarinho pequeno com bico fino e marronzinho claro"
+    esperada: sp_furnarius_rufus # joão-de-barro
+    autoria: form_E_r4
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [pequeno]
+      cores: [marrom]
+      bico: { espessura: fino }
+  - id: p079
+    descricao: "passaro amarelo com uma lista preta nos rosto na parte dos olhos com as penas marrom com cinza"
+    esperada: sp_pitangus_sulphuratus # bem-te-vi
+    autoria: form_E_r4
+    origem: foto
+    uso: teste
+    atributos:
+      cores: [amarelo, preto, marrom, cinza]
+      marcas: [mascara]
+  - id: p080
+    descricao: "passaro ver com bico curvado com o papo laranjinha e o corpo verde e amarelo"
+    esperada: sp_amazona_aestiva # papagaio-verdadeiro
+    autoria: form_E_r4
+    origem: foto
+    uso: teste
+    atributos:
+      cores: [verde, amarelo, laranja]
+      cores_por_parte: [{ parte: garganta, cor: laranja }]
+  - id: p081
+    descricao: "ave grande com as pernas cumpridas e o pescoço alto com as asas bem cumpridas quando abre"
+    esperada: sp_rhea_americana # ema
+    autoria: form_E_r4
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [grande]
+  - id: p082
+    descricao: "um passarinho de bico curto marrom amarelado em um galho de arvore"
+    esperada: sp_furnarius_rufus # joão-de-barro
+    autoria: form_E_r5
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [pequeno]
+      cores: [marrom, amarelo]
+      bico: { comprimento: curto }
+  - id: p083
+    descricao: "um beija flor de cabeça branca, com a mascara do batman nos olhos e peito verde abacate"
+    esperada: sp_pitangus_sulphuratus # bem-te-vi
+    autoria: form_E_r5
+    origem: foto
+    uso: teste
+    atributos:
+      cores: [branco, verde]
+      cores_por_parte: [{ parte: cabeca, cor: branco }, { parte: peito, cor: verde }]
+      marcas: [mascara]
+  - id: p084
+    descricao: "uma arara ou papagaio em um galho sego de arvore"
+    esperada: sp_amazona_aestiva # papagaio-verdadeiro
+    autoria: form_E_r5
+    origem: foto
+    uso: teste
+  - id: p085
+    descricao: "uma ema ou avestruz no chão em uma vegetação baixa"
+    esperada: sp_rhea_americana # ema
+    autoria: form_E_r5
+    origem: foto
+    uso: teste
+    atributos:
+      onde_estava: [chao]
+  - id: p086
+    descricao: "\"passarinho\" aparentemente pequeno, da cor marrom, olhos da cor do corpo, bico fino e um pouco cumprido. aproximadamente uns 15cm da cabeça ao rabo."
+    esperada: sp_furnarius_rufus # joão-de-barro
+    autoria: form_E_r6
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [pequeno]
+      cores: [marrom]
+      bico: { comprimento: longo, espessura: fino }
+  - id: p087
+    descricao: "ave do corpo amarelo, cabeça branca com preta, bico longo preto, gosta de \"beijar\" flores."
+    esperada: sp_pitangus_sulphuratus # bem-te-vi
+    autoria: form_E_r6
+    origem: foto
+    uso: teste
+    atributos:
+      cores: [amarelo, branco, preto]
+      cores_por_parte: [{ parte: cabeca, cor: branco }, { parte: cabeca, cor: preto }, { parte: bico, cor: preto }]
+      bico: { comprimento: longo }
+  - id: p088
+    descricao: "ave tradicional na amazônia, cores verde e amarelo, bico curvado pra baixo, costuma repedir o que as pessoas falam quando domesticado."
+    esperada: sp_amazona_aestiva # papagaio-verdadeiro
+    autoria: form_E_r6
+    origem: foto
+    uso: teste
+    atributos:
+      cores: [verde, amarelo]
+  - id: p089
+    descricao: "ave preta do pescoço e as patas longas, penas longas do lado esquerdo e direito em formato de \"coração\", aparentemente não voa."
+    esperada: sp_rhea_americana # ema
+    autoria: form_E_r6
+    origem: foto
+    uso: teste
+    atributos:
+      cores: [preto]
+  - id: p090
+    descricao: "Passaro meio marrom com amarelo bico pequeno olhos arredondados"
+    esperada: sp_furnarius_rufus # joão-de-barro
+    autoria: form_E_r7
+    origem: foto
+    uso: teste
+    atributos:
+      cores: [marrom, amarelo]
+      bico: { comprimento: curto }
+  - id: p091
+    descricao: "Passaro amarelo, pescoço e cabeça branca com uma faixa preta nos olhos, bico grande"
+    esperada: sp_pitangus_sulphuratus # bem-te-vi
+    autoria: form_E_r7
+    origem: foto
+    uso: teste
+    atributos:
+      cores: [amarelo, branco, preto]
+      cores_por_parte: [{ parte: cabeca, cor: branco }]
+      marcas: [mascara]
+      bico: { comprimento: longo }
+  - id: p092
+    descricao: "passaro verde com manchas amarelas, bico curvado e olhos arredondados"
+    esperada: sp_amazona_aestiva # papagaio-verdadeiro
+    autoria: form_E_r7
+    origem: foto
+    uso: teste
+    atributos:
+      cores: [verde, amarelo]
+  - id: p093
+    descricao: "Ave grande pescoço e pernas longas, cheia de penas e asas gigantes"
+    esperada: sp_rhea_americana # ema
+    autoria: form_E_r7
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [grande]
+  - id: p094
+    descricao: "É uma ave com bico pequeno, com penas curtas de cor marron claro e tem um tamanho pequeno também."
+    esperada: sp_furnarius_rufus # joão-de-barro
+    autoria: form_E_r8
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [pequeno]
+      cores: [marrom]
+      bico: { comprimento: curto }
+  - id: p095
+    descricao: "É uma ave que possui várias cores, com o corpo verde, a cabeça branca e em volta dos olhos pretos. Bico pequeno preto. Tamanho pequeno e as asas seguem a cor do corpo com as pontas marrons"
+    esperada: sp_pitangus_sulphuratus # bem-te-vi
+    autoria: form_E_r8
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [pequeno]
+      cores: [verde, branco, preto, marrom]
+      cores_por_parte: [{ parte: cabeca, cor: branco }, { parte: bico, cor: preto }]
+      marcas: [mascara]
+      bico: { comprimento: curto }
+  - id: p096
+    descricao: "Uma ave com tons verde e amarelo, bico curvado, um tamanho médio que consegue imitar a voz humana. Possui penas longas"
+    esperada: sp_amazona_aestiva # papagaio-verdadeiro
+    autoria: form_E_r8
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [medio]
+      cores: [verde, amarelo]
+  - id: p097
+    descricao: "É uma ave grande com penas bem compridas, tem tons de cinza, preto e branco. Tem pernas e pescoço alongados."
+    esperada: sp_rhea_americana # ema
+    autoria: form_E_r8
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [grande]
+      cores: [cinza, preto, branco]
+  - id: p098
+    descricao: "ave com pernas comprida marrom com um topete, vi de longe em um campo de grama"
+    esperada: sp_cariama_cristata # seriema
+    autoria: form_F_r1
+    origem: foto
+    uso: teste
+    atributos:
+      cores: [marrom]
+      marcas: [topete]
+      ambiente: [cerrado_campo]
+  - id: p099
+    descricao: "ave grande com olhos branco eu acho e pescoço preto e peito branco, na ponta do bico é laranja e tem tipo um grello no nariz igual de galinha"
+    esperada: sp_sarcoramphus_papa # urubu-rei
+    autoria: form_F_r1
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [grande]
+      cores: [preto, branco, laranja]
+      cores_por_parte: [{ parte: olho, cor: branco }, { parte: peito, cor: branco }, { parte: bico, cor: laranja }]
+      marcas: [pele_nua]
+  - id: p100
+    descricao: "ave branca ou cinza em um ninho, pequena, as asas parece que tem um tom de azul bem clarinho, olhos pretos"
+    esperada: sp_thraupis_sayaca # sanhaço-cinzento
+    autoria: form_F_r1
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [pequeno]
+      cores: [branco, cinza, azul]
+      cores_por_parte: [{ parte: asas, cor: azul }]
+  - id: p101
+    descricao: "ave pequena pousada em um galho, cabeça cinza e peito amarelo que vai esfumassando ate o cinza na cabeça, bico pequeno preto"
+    esperada: sp_tyrannus_melancholicus # suiriri
+    autoria: form_F_r1
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [pequeno]
+      cores: [cinza, amarelo]
+      cores_por_parte: [{ parte: cabeca, cor: cinza }, { parte: peito, cor: amarelo }, { parte: bico, cor: preto }]
+      bico: { comprimento: curto }
+      o_que_fazia: [pousada]
+  - id: p102
+    descricao: "ave gordinha no chão, com barriga bege e costa marrom com manchas marrom esccuro, cabeça cinza com topete preto"
+    esperada: sp_zonotrichia_capensis # tico-tico
+    autoria: form_F_r1
+    origem: foto
+    uso: teste
+    atributos:
+      cores: [bege, marrom, cinza, preto]
+      cores_por_parte: [{ parte: barriga, cor: bege }, { parte: dorso, cor: marrom }, { parte: cabeca, cor: cinza }]
+      marcas: [topete]
+      onde_estava: [chao]
+  - id: p103
+    descricao: "É uma sariema, pequena com os pés maior que o tronco"
+    esperada: sp_cariama_cristata # seriema
+    autoria: form_F_r2
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [pequeno]
+  - id: p104
+    descricao: "Mano é uma ave com corpo grande e o peito pequeno com um bico muito colorido e no pescoço tem um degrade vermelho e amarelo"
+    esperada: sp_sarcoramphus_papa # urubu-rei
+    autoria: form_F_r2
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [grande]
+      cores: [vermelho, amarelo]
+  - id: p105
+    descricao: "É uma ave pequena com cores meio azulada acizentada"
+    esperada: sp_thraupis_sayaca # sanhaço-cinzento
+    autoria: form_F_r2
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [pequeno]
+      cores: [azul, cinza]
+  - id: p106
+    descricao: "É uma ave com o peito amarelo é pequena"
+    esperada: sp_tyrannus_melancholicus # suiriri
+    autoria: form_F_r2
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [pequeno]
+      cores: [amarelo]
+      cores_por_parte: [{ parte: peito, cor: amarelo }]
+  - id: p107
+    descricao: "Uma ave pequena e meio gordinha lembra uma codorna mas voa e tem mais cores nas penas"
+    esperada: sp_zonotrichia_capensis # tico-tico
+    autoria: form_F_r2
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [pequeno]
+  - id: p108
+    descricao: "Ave de porte pequeno, esguia."
+    esperada: sp_cariama_cristata # seriema
+    autoria: form_F_r3
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [pequeno]
+  - id: p109
+    descricao: "Árvore porte grande, pernas grossas, bico amarelado com detalhes em laranja."
+    esperada: sp_sarcoramphus_papa # urubu-rei
+    autoria: form_F_r3
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [grande]
+      cores_por_parte: [{ parte: bico, cor: amarelo }, { parte: bico, cor: laranja }]
+  - id: p110
+    descricao: "Ave porte pequeno, azulada"
+    esperada: sp_thraupis_sayaca # sanhaço-cinzento
+    autoria: form_F_r3
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [pequeno]
+      cores: [azul]
+  - id: p111
+    descricao: "Ave pequena penas amarelas."
+    esperada: sp_tyrannus_melancholicus # suiriri
+    autoria: form_F_r3
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [pequeno]
+      cores: [amarelo]
+  - id: t001
+    descricao: "Uma ave metade laranja com as asas pretas que parece um corvo"
+    esperada: sp_icterus_jamacaii # corrupião
+    autoria: form_T1_r1
+    origem: foto
+    uso: teste
+    atributos:
+      cores: [laranja, preto]
+      cores_por_parte: [{ parte: asas, cor: preto }]
+  - id: t002
+    descricao: "Uma ave pequenina meio colorida com o corpo amarelo e um rabo grande"
+    esperada: sp_basileuterus_culicivorus # pula-pula
+    autoria: form_T1_r1
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [pequeno]
+      cores: [amarelo]
+      cauda: [longa]
+  - id: t003
+    descricao: "Um corvo menor"
+    esperada: sp_knipolegus_lophotes # maria-preta-de-penacho
+    autoria: form_T1_r1
+    origem: foto
+    uso: teste
+  - id: t004
+    descricao: "Uma ave meio gordinha com um cabelo de pica pau"
+    esperada: sp_synallaxis_spixi # joão-teneném
+    autoria: form_T1_r1
+    origem: foto
+    uso: teste
+    atributos:
+      marcas: [topete]
+  - id: t005
+    descricao: "Um papagaio verde"
+    esperada: sp_amazona_vinacea # papagaio-de-peito-roxo
+    autoria: form_T1_r1
+    origem: foto
+    uso: teste
+    atributos:
+      cores: [verde]
+  - id: t006
+    descricao: "Porte pequeno cores chamativas"
+    esperada: sp_icterus_jamacaii # corrupião
+    autoria: form_T1_r2
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [pequeno]
+  - id: t007
+    descricao: "Toda preta"
+    esperada: sp_knipolegus_lophotes # maria-preta-de-penacho
+    autoria: form_T1_r2
+    origem: foto
+    uso: teste
+    atributos:
+      cores: [preto]
+  - id: t008
+    descricao: "Nao é bonita. Tem cobertura na cabeça"
+    esperada: sp_synallaxis_spixi # joão-teneném
+    autoria: form_T1_r2
+    origem: foto
+    uso: teste
+    atributos:
+      marcas: [capuz]
+  - id: t009
+    descricao: "Muito comum no cerrado e barulhenta"
+    esperada: sp_amazona_vinacea # papagaio-de-peito-roxo
+    autoria: form_T1_r2
+    origem: foto
+    uso: teste
+    atributos:
+      ambiente: [cerrado_campo]
+  - id: t010
+    descricao: "É como um pardal com asas e cabeça preta e peito laranja. Alem disso, a ponta da asa tem uma mancha branca"
+    esperada: sp_icterus_jamacaii # corrupião
+    autoria: form_T1_r3
+    origem: foto
+    uso: teste
+    atributos:
+      cores: [preto, laranja, branco]
+      cores_por_parte: [{ parte: asas, cor: preto }, { parte: cabeca, cor: preto }, { parte: peito, cor: laranja }]
+      marcas: [faixa_na_asa]
+  - id: t011
+    descricao: "Como um canário de peito amarelo e um tom meio azulado"
+    esperada: sp_basileuterus_culicivorus # pula-pula
+    autoria: form_T1_r3
+    origem: foto
+    uso: teste
+    atributos:
+      cores: [amarelo, azul]
+      cores_por_parte: [{ parte: peito, cor: amarelo }]
+  - id: t012
+    descricao: "É como um corvo pequeno"
+    esperada: sp_knipolegus_lophotes # maria-preta-de-penacho
+    autoria: form_T1_r3
+    origem: foto
+    uso: teste
+  - id: t013
+    descricao: "Parece um canarinho fêmea"
+    esperada: sp_synallaxis_spixi # joão-teneném
+    autoria: form_T1_r3
+    origem: foto
+    uso: teste
+  - id: t014
+    descricao: "Preta."
+    esperada: sp_knipolegus_lophotes # maria-preta-de-penacho
+    autoria: form_T1_r4
+    origem: foto
+    uso: teste
+    atributos:
+      cores: [preto]
+  - id: t015
+    descricao: "Cinza."
+    esperada: sp_synallaxis_spixi # joão-teneném
+    autoria: form_T1_r4
+    origem: foto
+    uso: teste
+    atributos:
+      cores: [cinza]
+  - id: t016
+    descricao: "Um passarinho do tamanho de um pardal porém com cores mais chamativas como o laranja florescente em seu peito , com a cabeça rabo e assas na cor preta e nas assas tem uma pequena parte branca que tem o seu charme"
+    esperada: sp_icterus_jamacaii # corrupião
+    autoria: form_T1_r5
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [pequeno]
+      cores: [laranja, preto, branco]
+      cores_por_parte: [{ parte: peito, cor: laranja }, { parte: cabeca, cor: preto }, { parte: cauda, cor: preto }, { parte: asas, cor: preto }]
+      marcas: [faixa_na_asa]
+  - id: t017
+    descricao: "Uma ave com aspecto de olhos cansados que tem a parte de baixo do peito amarelo Com a base de suas assas na cores que parece mesmo meio verde amarelado"
+    esperada: sp_basileuterus_culicivorus # pula-pula
+    autoria: form_T1_r5
+    origem: foto
+    uso: teste
+    atributos:
+      cores: [amarelo, verde]
+      cores_por_parte: [{ parte: peito, cor: amarelo }]
+  - id: t018
+    descricao: "Um pássaro que parece um corvo todo preta mas não sei se é um corvo em cima de uma estaca de madeira"
+    esperada: sp_knipolegus_lophotes # maria-preta-de-penacho
+    autoria: form_T1_r5
+    origem: foto
+    uso: teste
+    atributos:
+      cores: [preto]
+      o_que_fazia: [pousada]
+  - id: t019
+    descricao: "Tem uma ave pousada em uma árvore com essa árvore estar seca parece ser uma região mais árida, ele e marrom claro uhhh bege claro no que tem tem um moicano vermelho só que é um vermelho desbotado mais um marrom avermelhado como terra vermelha ele parece ser meio gordinho tbm"
+    esperada: sp_synallaxis_spixi # joão-teneném
+    autoria: form_T1_r5
+    origem: foto
+    uso: teste
+    atributos:
+      cores: [marrom, bege, vermelho]
+      cores_por_parte: [{ parte: cabeca, cor: vermelho }]
+      marcas: [topete]
+      o_que_fazia: [pousada]
+  - id: t020
+    descricao: "Uma papagaio verde ou com as penas perto do nariz avermelhado, porém seu peito está marrom, tirando o peito marrom meio cinza o restante das cores é de um papagaio"
+    esperada: sp_amazona_vinacea # papagaio-de-peito-roxo
+    autoria: form_T1_r5
+    origem: foto
+    uso: teste
+    atributos:
+      cores: [verde, vermelho, marrom, cinza]
+      cores_por_parte: [{ parte: peito, cor: marrom }]
+  - id: t021
+    descricao: "É laranja e preta e tem um formato que lembra uma bala em movimento"
+    esperada: sp_icterus_jamacaii # corrupião
+    autoria: form_T1_r6
+    origem: foto
+    uso: teste
+    atributos:
+      cores: [laranja, preto]
+  - id: t022
+    descricao: "É pequenininha, redonda e tem a barriga amarela"
+    esperada: sp_basileuterus_culicivorus # pula-pula
+    autoria: form_T1_r6
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [pequeno]
+      cores: [amarelo]
+      cores_por_parte: [{ parte: barriga, cor: amarelo }]
+  - id: t023
+    descricao: "Uma ave preta com asas compridas e \"pontudas\" e com um topete"
+    esperada: sp_knipolegus_lophotes # maria-preta-de-penacho
+    autoria: form_T1_r6
+    origem: foto
+    uso: teste
+    atributos:
+      cores: [preto]
+      marcas: [topete]
+  - id: t024
+    descricao: "É redonda, tem a cabeça vermelha e lembra um \"angry bird\""
+    esperada: sp_synallaxis_spixi # joão-teneném
+    autoria: form_T1_r6
+    origem: foto
+    uso: teste
+    atributos:
+      cores: [vermelho]
+      cores_por_parte: [{ parte: cabeca, cor: vermelho }]
+  - id: t025
+    descricao: "um pássaro pequeno preto e laranja. O corpo é laranja e a cabeça, as asas e a ponta da cauda é preta."
+    esperada: sp_icterus_jamacaii # corrupião
+    autoria: form_T1_r7
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [pequeno]
+      cores: [preto, laranja]
+      cores_por_parte: [{ parte: cabeca, cor: preto }, { parte: asas, cor: preto }, { parte: cauda, cor: preto }]
+  - id: t026
+    descricao: "Um passarinho pequeno, ele parece ser amarelo com roxo. A barriguinha até o pescoço é amarelo."
+    esperada: sp_basileuterus_culicivorus # pula-pula
+    autoria: form_T1_r7
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [pequeno]
+      cores: [amarelo, roxo]
+      cores_por_parte: [{ parte: barriga, cor: amarelo }, { parte: garganta, cor: amarelo }]
+  - id: t027
+    descricao: "pássaro todo preto. Parece um corvo só que menor"
+    esperada: sp_knipolegus_lophotes # maria-preta-de-penacho
+    autoria: form_T1_r7
+    origem: foto
+    uso: teste
+    atributos:
+      cores: [preto]
+  - id: t028
+    descricao: "pássaro pequenininho, parece uma bolinha. Cinza e tem a parte de cima da cabeça laranja"
+    esperada: sp_synallaxis_spixi # joão-teneném
+    autoria: form_T1_r7
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [pequeno]
+      cores: [cinza, laranja]
+      cores_por_parte: [{ parte: cabeca, cor: laranja }]
+  - id: t029
+    descricao: "Pequeno, asas longas pra frente do rabo, penas marroms e barriga branca"
+    esperada: sp_progne_tapera # andorinha-do-campo
+    autoria: form_T2_r1
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [pequeno]
+      cores: [marrom, branco]
+      cores_por_parte: [{ parte: barriga, cor: branco }]
+  - id: t030
+    descricao: "Ave pequena, penas pretas ou marrom escuro, cabeça branca, próximo um corpo d'água deve estar caçando peixes"
+    esperada: sp_arundinicola_leucocephala # freirinha
+    autoria: form_T2_r1
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [pequeno]
+      cores: [preto, marrom, branco]
+      cores_por_parte: [{ parte: cabeca, cor: branco }]
+      ambiente: [beira_de_agua]
+  - id: t031
+    descricao: "Ave pequena, barriga amarelo creme, penas marrom claro"
+    esperada: sp_pachyramphus_polychopterus # caneleiro-preto
+    autoria: form_T2_r1
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [pequeno]
+      cores: [amarelo, marrom]
+      cores_por_parte: [{ parte: barriga, cor: amarelo }]
+  - id: t032
+    descricao: "(Rato de asa) corpo redondinho, penas cinzas, patas vermelhas, e dependendo da direção que olha o pescoço tem cores diferentes"
+    esperada: sp_columba_livia # pombo-doméstico
+    autoria: form_T2_r1
+    origem: foto
+    uso: teste
+    atributos:
+      cores: [cinza]
+      cores_por_parte: [{ parte: pernas, cor: vermelho }]
+  - id: t033
+    descricao: "Corpo pequeno, penas cinzas claras, e uma mancha marrom na lateral das asas"
+    esperada: sp_thamnophilus_torquatus # choca-de-asa-vermelha
+    autoria: form_T2_r1
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [pequeno]
+      cores: [cinza, marrom]
+      cores_por_parte: [{ parte: asas, cor: marrom }]
+  - id: t034
+    descricao: "Possue um corpo pequeno e esbelto, cauda fina em formato de v, asas finas, bico afiado e pequeno. Sua plumagem é marrom e bege"
+    esperada: sp_progne_tapera # andorinha-do-campo
+    autoria: form_T2_r2
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [pequeno]
+      cores: [marrom, bege]
+      cauda: [bifurcada]
+      bico: { comprimento: curto }
+  - id: t035
+    descricao: "Corpo pequeno, bico longo, fino e afiado. Plumagem preta no corpo e a sua cabeça e beanca"
+    esperada: sp_arundinicola_leucocephala # freirinha
+    autoria: form_T2_r2
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [pequeno]
+      cores: [preto, branco]
+      cores_por_parte: [{ parte: cabeca, cor: branco }]
+      bico: { comprimento: longo, espessura: fino }
+  - id: t036
+    descricao: "Um corpo de porte médio-pequeno, bico longo, fino e afiado, cauda curta. Plumagem bege, marrom acinzentado e amarelo creme"
+    esperada: sp_pachyramphus_polychopterus # caneleiro-preto
+    autoria: form_T2_r2
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [pequeno]
+      cores: [bege, marrom, amarelo]
+      bico: { comprimento: longo, espessura: fino }
+      cauda: [curta]
+  - id: t037
+    descricao: "Corpo aparentemente gordo, garras rosas, bico curto e arredondado. Plumagem cinza, preto e branco, com detalhes sutis de verde água. Olhos amarelados"
+    esperada: sp_columba_livia # pombo-doméstico
+    autoria: form_T2_r2
+    origem: foto
+    uso: teste
+    atributos:
+      cores: [cinza, preto, branco, verde]
+      cores_por_parte: [{ parte: pernas, cor: rosa }, { parte: olho, cor: amarelo }]
+      bico: { comprimento: curto }
+  - id: t038
+    descricao: "Corpo pequeno, bico longo e afiado. Plumagem cinza, com asas laranja"
+    esperada: sp_thamnophilus_torquatus # choca-de-asa-vermelha
+    autoria: form_T2_r2
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [pequeno]
+      cores: [cinza, laranja]
+      cores_por_parte: [{ parte: asas, cor: laranja }]
+      bico: { comprimento: longo }
+  - id: t039
+    descricao: "Uma ave de porte pequeno com um corpo esguio, a parte de cima do seu corpo é marrom e a de baixo branca. Suas asas e cauda sao pontiagudas e sua cabeça arredondada. Bico pequeno e escuro."
+    esperada: sp_progne_tapera # andorinha-do-campo
+    autoria: form_T2_r3
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [pequeno]
+      cores: [marrom, branco]
+      cores_por_parte: [{ parte: dorso, cor: marrom }, { parte: barriga, cor: branco }]
+      bico: { comprimento: curto }
+  - id: t040
+    descricao: "Ave de porte pequeno. corpo levemente arredondado. seu corpo inteiro é preto, com exceção da cabeça branca. bico pequeno e preto."
+    esperada: sp_arundinicola_leucocephala # freirinha
+    autoria: form_T2_r3
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [pequeno]
+      cores: [preto, branco]
+      cores_por_parte: [{ parte: cabeca, cor: branco }, { parte: bico, cor: preto }]
+      bico: { comprimento: curto }
+  - id: t041
+    descricao: "ave de porte pequeno amarelada. a parte de cima do seu corpo é um pouco mais escura. bico acinzentado"
+    esperada: sp_pachyramphus_polychopterus # caneleiro-preto
+    autoria: form_T2_r3
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [pequeno]
+      cores: [amarelo]
+      cores_por_parte: [{ parte: bico, cor: cinza }]
+  - id: t042
+    descricao: "Ave de porte medio, Corpo robusto, Pescoço longo, Acinzentado. asas grandes e patas rosadas, olhos amarelos."
+    esperada: sp_columba_livia # pombo-doméstico
+    autoria: form_T2_r3
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [medio]
+      cores: [cinza]
+      cores_por_parte: [{ parte: pernas, cor: rosa }, { parte: olho, cor: amarelo }]
+  - id: t043
+    descricao: "porte pequeno. asa laranja. bico cinza. corpo cinza. olho alaranjado"
+    esperada: sp_thamnophilus_torquatus # choca-de-asa-vermelha
+    autoria: form_T2_r3
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [pequeno]
+      cores: [cinza, laranja]
+      cores_por_parte: [{ parte: asas, cor: laranja }, { parte: bico, cor: cinza }, { parte: olho, cor: laranja }]
+  - id: t044
+    descricao: "uma ave de porte pequeno preto com detalhe branco no pescoço, uma rajado em vermelho no peito abaixo do bico, possui um topete sob a cabeça e um bico avantajado em relação ao tamanho da cabeça"
+    esperada: sp_chloroceryle_americana # martim-pescador-pequeno
+    autoria: form_T3_r1
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [pequeno]
+      cores: [preto, branco, vermelho]
+      cores_por_parte: [{ parte: peito, cor: vermelho }]
+      marcas: [topete, coleira]
+      bico: { comprimento: longo }
+  - id: t045
+    descricao: "uma mistura de gavião com pombo, possui cor acinzentada e grandes asas"
+    esperada: sp_ictinia_plumbea # sovi
+    autoria: form_T3_r1
+    origem: foto
+    uso: teste
+    atributos:
+      cores: [cinza]
+  - id: t046
+    descricao: "tem a barriga bem branca, asas e cabeça em tons de marrom-acinzentado; possui um bico fino e escuro, de tamanho médio, e pernas finas"
+    esperada: sp_actitis_macularius # maçarico-pintado
+    autoria: form_T3_r1
+    origem: foto
+    uso: teste
+    atributos:
+      cores: [branco, marrom, cinza]
+      cores_por_parte: [{ parte: barriga, cor: branco }]
+      bico: { comprimento: medio, espessura: fino }
+  - id: t047
+    descricao: "a ave tem penas bem misturadas em tons de marrom-escuro, preto e branco, parecendo até parte do tronco onde está, deve viver muito bem camuflada, tem bico e cauda curta"
+    esperada: sp_lurocalis_semitorquatus # tuju
+    autoria: form_T3_r1
+    origem: foto
+    uso: teste
+    atributos:
+      cores: [marrom, preto, branco]
+      bico: { comprimento: curto }
+      cauda: [curta]
+  - id: t048
+    descricao: "parece uma bolinha de penas cinza-amarronzada. Ele tem a cabeça e as costas num tom terroso discreto, as asas e a cauda um pouco mais escuras, e a barriguinha mais clara, quase esbranquiçada. O bico é curtinho e escuro, os olhos são pretos e bem marcados, e ele está quietinho no galho"
+    esperada: sp_nonnula_rubecula # macuru
+    autoria: form_T3_r1
+    origem: foto
+    uso: teste
+    atributos:
+      cores: [cinza, marrom, branco]
+      cores_por_parte: [{ parte: olho, cor: preto }]
+      bico: { comprimento: curto }
+      o_que_fazia: [pousada]
+  - id: t049
+    descricao: "Parece uma seriema pequena ou um João de barro cinza com o bico pontudo"
+    esperada: sp_actitis_macularius # maçarico-pintado
+    autoria: form_T3_r2
+    origem: foto
+    uso: teste
+    atributos:
+      cores: [cinza]
+  - id: t050
+    descricao: "Primo do Urutau"
+    esperada: sp_lurocalis_semitorquatus # tuju
+    autoria: form_T3_r2
+    origem: foto
+    uso: teste
+  - id: t051
+    descricao: "Primo do pardal"
+    esperada: sp_nonnula_rubecula # macuru
+    autoria: form_T3_r2
+    origem: foto
+    uso: teste
+  - id: t052
+    descricao: "He uma ave muita linda ,bico longo penas cores radiantes so nao saberia dizer o nome da ave ."
+    esperada: sp_chloroceryle_americana # martim-pescador-pequeno
+    autoria: form_T3_r3
+    origem: foto
+    uso: teste
+    atributos:
+      bico: { comprimento: longo }
+  - id: t053
+    descricao: "Penso ser um gavião, pela postura ,bigode pequeno penas brancas e pretas tem pinta de um rei .."
+    esperada: sp_ictinia_plumbea # sovi
+    autoria: form_T3_r3
+    origem: foto
+    uso: teste
+    atributos:
+      cores: [branco, preto]
+  - id: t054
+    descricao: "Linda ave ,bico longo,todo marrom e peito branco ."
+    esperada: sp_actitis_macularius # maçarico-pintado
+    autoria: form_T3_r3
+    origem: foto
+    uso: teste
+    atributos:
+      cores: [marrom, branco]
+      cores_por_parte: [{ parte: peito, cor: branco }]
+      bico: { comprimento: longo }
+  - id: t055
+    descricao: "Linda ave ,sua cor combina com as rochas certinho para camuflagem, bico curto ,rabo longo uma verdadeira maravilha da natureza."
+    esperada: sp_lurocalis_semitorquatus # tuju
+    autoria: form_T3_r3
+    origem: foto
+    uso: teste
+    atributos:
+      bico: { comprimento: curto }
+      cauda: [longa]
+  - id: t056
+    descricao: "Ave porte pequeno ,creio que seja um pardal ,pela for das penas e bico curto ."
+    esperada: sp_nonnula_rubecula # macuru
+    autoria: form_T3_r3
+    origem: foto
+    uso: teste
+    atributos:
+      tamanho: [pequeno]
+      bico: { comprimento: curto }
