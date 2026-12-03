@@ -1114,8 +1114,8 @@
     var credito = el("p", { class: "credito-galeria" });
     var anterior = el("button", { class: "seta-galeria anterior", type: "button", "aria-label": "Imagem anterior", onclick: function () { ir(atual - 1); } }, icone(VOLTAR, 22));
     var proxima = el("button", { class: "seta-galeria proxima", type: "button", "aria-label": "Próxima imagem", onclick: function () { ir(atual + 1); } }, icone(SETA, 22));
-    var miniaturas = n > 1 ? el("div", { class: "miniaturas" }, imagens.map(function (im, i) {
-      return el("button", { type: "button", class: "miniatura", "aria-label": im.ilustracao ? "Ver a ilustração" : "Ver a foto " + (i + 1),
+    var miniaturas = n > 1 ? el("div", { class: "miniaturas-galeria" }, imagens.map(function (im, i) {
+      return el("button", { type: "button", class: "miniatura-galeria", "aria-label": im.ilustracao ? "Ver a ilustração" : "Ver a foto " + (i + 1),
         onclick: function () { ir(i); } }, el("img", { src: im.url, alt: "", loading: "lazy", referrerpolicy: "no-referrer" }));
     })) : null;
 
