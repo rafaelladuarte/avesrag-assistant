@@ -1,6 +1,6 @@
 # Limites e textos da API do beta fechado (plano_assistant4.md §4).
 # Mudou um valor: suba a versão e anote o motivo no histórico.
-versao: "1.6"
+versao: "1.7"
 historico:
   - "1.0 (25/11/2026): valores iniciais do plano; ajustar com o uso do beta."
   - "1.1 (27/11/2026): padrões de injeção na entrada (P3a, texto `injecao`) e moderação que falha fechada (P3d, texto `moderacao_indisponivel`)."
@@ -8,6 +8,7 @@ historico:
   - "1.4 (28/11/2026): texto `moderacao_pergunta` (Q10): se a moderação barra a resposta a uma pergunta à espera, a recusa oferece \"Não reparei\" ou outras palavras, para a conversa não travar."
   - "1.5 (29/11/2026): `exibir_confusoes` (A5.1), desligado: o \"Pode ser confundido com\" volta depois do ciclo 3b (plumagem por sexo e Wikipedia)."
   - "1.6 (03/12/2026): `chat_especie` (A5.7, planos/plano_chat_especie.md): o chat da página da espécie, com limites, conferência da saída e textos próprios; só no servidor local (`so_local`)."
+  - "1.7 (03/12/2026): sai o `so_local` do `chat_especie`: o chat da espécie entra também no container (decisão da usuária)."
   - "1.2 (28/11/2026): conferência do texto livre do LLM na saída (P3c, `guardrails.saida`): tamanho, nome de ave, marcação, trecho do system prompt e tema da pergunta do c02."
 
 limites:
@@ -82,7 +83,6 @@ exibir_confusoes: false
 # entrada da conversa (tamanho, injeção, moderação que falha fechada) e contam no teto diário.
 chat_especie:
   ligado: true
-  so_local: true                  # só com o servir em 127.0.0.1, fora do container, até a decisão sobre o WikiAves (plano §7 D2)
   notas_wikiaves: true            # o chat lê as notas (wikiaves_notas) no lugar do texto do WikiAves
   caracteres_por_pergunta: 300
   historico: 2                    # perguntas anteriores da pessoa (sem as respostas; plano §3.3)

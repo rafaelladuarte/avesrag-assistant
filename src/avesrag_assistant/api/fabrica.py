@@ -74,11 +74,10 @@ def _conferir_saida_do_redator(servicos, config) -> None:
     )
 
 
-def criar_chat_especie(settings: Settings, config, db, voc, regras, armazem=None, local=True):
-    """O respondedor do chat da espécie (A5.7), ou None se a seção está desligada ou se é
-    `so_local` e o servidor não é só desta máquina (plano_chat_especie.md §7 D2)."""
+def criar_chat_especie(settings: Settings, config, db, voc, regras, armazem=None):
+    """O respondedor do chat da espécie (A5.7), ou None se a seção está desligada."""
     cfg = config.chat_especie
-    if cfg is None or not cfg.ligado or (cfg.so_local and not local):
+    if cfg is None or not cfg.ligado:
         return None
     from avesrag_assistant.chat.contexto import carregar_contexto
     from avesrag_assistant.chat.respondedor import ParametrosChat, TextosChat, criar_respondedor
@@ -125,10 +124,7 @@ def criar_retrato(settings: Settings, servicos, voc, regras):
 def criar_app_do_ambiente(
     settings: Settings | None = None,
     sessoes_em: Literal["mongo", "arquivo"] | None = None,
-    local: bool = True,
 ) -> FastAPI:
-    """`local`: o servidor só aceita conexões desta máquina (o `servir` em 127.0.0.1); no
-    container, falso, e o que é `so_local` fica de fora."""
     settings = settings or get_settings()
     voc, regras = vocabulario.carregar()
     config = carregar_api(settings.CONFIG_DIR / "api.yaml")
@@ -182,7 +178,7 @@ def criar_app_do_ambiente(
         metricas=metricas,
         confusoes=confusoes,
         legenda_ocorrencia=legenda_ocorrencia,
-        chat_especie=criar_chat_especie(settings, config, servicos.db, voc, regras, local=local),
+        chat_especie=criar_chat_especie(settings, config, servicos.db, voc, regras),
         retrato=criar_retrato(settings, servicos, voc, regras),
         retratos=retratos,
         proxies_confiaveis=settings.PROXIES_CONFIAVEIS.split(","),

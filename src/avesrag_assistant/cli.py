@@ -1261,11 +1261,7 @@ def servir(
         falhar("--sessoes deve ser mongo ou arquivo", 2)
     settings = get_settings()
     try:
-        app_web = criar_app_do_ambiente(
-            settings,
-            sessoes_em,  # type: ignore[arg-type]
-            local=host in ("127.0.0.1", "::1", "localhost"),
-        )
+        app_web = criar_app_do_ambiente(settings, sessoes_em)  # type: ignore[arg-type]
     except (
         VocabularioInvalido,
         RankingInvalido,

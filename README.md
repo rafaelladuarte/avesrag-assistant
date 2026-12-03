@@ -61,7 +61,7 @@ docker compose logs -f api
 docker compose down
 ```
 
-O `docker-compose.yml` lê a `OPENAI_API_KEY` do `.env` e chega ao MongoDB do builder pela porta publicada na máquina (`MONGODB_URI_CONTAINER`, padrão `mongodb://host.docker.internal:27018/?directConnection=true`; para o Atlas, a URI `mongodb+srv://`). No container, caches, limites, uso e pausa ficam no MongoDB (`ARMAZENAMENTO=mongo`), a curadoria vem desligada (`CURADORIA_HABILITADA`) e o chat da espécie fica de fora (`so_local` no `config/api.yaml`). A porta só aceita conexões desta máquina: o acesso de fora continua pelo túnel com HTTPS, e o IP de quem chama vem do `X-Forwarded-For` só quando a conexão chega da rede do Docker (`PROXIES_CONFIAVEIS`).
+O `docker-compose.yml` lê a `OPENAI_API_KEY` do `.env` e chega ao MongoDB do builder pela porta publicada na máquina (`MONGODB_URI_CONTAINER`, padrão `mongodb://host.docker.internal:27018/?directConnection=true`; para o Atlas, a URI `mongodb+srv://`). No container, caches, limites, uso e pausa ficam no MongoDB (`ARMAZENAMENTO=mongo`), a curadoria vem desligada (`CURADORIA_HABILITADA`) e o chat da espécie entra, como no `servir` local (`chat_especie.ligado` no `config/api.yaml`). A porta só aceita conexões desta máquina: o acesso de fora continua pelo túnel com HTTPS, e o IP de quem chama vem do `X-Forwarded-For` só quando a conexão chega da rede do Docker (`PROXIES_CONFIAVEIS`).
 
 ## Comandos
 
