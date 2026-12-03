@@ -37,10 +37,14 @@
     erro: null, // { texto, repetir: { texto, id } da mensagem a reenviar, ou null }
     mapa: null, // o desenho das regiões imediatas (A5.4): null | "carregando" | "erro" | objeto
     mapaPronto: null, // { species_id, svg }: o mapa da ficha aberta, montado uma vez
+    fotoAtual: 0, // a imagem da galeria da ficha aberta
+    chatAberto: false, // o painel do chat da espécie
+    focoChat: null, // o id que recebe o foco depois de abrir ou fechar o painel
     chat: null, // A5.7: { species_id, trocas: [{ pergunta, tipo, texto, fontes }], rascunho, ocupado, erro }
   };
   // A5.7: o chat da espécie manda as últimas perguntas da pessoa, nunca as respostas (plano §3.3)
   var HISTORICO_CHAT = 2;
+  var LIMITE_RECONHECER = 4; // itens de "Como reconhecer" antes do "Ver mais" (2 linhas no computador)
   var LIMITE_PERGUNTA = 300;
   var PERGUNTAS_PRONTAS = ["O que ela come?", "Como é o ninho?", "Onde ela vive no Brasil?"];
   var timers = [];
@@ -163,9 +167,7 @@
       el("h2", { texto: "Onde ocorre no Brasil" }),
       desenho,
       o.mais_frequente.length ? el("p", {}, el("b", { texto: "Mais frequente em: " }), o.mais_frequente.join("; ") + ".") : null,
-      legenda,
-      el("p", { class: "credito-mapa" }, "Proporção das listas do eBird de cada região em que a ave aparece. ",
-        el("a", { href: o.link, target: "_blank", rel: "noopener noreferrer" }, o.credito)));
+      legenda);
   }
 
   var SETA = ["M5 12h14", "m13 6 6 6-6 6"];
@@ -325,13 +327,14 @@
     api("GET", "/api/especies/" + encodeURIComponent(speciesId))
       .then(function (d) {
         if (!estado.detalhe || estado.detalhe.species_id !== d.species_id) {
-          estado.edicao = null; estado.editando = false; estado.campoAberto = null; estado.avisoCuradoria = null;
+          estado.edicao = null; estado.editando = false; estado.campoAberto = null; estado.avisoCuradoria = null; estado.fotoAtual = 0; estado.reconhecerAberto = false;
         }
         var topo = estado.vindoDe[estado.vindoDe.length - 1];
         if (topo && topo.species_id === d.species_id) estado.vindoDe.pop(); // voltou pelo navegador
         estado.detalhe = ajustarDetalhe(d);
         if (!estado.chat || estado.chat.species_id !== d.species_id) {
-          estado.chat = { species_id: d.species_id, trocas: [], rascunho: "", ocupado: false, erro: null };
+          estado.chat = { species_id: d.species_id, trocas: [], rascunho: "", ocupado: false, erro: null, rolagem: null };
+          estado.chatAberto = false;
         }
         estado.tela = "detalhe";
         if (estado.origem === "fila") carregarTextoWa(d.species_id);
@@ -974,11 +977,12 @@
       .map(function (t) { return t.pergunta; }).slice(-HISTORICO_CHAT);
     var troca = { pergunta: texto, tipo: null, texto: "", fontes: [] };
     c.trocas.push(troca);
-    c.ocupado = true; c.erro = null; c.rascunho = "";
+    c.ocupado = true; c.erro = null; c.rascunho = ""; c.rolagem = null;
     desenhar();
     api("POST", "/api/especies/" + encodeURIComponent(speciesId) + "/perguntas", { texto: texto, historico: historico })
       .then(function (r) {
         troca.tipo = r.tipo; troca.texto = r.texto; troca.fontes = r.fontes || [];
+        c.rolagem = null; // a resposta nova aparece
       })
       .catch(function (e) {
         c.trocas.pop(); // a pergunta volta para a caixa, para tentar de novo
@@ -991,25 +995,46 @@
       });
   }
 
-  function fontesDaResposta(fontes) {
-    if (!fontes.length) return null;
-    return el("ul", { class: "fontes-chat" }, fontes.map(function (f) {
-      var titulo = f.titulo && f.origem !== "ficha" ? ", “" + f.titulo + "”" : "";
-      var secoes = f.secoes && f.secoes.length ? " (" + f.secoes.join(", ") + ")" : "";
-      return el("li", {},
-        f.link ? el("a", { href: f.link, target: "_blank", rel: "noopener noreferrer" }, f.rotulo + titulo) : f.rotulo + titulo,
-        secoes,
-        f.licenca ? [" · ", f.licenca_link ? el("a", { href: f.licenca_link, target: "_blank", rel: "noopener noreferrer" }, f.licenca) : f.licenca] : null,
-        f.aviso ? " · " + f.aviso : null);
-    }));
+  // Os artigos da Wikipedia usados nas respostas do chat, sem repetir: vão para as Fontes do fim
+  // da página (a CC BY-SA pede a atribuição), não para baixo de cada resposta.
+  function artigosDoChat(d) {
+    var c = estado.chat, vistos = {}, lista = [];
+    if (!c || c.species_id !== d.species_id) return lista;
+    c.trocas.forEach(function (t) {
+      (t.fontes || []).forEach(function (f) {
+        if (f.licenca && f.link && !vistos[f.link]) { vistos[f.link] = true; lista.push(f); }
+      });
+    });
+    return lista;
   }
 
-  function secaoChat(d) {
+  // O chat fica num painel: encostado à direita no computador (por cima da ficha, sem bloquear a
+  // página) e em tela cheia no celular. Abre por um botão fixo no canto, nunca sozinho.
+  function celular() {
+    return window.matchMedia && window.matchMedia("(max-width: 600px)").matches;
+  }
+
+  function abrirChat(aberto) {
+    estado.chatAberto = aberto;
+    estado.focoChat = aberto ? "pergunta-especie" : "abrir-chat";
+    desenhar();
+  }
+
+  function botaoChat(d) {
     var c = estado.chat;
-    if (!d.chat || !c || c.species_id !== d.species_id) return null;
+    if (!d.chat || !c || c.species_id !== d.species_id || estado.chatAberto) return null;
+    return el("button", { class: "botao-chat", id: "abrir-chat", type: "button", "aria-haspopup": "dialog",
+      onclick: function () { abrirChat(true); } },
+      icone(["M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"], 20),
+      c.trocas.length ? "Continuar as perguntas" : "Perguntar sobre esta ave");
+  }
+
+  function painelChat(d) {
+    var c = estado.chat;
+    if (!d.chat || !c || c.species_id !== d.species_id || !estado.chatAberto) return null;
     var campo = el("input", {
       id: "pergunta-especie", type: "text", maxlength: String(LIMITE_PERGUNTA), autocomplete: "off",
-      placeholder: "Escreva sua pergunta", "aria-label": "Sua pergunta sobre esta ave",
+      placeholder: "Escreva sua pergunta", "aria-label": "Sua pergunta sobre " + d.nome,
       oninput: function () { c.rascunho = campo.value; },
     });
     campo.value = c.rascunho;
@@ -1019,19 +1044,110 @@
     var prontas = c.trocas.length ? null : el("div", { class: "exemplos" }, PERGUNTAS_PRONTAS.map(function (p) {
       return el("button", { class: "opcao", type: "button", disabled: c.ocupado, onclick: function () { perguntarSobre(d.species_id, p); } }, p);
     }));
-    var trocas = c.trocas.length ? el("ol", { class: "trocas-chat", "aria-live": "polite" }, c.trocas.map(function (t) {
+    var trocas = el("ol", { class: "trocas-chat", "aria-live": "polite" }, c.trocas.map(function (t) {
       return el("li", {},
         el("p", { class: "pergunta-chat", texto: t.pergunta }),
         t.tipo === null ? el("p", { class: "resposta-chat espera", texto: "Consultando as fontes..." })
-          : el("p", { class: "resposta-chat" + (t.tipo === "resposta" ? "" : " neutra"), texto: t.texto }),
-        fontesDaResposta(t.fontes));
-    })) : null;
-    return el("section", { class: "chat-especie", "aria-label": "Perguntas sobre esta ave" },
-      el("h2", { texto: "Pergunte sobre esta ave" }),
-      el("p", { class: "restantes", texto: "Respostas geradas por IA a partir da Wikipedia e do WikiAves; podem ter erros." }),
-      trocas, prontas,
+          : el("p", { class: "resposta-chat" + (t.tipo === "resposta" ? "" : " neutra"), texto: t.texto }));
+    }));
+    var mensagens = el("div", { class: "mensagens-chat" },
+      el("p", { class: "restantes", texto: "Respostas geradas por IA a partir das fontes da ave; podem ter erros." }),
+      trocas, prontas);
+    mensagens.addEventListener("scroll", function () { c.rolagem = mensagens.scrollTop; });
+    var fechar = el("button", { class: "fechar-chat", type: "button", "aria-label": "Fechar as perguntas",
+      onclick: function () { abrirChat(false); } }, icone(["M6 6l12 12", "M18 6 6 18"], 20));
+    var painel = el("aside", { class: "painel-chat", role: "dialog", "aria-modal": celular() ? "true" : "false",
+      "aria-labelledby": "titulo-chat" },
+      el("header", {},
+        el("div", {}, el("h2", { id: "titulo-chat", texto: d.nome }), el("span", { class: "restantes", texto: "Perguntas sobre esta ave" })),
+        fechar),
+      mensagens,
       c.erro ? el("p", { class: "erro-chat", role: "alert", texto: c.erro }) : null,
       form);
+    painel.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape") { ev.preventDefault(); abrirChat(false); return; }
+      if (ev.key !== "Tab" || !celular()) return; // no celular o painel é a tela: o Tab não sai dele
+      var focaveis = Array.prototype.filter.call(painel.querySelectorAll("button, input, a[href]"), function (x) { return !x.disabled; });
+      var primeiro = focaveis[0], ultimo = focaveis[focaveis.length - 1];
+      if (ev.shiftKey && document.activeElement === primeiro) { ev.preventDefault(); ultimo.focus(); }
+      else if (!ev.shiftKey && document.activeElement === ultimo) { ev.preventDefault(); primeiro.focus(); }
+    });
+    // o painel é novo a cada desenhar(): volta para a rolagem em que estava, ou para a última troca
+    requestAnimationFrame(function () {
+      mensagens.scrollTop = c.rolagem === null || c.rolagem === undefined ? mensagens.scrollHeight : c.rolagem;
+    });
+    return painel;
+  }
+
+  // -- galeria da ficha: uma imagem grande, miniaturas e um crédito só ----------------
+  // As fotos e, por último, a ilustração. Passa com o dedo (scroll-snap), pelas setas, pelo
+  // teclado ou pelas miniaturas; nunca sozinha. Trocar de imagem só mexe na galeria, sem
+  // redesenhar a página; depois de um desenhar(), a posição volta para a imagem em que estava.
+
+  function imagensDaFicha(d) {
+    var lista = (d.fotos || []).map(function (f, i) {
+      return { url: f.url, alt: d.nome + ", foto " + (i + 1), credito: [link(f.link, f.credito)] };
+    });
+    if (d.ilustracao) {
+      lista.push({ url: d.ilustracao.url, alt: "Ilustração de " + d.nome, ilustracao: true,
+        credito: [d.ilustracao.rotulo + " · ", link(d.ilustracao.link, "fonte")] });
+    }
+    return lista;
+  }
+
+  function link(href, rotulo) {
+    return el("a", { href: href, target: "_blank", rel: "noopener noreferrer" }, rotulo);
+  }
+
+  function galeria(d) {
+    var imagens = imagensDaFicha(d);
+    if (!imagens.length) return null;
+    var n = imagens.length;
+    var atual = Math.min(estado.fotoAtual || 0, n - 1);
+    var trilho = el("div", { class: "trilho", tabindex: "0", "aria-label": "Imagens da ave; use as setas para passar" },
+      imagens.map(function (im, i) {
+        return el("figure", { class: "slide" + (im.ilustracao ? " ilustracao" : ""), "aria-label": (i + 1) + " de " + n },
+          el("img", { src: im.url, alt: im.alt, loading: i ? "lazy" : "eager", referrerpolicy: "no-referrer" }),
+          im.ilustracao ? el("span", { class: "selo-ilustracao", texto: "Ilustração (IA)" }) : null);
+      }));
+    var contador = el("span", { class: "contador", "aria-live": "polite" });
+    var credito = el("p", { class: "credito-galeria" });
+    var anterior = el("button", { class: "seta-galeria anterior", type: "button", "aria-label": "Imagem anterior", onclick: function () { ir(atual - 1); } }, icone(VOLTAR, 22));
+    var proxima = el("button", { class: "seta-galeria proxima", type: "button", "aria-label": "Próxima imagem", onclick: function () { ir(atual + 1); } }, icone(SETA, 22));
+    var miniaturas = n > 1 ? el("div", { class: "miniaturas" }, imagens.map(function (im, i) {
+      return el("button", { type: "button", class: "miniatura", "aria-label": im.ilustracao ? "Ver a ilustração" : "Ver a foto " + (i + 1),
+        onclick: function () { ir(i); } }, el("img", { src: im.url, alt: "", loading: "lazy", referrerpolicy: "no-referrer" }));
+    })) : null;
+
+    function mostrar(i) {
+      atual = i; estado.fotoAtual = i;
+      contador.textContent = (i + 1) + " de " + n;
+      credito.replaceChildren.apply(credito, imagens[i].credito);
+      anterior.disabled = i === 0; proxima.disabled = i === n - 1;
+      if (miniaturas) Array.prototype.forEach.call(miniaturas.children, function (b, j) {
+        if (j === i) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
+      });
+    }
+    function ir(i) {
+      i = Math.max(0, Math.min(n - 1, i));
+      var calmo = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      trilho.scrollTo({ left: i * trilho.clientWidth, behavior: calmo ? "auto" : "smooth" });
+      mostrar(i);
+    }
+    trilho.addEventListener("scroll", function () {
+      var i = Math.round(trilho.scrollLeft / Math.max(1, trilho.clientWidth));
+      if (i !== atual && i >= 0 && i < n) mostrar(i);
+    });
+    trilho.addEventListener("keydown", function (ev) {
+      if (ev.key === "ArrowRight") { ev.preventDefault(); ir(atual + 1); }
+      else if (ev.key === "ArrowLeft") { ev.preventDefault(); ir(atual - 1); }
+    });
+    // o elemento é novo a cada desenhar(): volta para a imagem em que a pessoa estava
+    if (atual) requestAnimationFrame(function () { trilho.scrollLeft = atual * trilho.clientWidth; });
+    var palco = el("div", { class: "palco" }, trilho,
+      n > 1 ? [anterior, proxima, contador] : null);
+    mostrar(atual);
+    return el("section", { class: "galeria", "aria-label": "Fotos e ilustração" }, palco, credito, miniaturas);
   }
 
   function telaDetalhe() {
@@ -1045,17 +1161,7 @@
       lista.forEach(function (i) { dl.appendChild(el("dt", { texto: i.rotulo })); dl.appendChild(el("dd", { texto: i.valor })); });
       return dl;
     };
-    var fotos = el("section", { class: "fotos", "aria-label": "Fotos e ilustração" });
-    (d.fotos || []).forEach(function (f, i) {
-      fotos.appendChild(el("figure", {},
-        el("div", { class: "foto" }, el("img", { src: f.url, alt: d.nome + (i ? ", foto " + (i + 1) : ""), loading: "lazy", referrerpolicy: "no-referrer" })),
-        el("figcaption", {}, el("a", { href: f.link, target: "_blank", rel: "noopener noreferrer" }, f.credito))));
-    });
-    if (d.ilustracao) {
-      var fi = el("div", { class: "foto" }, el("img", { src: d.ilustracao.url, alt: "Ilustração de " + d.nome, loading: "lazy", referrerpolicy: "no-referrer" }));
-      fotos.appendChild(el("figure", {}, fi,
-        el("figcaption", {}, d.ilustracao.rotulo + " · ", el("a", { href: d.ilustracao.link, target: "_blank", rel: "noopener noreferrer" }, "fonte"))));
-    }
+    var fotos = galeria(d);
     var anterior = estado.vindoDe[estado.vindoDe.length - 1];
     var voltarTexto = anterior ? "Voltar para " + anterior.nome
       : deFila ? "Voltar para a fila de revisão" : deExplorar ? "Voltar para Explorar aves" : v && v.etapa === "fim" ? "Voltar" : "Voltar para as candidatas";
@@ -1088,23 +1194,27 @@
       : deExplorar ? el("button", { class: "botao-contorno botao-alto", type: "button", onclick: novaConversa }, "Identificar uma ave") : null;
     // V3: a ordem do template (Descrição, Como reconhecer, Comportamento, Voz, Pode ser confundido)
     var texto = function (x) {
-      return el("div", {},
-        el("h2", { texto: x.titulo }),
-        el("p", { class: "descricao", texto: x.texto }),
-        x.origem === "manual"
-          ? el("p", { class: "restantes", texto: "Texto escrito pela equipe do AvesRAG." })
-          : el("p", { class: "restantes" }, "Resumo gerado por IA a partir de textos do ",
-              d.url_wikiaves ? el("a", { href: d.url_wikiaves, target: "_blank", rel: "noopener noreferrer" }, "WikiAves") : "WikiAves", "."));
+      return el("div", {}, el("h2", { texto: x.titulo }), el("p", { class: "descricao", texto: x.texto }));
     };
     var textos = d.textos || [];
     var primeiro = textos.filter(function (x) { return x.chave === "descricao"; }).map(texto);
     var demais = textos.filter(function (x) { return x.chave !== "descricao"; }).map(texto);
     // V9: Como reconhecer numa grade de 2 colunas, com uma linha acima de cada item
-    var reconhecer = d.como_reconhecer.length
+    // Com muitos itens, só os primeiros, e um botão para ver o resto (como na Anambé-branco-de-rabo-preto)
+    var todos = d.como_reconhecer;
+    var resumido = todos.length > LIMITE_RECONHECER + 1 && !estado.reconhecerAberto;
+    var visiveis = resumido ? todos.slice(0, LIMITE_RECONHECER) : todos;
+    var reconhecer = todos.length
       ? el("div", {}, el("h2", { texto: "Como reconhecer" }),
-          el("dl", { class: "reconhecer" }, d.como_reconhecer.map(function (i) {
+          el("dl", { class: "reconhecer", id: "lista-reconhecer" }, visiveis.map(function (i) {
             return el("div", {}, el("dt", { texto: i.rotulo }), el("dd", { texto: i.valor }));
-          })))
+          })),
+          todos.length > LIMITE_RECONHECER + 1
+            ? el("button", { class: "link-botao ver-mais", type: "button", id: "ver-mais-reconhecer",
+                "aria-expanded": String(!resumido), "aria-controls": "lista-reconhecer",
+                onclick: function () { estado.reconhecerAberto = resumido; desenhar(); } },
+                resumido ? "Ver mais " + (todos.length - LIMITE_RECONHECER) : "Ver menos")
+            : null)
       : null;
     var cabecaDeNomes = el("span", { class: "cient" },
       d.nome_cientifico + (d.familia ? ", da família " + d.familia : "") + (d.nome_en ? " · em inglês, " + d.nome_en : ""));
@@ -1125,16 +1235,35 @@
         botoesTopo),
       fotos,
       el("div", { class: "colunas" },
-        el("section", {}, primeiro, reconhecer, demais, secaoChat(d), confusoes),
+        el("section", {}, primeiro, reconhecer, demais, confusoes),
         el("aside", {}, secaoMapa(d),
           el("div", { class: "ficha-itens" }, el("h2", { texto: "Ficha" }), d.ficha.length ? itens(d.ficha) : el("p", { texto: "Sem dados na ficha." })))),
-      el("section", { class: "fontes" }, el("h2", { texto: "Fontes" }),
-        el("ul", {},
-          d.url_wikiaves ? el("li", {}, el("a", { href: d.url_wikiaves, target: "_blank", rel: "noopener noreferrer" }, "WikiAves"), ": página da espécie") : null,
-          el("li", { texto: "AVONET, BIRDBASE, CBRO e eBird, para medidas, dieta, nomes e taxonomia" }),
-          d.ocorrencia ? el("li", { texto: "eBird (via GBIF) e IBGE, para o mapa e os biomas" }) : null),
-        el("p", { texto: "As fotos pertencem aos seus autores e aparecem com crédito e link para a origem." }))
+      secaoFontes(d),
+      botaoChat(d),
+      painelChat(d)
     );
+  }
+
+  // Todas as fontes da ficha num lugar só, no fim da página (as fotos levam o crédito embaixo).
+  function secaoFontes(d) {
+    var link = function (href, rotulo) {
+      return el("a", { href: href, target: "_blank", rel: "noopener noreferrer" }, rotulo);
+    };
+    var textos = d.textos || [];
+    var daIa = textos.some(function (x) { return x.origem !== "manual"; });
+    var daEquipe = textos.some(function (x) { return x.origem === "manual"; });
+    var artigos = artigosDoChat(d);
+    return el("section", { class: "fontes" }, el("h2", { texto: "Fontes" }),
+      el("ul", {},
+        textos.length ? el("li", {},
+          daIa ? ["Textos resumidos por IA a partir do ", d.url_wikiaves ? link(d.url_wikiaves, "WikiAves") : "WikiAves"] : "Textos",
+          daEquipe ? (daIa ? "; alguns escritos pela equipe" : " escritos pela equipe") : null, ".") : null,
+        el("li", { texto: "Medidas, dieta, nomes e taxonomia: AVONET, BIRDBASE, CBRO e eBird." }),
+        d.ocorrencia ? el("li", {}, "Mapa: listas do eBird de 2016 a 2025 (", link(d.ocorrencia.link, "GBIF"), ") e IBGE.") : null,
+        artigos.length ? el("li", {}, "Perguntas: ", artigos.map(function (f, i) {
+          return [i ? ", " : "", link(f.link, "Wikipedia, “" + f.titulo + "”"), f.aviso ? " (" + f.aviso + ")" : ""];
+        }), ", ", link(artigos[0].licenca_link, artigos[0].licenca), ".") : null),
+      el("p", {}, link("/creditos", "Créditos e licenças")));
   }
 
   // -- explorar aves ------------------------------------------------------------
@@ -1273,6 +1402,10 @@
       : telaInicio();
     raiz.replaceChildren(conteudo);
     marcarNavegacao();
+    document.body.classList.toggle("com-chat-aberto", estado.tela === "detalhe" && estado.chatAberto);
+    if (estado.focoChat) {
+      id = estado.focoChat; pos = null; estado.focoChat = null;
+    }
     if (id) {
       var voltar = document.getElementById(id);
       if (voltar && voltar.focus) {

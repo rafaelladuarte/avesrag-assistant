@@ -190,7 +190,18 @@ def test_copia_do_wikiaves_e_barrada_e_cai_no_texto_fixo(tmp_path, vocab_regras)
     r, falso = _respondedor(tmp_path, vocab_regras, _saida(resposta=copia, fontes=["A1"]))
     resposta = r.responder("sp_a", "O que come?")
     assert (resposta.tipo, resposta.texto) == ("falhou", "FALHOU")
-    assert len(falso.pedidos) == 2  # pediu de novo antes de desistir
+    # 2 tentativas do pedido normal e 2 com o aviso de reescrita, e só então desiste
+    assert len(falso.pedidos) == 4
+    assert "<aviso>" not in falso.pedidos[1].entrada and "<aviso>" in falso.pedidos[2].entrada
+
+
+def test_copia_recusada_e_reescrita_com_o_aviso(tmp_path, vocab_regras):
+    copia = "Ele " + " ".join(TEXTO_WA.split()[3:12]) + "."
+    ruim = _saida(resposta=copia, fontes=["A1"])
+    r, falso = _respondedor(tmp_path, vocab_regras, ruim, ruim, _saida(fontes=["A1"]))
+    resposta = r.responder("sp_a", "O que come?")
+    assert resposta.tipo == "resposta" and resposta.recusas == ("copia_wikiaves", "copia_wikiaves")
+    assert len(falso.pedidos) == 3 and "<aviso>" in falso.pedidos[2].entrada
 
 
 @pytest.mark.parametrize(

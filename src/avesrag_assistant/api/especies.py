@@ -63,7 +63,8 @@ def _como_reconhecer(atributos: dict[str, Any]) -> list[dict[str, str]]:
     if atributos.get("marcas"):
         itens.append({"rotulo": "Marcas", "valor": _lista(atributos["marcas"])})
     if atributos.get("cauda"):
-        itens.append({"rotulo": "Cauda", "valor": _lista(atributos["cauda"])})
+        # o formato; a cor da cauda, quando há, já vem de cores_por_parte com o rótulo "Cauda"
+        itens.append({"rotulo": "Formato da cauda", "valor": _lista(atributos["cauda"])})
     return itens
 
 

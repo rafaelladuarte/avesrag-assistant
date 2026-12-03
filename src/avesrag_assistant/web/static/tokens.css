@@ -256,10 +256,6 @@ input[type="text"], input[type="url"] { height: 48px; padding: 0 14px; font-size
 .selo-candidata { align-self: flex-start; background: #f6ded2; color: var(--terra-escuro); font-size: 13px;
   font-weight: 500; padding: 5px 12px; border-radius: 999px; }
 .botao-alto { height: 52px; padding: 0 22px; font-size: 16px; }
-.fotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
-.fotos figure { margin: 0; display: flex; flex-direction: column; gap: 8px; }
-.fotos .foto { height: 240px; border-radius: 14px; overflow: hidden; }
-.fotos figcaption { font-size: 13px; color: var(--texto-2); }
 .colunas { display: flex; flex-wrap: wrap; gap: 32px; }
 .colunas > section { flex: 999 1 420px; display: flex; flex-direction: column; gap: 24px; }
 .colunas > aside { flex: 1 1 300px; background: var(--papel); border: 1px solid var(--linha);
@@ -304,8 +300,6 @@ dl.reconhecer dd { margin: 0; font-size: 15px; line-height: 1.5; }
 .legenda-mapa li { display: flex; gap: 8px; align-items: flex-start; line-height: 1.35; }
 .legenda-mapa .amostra { width: 14px; height: 14px; flex: none; margin-top: 2px;
   border: 1px solid var(--mapa-linha); border-radius: 3px; }
-.ocorrencia .credito-mapa { font-size: 13px; color: var(--texto-2); }
-.credito-mapa a { color: inherit; }
 
 /* explorar aves */
 .explorar { display: flex; flex-direction: column; gap: 24px; }
@@ -382,8 +376,6 @@ input[type="number"] { font: inherit; font-size: 16px; height: 48px; padding: 0 
   .principal .corpo { padding: 18px; }
   .nome h2 { font-size: 28px; }
   .enviar { padding: 10px 0 14px; }
-  .fotos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .fotos .foto { height: 160px; }
   dl.reconhecer { grid-template-columns: minmax(0, 1fr); }
   .cabecalho nav a.github { display: none; } /* não cabe em 390 px: o link fica no rodapé */
 }
@@ -392,19 +384,71 @@ input[type="number"] { font: inherit; font-size: 16px; height: 48px; padding: 0 
 .item-fila { display: flex; flex-direction: column; gap: 8px; }
 .item-fila .botao-mini { align-self: flex-start; }
 
-/* chat da espécie (A5.7) */
-.chat-especie { display: flex; flex-direction: column; gap: 14px; background: var(--papel);
-  border: 1px solid var(--linha); border-radius: 16px; padding: 20px; }
-.chat-especie h2 { margin: 0; }
-.chat-form { display: flex; gap: 10px; flex-wrap: wrap; }
-.chat-form input { flex: 1 1 240px; min-width: 0; }
+/* chat da espécie (A5.7): botão fixo e painel; à direita no computador, tela cheia no celular */
+.botao-chat { position: fixed; right: 24px; bottom: 24px; z-index: 40; display: flex; align-items: center;
+  gap: 8px; height: 52px; padding: 0 20px; border: 0; border-radius: 99px; background: var(--verde-escuro);
+  color: #fff; font: inherit; font-weight: 600; cursor: pointer; box-shadow: 0 6px 20px rgba(0, 0, 0, .2); }
+.botao-chat:hover { background: var(--verde); }
+.painel-chat { position: fixed; right: 24px; bottom: 24px; top: 92px; width: min(400px, calc(100vw - 48px));
+  z-index: 50; display: flex; flex-direction: column; background: var(--papel); border: 1px solid var(--linha);
+  border-radius: 18px; box-shadow: 0 12px 40px rgba(0, 0, 0, .22); overflow: hidden; }
+.painel-chat > header { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 14px 16px; border-bottom: 1px solid var(--linha); }
+.painel-chat h2 { margin: 0; font-size: 20px; }
+.fechar-chat { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 0; background: none;
+  color: var(--texto); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.fechar-chat:hover { background: var(--areia-2); }
+.mensagens-chat { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.mensagens-chat .restantes { margin: 0; }
+.painel-chat .erro-chat { padding: 0 16px; }
+.chat-form { display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--linha); }
+.chat-form input { flex: 1; min-width: 0; }
 .chat-form .botao { flex: none; }
 .trocas-chat { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+.trocas-chat:empty { display: none; }
 .trocas-chat > li { display: flex; flex-direction: column; gap: 6px; }
 .pergunta-chat { margin: 0; align-self: flex-end; max-width: 85%; background: var(--verde-claro);
   color: var(--verde-escuro); border-radius: 14px 14px 4px 14px; padding: 8px 14px; font-weight: 500; }
-.resposta-chat { margin: 0; font-size: 16px; line-height: 1.6; max-width: 70ch; }
+.resposta-chat { margin: 0; font-size: 15px; line-height: 1.6; }
 .resposta-chat.neutra, .resposta-chat.espera { color: var(--texto-2); }
-.fontes-chat { margin: 0; padding-left: 18px; font-size: 13px; color: var(--texto-2); line-height: 1.5; }
-.fontes-chat a { color: inherit; }
 .erro-chat { margin: 0; color: var(--terra-escuro); font-size: 14px; }
+
+/* galeria da ficha: uma imagem grande, miniaturas e um crédito só */
+.galeria { display: flex; flex-direction: column; gap: 8px; }
+.palco { position: relative; }
+.trilho { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+  height: clamp(240px, 44vh, 400px); border-radius: 16px; background: var(--areia-2); }
+.trilho::-webkit-scrollbar { display: none; }
+.trilho:focus-visible { outline: 3px solid var(--verde); outline-offset: 3px; }
+.slide { flex: 0 0 100%; margin: 0; scroll-snap-align: start; position: relative;
+  display: flex; align-items: center; justify-content: center; }
+.slide img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+.selo-ilustracao { position: absolute; left: 12px; top: 12px; background: var(--papel); color: var(--texto);
+  font-size: 13px; padding: 4px 10px; border-radius: 99px; border: 1px solid var(--linha); }
+.seta-galeria { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px;
+  border-radius: 50%; border: 1px solid var(--linha); background: var(--papel); color: var(--texto);
+  display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.seta-galeria.anterior { left: 12px; }
+.seta-galeria.proxima { right: 12px; }
+.seta-galeria:disabled { opacity: 0; pointer-events: none; }
+.contador { position: absolute; right: 12px; bottom: 12px; background: rgba(0, 0, 0, .6); color: #fff;
+  font-size: 13px; padding: 3px 10px; border-radius: 99px; }
+.credito-galeria { margin: 0; font-size: 13px; color: var(--texto-2); }
+.credito-galeria a { color: inherit; }
+.miniaturas { display: flex; gap: 8px; overflow-x: auto; padding: 2px; }
+.miniatura { flex: none; width: 64px; height: 64px; padding: 0; border-radius: 10px; overflow: hidden;
+  border: 2px solid transparent; background: var(--areia-2); cursor: pointer; opacity: .75; }
+.miniatura img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.miniatura[aria-current="true"] { border-color: var(--verde); opacity: 1; }
+.miniatura:hover { opacity: 1; }
+@media (max-width: 600px) {
+  .trilho { height: 62vw; min-height: 220px; }
+  .seta-galeria { display: none; } /* no celular, passa com o dedo */
+  .miniatura { width: 52px; height: 52px; }
+}
+.ver-mais { margin-top: 12px; font-weight: 500; }
+@media (max-width: 600px) {
+  .botao-chat { right: 16px; bottom: 16px; }
+  .painel-chat { inset: 0; width: auto; border-radius: 0; border: 0; z-index: 100; }
+  body.com-chat-aberto { overflow: hidden; }
+}

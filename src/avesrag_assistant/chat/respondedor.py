@@ -80,6 +80,15 @@ class RespostaEspecie:
         return {"tipo": self.tipo, "texto": self.texto, "fontes": self.fontes}
 
 
+# Na segunda rodada, depois de uma recusa que pede reescrita: com temperatura 0, repetir o mesmo
+# pedido devolve a mesma resposta (na ema, "Como é o ninho?" copiou o WikiAves nas 2 tentativas).
+AVISO_REESCRITA = (
+    "\n<aviso>\nUma resposta anterior a esta pergunta repetiu frases das fontes palavra por "
+    "palavra ou marcou as fontes no texto. Escreva de novo, com outras palavras e outra ordem, "
+    "sem ids nem colchetes no texto.\n</aviso>\n"
+)
+REESCREVER = {"copia_wikiaves", "id_no_texto", "vazamento"}
+
 # Um id de trecho no texto da resposta (os ids vão só no campo `fontes`).
 ID_NO_TEXTO = re.compile(r"\b[WPA]\d{1,2}\b|\bfontes?\s*:", re.IGNORECASE)
 
@@ -192,17 +201,20 @@ class RespondedorEspecie:
             self._contextos[species_id] = self.carregar(species_id)
         return self._contextos[species_id]
 
-    def pedido(self, contexto: Contexto, pergunta: str, historico: Sequence[str]) -> Pedido:
+    def pedido(
+        self, contexto: Contexto, pergunta: str, historico: Sequence[str], reescrever: bool = False
+    ) -> Pedido:
+        entrada = self.prompt.render_entrada(
+            ave=f"{contexto.nome} ({contexto.nome_cientifico})",
+            fontes=formatar_fontes(contexto.trechos),
+            historico=formatar_historico(historico),
+            pergunta=pergunta.strip(),
+        )
         return Pedido(
             id=f"chat:{self.prompt.id}",
             modelo=self.modelo,
             system=self._system,
-            entrada=self.prompt.render_entrada(
-                ave=f"{contexto.nome} ({contexto.nome_cientifico})",
-                fontes=formatar_fontes(contexto.trechos),
-                historico=formatar_historico(historico),
-                pergunta=pergunta.strip(),
-            ),
+            entrada=entrada + AVISO_REESCRITA if reescrever else entrada,
             schema=self._schema,
             temperatura=self.prompt.temperatura,
         )
@@ -231,14 +243,22 @@ class RespondedorEspecie:
                 raise RespostaRecusada(motivo)
             return saida
 
-        try:
-            saida = self.cache.gerar(
+        def gerar(reescrever: bool) -> C05Especie:
+            return self.cache.gerar(
                 self.prompt.id,
                 self.prompt.versao,
-                self.pedido(contexto, pergunta, historico),
+                self.pedido(contexto, pergunta, historico, reescrever),
                 validar,
                 refazer_invalida=True,
             )
+
+        try:
+            try:
+                saida = gerar(False)
+            except (ErroLLM, ValueError):
+                if not REESCREVER & set(recusas):
+                    raise
+                saida = gerar(True)  # outro pedido (outra chave no cache), com o aviso
         except (ErroLLM, ValueError) as e:
             log.warning(
                 "chat da espécie sem resposta válida (%s): %s", species_id, type(e).__name__
