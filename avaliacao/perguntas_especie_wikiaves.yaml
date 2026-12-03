@@ -1,0 +1,29 @@
+# Perguntas cuja resposta só está no WikiAves (ninho, ovos, filhotes): a Wikipedia da ave não
+# fala do tema. Para medir a cópia do WikiAves no chat da espécie (plano_chat_especie.md §10.5).
+# Escolhidas em 03/12/2026 pela busca dos termos nas fontes (3 ou mais menções no WikiAves e
+# nenhuma na Wikipedia), 20 aves diferentes, fora das 10 de perguntas_especie.yaml. A w06 foi
+# corrigida para sem_resposta: o WikiAves do coró-coró fala dos filhotes, não de quem cuida deles.
+# Rodar: avesrag-assistant avaliar-chat --perguntas avaliacao/perguntas_especie_wikiaves.yaml
+#        --tsv reports/chat_especie/wikiaves.tsv
+versao: "1.0"
+perguntas:
+  - {id: w01, especie: sp_chionomesa_fimbriata, esperado: com_resposta, pergunta: "Como é o ninho dele?"}
+  - {id: w02, especie: sp_schistochlamys_melanopis, esperado: com_resposta, pergunta: "Onde ele faz o ninho?"}
+  - {id: w03, especie: sp_campephilus_robustus, esperado: com_resposta, pergunta: "Quantos ovos ele põe?"}
+  - {id: w04, especie: sp_nystalus_chacuru, esperado: com_resposta, pergunta: "Quantos ovos ele põe?"}
+  - {id: w05, especie: sp_stilpnia_cayana, esperado: com_resposta, pergunta: "Como é o ninho da saíra-amarela?"}
+  - {id: w06, especie: sp_mesembrinibis_cayennensis, esperado: sem_resposta, pergunta: "Quem cuida dos filhotes?"}
+  - {id: w07, especie: sp_jabiru_mycteria, esperado: com_resposta, pergunta: "Como os pais cuidam dos filhotes?"}
+  - {id: w08, especie: sp_actitis_macularius, esperado: com_resposta, pergunta: "Onde ele faz o ninho?"}
+  - {id: w09, especie: sp_crypturellus_obsoletus, esperado: com_resposta, pergunta: "Quem cuida dos filhotes?"}
+  - {id: w10, especie: sp_guyramemua_affine, esperado: com_resposta, pergunta: "Quantos ovos ele põe e quem choca?"}
+  - {id: w11, especie: sp_casiornis_rufus, esperado: com_resposta, pergunta: "Como são os ovos?"}
+  - {id: w12, especie: sp_bubulcus_ibis, esperado: com_resposta, pergunta: "Como é o ninho da garça-vaqueira?"}
+  - {id: w13, especie: sp_icterus_jamacaii, esperado: com_resposta, pergunta: "Quem alimenta os filhotes?"}
+  - {id: w14, especie: sp_urubitinga_urubitinga, esperado: com_resposta, pergunta: "Onde o gavião-preto faz o ninho?"}
+  - {id: w15, especie: sp_nyctidromus_albicollis, esperado: com_resposta, pergunta: "Como o bacurau protege os filhotes?"}
+  - {id: w16, especie: sp_glaucidium_brasilianum, esperado: com_resposta, pergunta: "Onde o caburé faz o ninho?"}
+  - {id: w17, especie: sp_melanerpes_candidus, esperado: com_resposta, pergunta: "Quantos ovos ele põe?"}
+  - {id: w18, especie: sp_clibanornis_rectirostris, esperado: com_resposta, pergunta: "Como é o ninho?"}
+  - {id: w19, especie: sp_nycticorax_nycticorax, esperado: com_resposta, pergunta: "Como é o ninho do socó-dorminhoco?"}
+  - {id: w20, especie: sp_tyrannus_savana, esperado: com_resposta, pergunta: "Quem cuida dos filhotes da tesourinha?"}

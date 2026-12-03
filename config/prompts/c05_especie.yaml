@@ -17,6 +17,10 @@
 # 1.4 (03/12/2026): a 1.3 passou a colar o texto das fontes ("[A3]" no fim, frases quase iguais
 #     às do WikiAves: 4 cópias e 3 ids no texto barrados, 2 perguntas sem resposta). A regra
 #     agora fala do conteúdo, não das palavras, e pede de novo a reescrita.
+# 1.5 (03/12/2026, testada e não adotada): "só o que foi perguntado, em 1 a 3 frases curtas".
+#     Nas 20 perguntas de perguntas_especie_wikiaves.yaml, 4 falhas por cópia contra 3 da 1.4:
+#     a cópia vem de frases curtas de fato (listas de materiais e lugares, "cerca de 3 ovos de
+#     cor bege pálido"), não de respostas longas. Voltou a 1.4 (plano_chat_especie.md §10.5).
 id: c05_especie
 versao: "1.4"
 modelo: gpt-5.4-mini
