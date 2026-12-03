@@ -1,0 +1,110 @@
+# O retrato da ave (planos/plano_retrato.md §3.3 e §3.4): a pessoa monta o retrato (tamanho,
+# silhueta, a cor de cada parte, marcas, cauda e bico) e a API devolve as candidatas e a próxima
+# parte que mais separa as primeiras. Validado ao carregar, contra o vocabulário do builder e o
+# `regras_silhueta.yaml`. Sem este arquivo, as rotas do retrato não existem.
+versao: "1.0"
+
+ranking: ranking_retrato.yaml   # relativo a config/; a escolha da fase A (plano_retrato.md §10.1)
+modo: hibrido                   # o modo do retriever, como no chat
+candidatas: 10                  # quantas a API devolve ("Ver mais" mostra até estas)
+mini_retratos: 3                # as primeiras que levam a pintura da ficha no desenho
+minimo_visuais: 2               # itens preenchidos, sem contar a silhueta, para mostrar candidatas
+
+# A parte que pulsa: a pergunta de maior ganho sobre as primeiras candidatas
+# (conversa/perguntas.py). Olho e pernas ficam de fora: pouca gente repara, e nas fichas vêm da
+# ilustração gerada por IA (plano_retrato.md §6). A pessoa pode tocar nelas mesmo assim.
+sugestao:
+  candidatas: 10
+  temperatura: 1.0
+  ganho_minimo: 0.05
+  perguntaveis: [silhueta, tamanho, cores_por_parte, marcas, cauda, bico]
+  partes: [cabeca, garganta, peito, barriga, dorso, asas, cauda, bico]
+
+texto:                          # a caixa "Algo mais que chamou atenção?", só para o c04 e o vetor
+  caracteres: 300
+
+limites:
+  retratos_por_convite_por_dia: 20
+  textos_por_retrato: 5         # textos novos (cada um, uma chamada ao c04) por retrato
+  buscas_por_retrato: 300       # pedidos de candidatas por retrato
+  buscas_por_ip_por_minuto: 60  # a busca do retrato tem a própria janela por IP: cada toque é um
+                                # pedido, e o limite geral da API (20 por minuto) cortaria o uso normal
+
+textos:                         # mensagens de erro das rotas do retrato
+  invalido: "Não entendi esse retrato. Recarregue a página e tente de novo."
+  texto_grande: "O texto ficou grande demais: use até {limite} caracteres."
+  texto_recusado: "Não consegui usar esse texto. Descreva só o que você viu da ave."
+  limite_retratos: "Você chegou ao limite de retratos de hoje. Volte amanhã."
+  limite_textos: "Este retrato já recebeu textos demais. O desenho continua funcionando."
+  limite_buscas: "Este retrato chegou ao limite de mudanças. Comece um novo retrato."
+  fora_da_lista: "Essa ave não está entre as candidatas deste retrato."
+  nao_encontrado: "Não encontrei este retrato. Comece um novo."
+
+# Rótulos em português do que a tela mostra e dos motivos "bate"/"não bate" das candidatas.
+# As silhuetas vêm do `regras_silhueta.yaml`; as marcas, das descrições do vocabulário.
+rotulos:
+  partes:
+    cabeca: Cabeça
+    olho: Olho
+    garganta: Garganta
+    peito: Peito
+    barriga: Barriga
+    dorso: Costas
+    asas: Asas
+    cauda: Cauda
+    bico: Bico
+    pernas: Pernas
+  tamanho:
+    pequeno: cabe na mão
+    medio: do tamanho de um braço
+    grande: do tamanho das pernas
+  tamanho_curto:
+    pequeno: tamanho pequeno
+    medio: tamanho médio
+    grande: tamanho grande
+  marcas:
+    mascara: máscara
+    sobrancelha: sobrancelha
+    topete: topete
+    capuz: capuz
+    anel_no_olho: anel no olho
+    pele_nua: pele nua na cabeça
+    coleira: coleira
+    garganta_contrastante: garganta de outra cor
+    mancha_no_peito: mancha no peito
+    listrado: listrado
+    pintado: pintado
+    faixa_na_asa: faixa na asa
+    cauda_com_branco: branco na cauda
+  grupos_marcas:
+    cabeca: Cabeça
+    pescoco_peito: Pescoço e peito
+    corpo: Corpo
+    asas_cauda: Asas e cauda
+  cauda:
+    bifurcada: bifurcada
+    em_leque: em leque
+  forma_cauda:
+    curta: curta
+    media: média
+    longa: longa
+  bico:
+    comprimento:
+      curto: curto
+      medio: médio
+      longo: longo
+      muito_longo: muito longo
+    espessura:
+      fino: fino
+      intermediario: médio
+      grosso: grosso
+      muito_grosso: muito grosso
+    curvatura:
+      reto: reto
+      levemente_curvo: pouco curvo
+      curvo: curvo
+      gancho: em gancho
+  dimensoes_bico:
+    comprimento: Comprimento
+    espessura: Espessura
+    curvatura: Curvatura

@@ -358,3 +358,33 @@ def conferir_edicao(e: dict[str, Any]) -> dict[str, Any]:
         if c.get("manual"):
             _conferir(c["manual"], CAMPOS_MANUAL, "correção manual")
     return e
+
+
+# Retrato da ave (plano_retrato.md §3.4): a mesma lista fixa de campos. Os motivos e os
+# mini-retratos são montados do vocabulário; a conferência garante que nada mais escapa.
+CAMPOS_RESPOSTA_RETRATO = {"candidatas", "sugerida", "itens", "visuais", "minimo_visuais"}
+CAMPOS_CANDIDATA_RETRATO = {
+    "species_id", "nome", "nome_cientifico", "foto", "bate", "conflita", "mini",
+}  # fmt: skip
+CAMPOS_MINI = {"silhueta", "partes"}
+
+
+def conferir_retrato(
+    r: dict[str, Any], partes: set[str], cores: set[str], silhuetas: set[str]
+) -> dict[str, Any]:
+    _conferir(r, CAMPOS_RESPOSTA_RETRATO, "retrato")
+    for c in r["candidatas"]:
+        _conferir(c, CAMPOS_CANDIDATA_RETRATO, "candidata do retrato")
+        if c.get("foto"):
+            _conferir(c["foto"], CAMPOS_FOTO, "foto")
+        if not all(isinstance(t, str) for t in (*c["bate"], *c["conflita"])):
+            raise SaidaInvalida("motivo que não é texto na candidata do retrato")
+        mini = c.get("mini")
+        if mini:
+            _conferir(mini, CAMPOS_MINI, "mini-retrato")
+            if mini["silhueta"] not in silhuetas:
+                raise SaidaInvalida(f"silhueta fora do vocabulário: {mini['silhueta']!r}")
+            for parte, cs in mini["partes"].items():
+                if parte not in partes or not set(cs) <= cores:
+                    raise SaidaInvalida(f"mini-retrato fora do vocabulário: {parte!r}")
+    return r

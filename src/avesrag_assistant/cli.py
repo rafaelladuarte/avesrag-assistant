@@ -1628,7 +1628,9 @@ def relatorio_beta(
     from avesrag_assistant.api.config import ConfigInvalida, carregar_api
     from avesrag_assistant.api.fabrica import SemConvites, convites_do_ambiente
     from avesrag_assistant.api.sessoes import RepositorioArquivo, RepositorioMongo
+    from avesrag_assistant.conversa.config import carregar_conversa
     from avesrag_assistant.conversa.estado import agora
+    from avesrag_assistant.retrato.sessao import RetratosArquivo, RetratosMongo
 
     if origem not in ("mongo", "arquivo"):
         falhar("--origem deve ser mongo ou arquivo", 2)
@@ -1638,9 +1640,12 @@ def relatorio_beta(
         config = carregar_api(settings.CONFIG_DIR / "api.yaml")
         if origem == "mongo":
             repositorio = RepositorioMongo(get_db(), config.sessoes.ttl_dias)
+            retratos_repo = RetratosMongo(get_db(), config.sessoes.ttl_dias)
         else:
             repositorio = RepositorioArquivo(settings.REPORTS_DIR / "sessoes")
+            retratos_repo = RetratosArquivo(settings.REPORTS_DIR / "sessoes" / "retratos")
         lidas = repositorio.todas()
+        retratos_lidos = retratos_repo.todas()
     except ConfigInvalida as e:
         falhar(str(e), 2)
     except PyMongoError as e:
@@ -1673,6 +1678,22 @@ def relatorio_beta(
     for linha in beta_conversas.linhas(resumos, nomes, minimo_conversas, minimo_pessoas):
         typer.echo(linha)
 
+    # NA3: o retrato da ave, separado do chat (plano_retrato.md §3.5); sem o texto da caixa
+    retratos_vivos = [
+        beta_conversas.anonimizar(beta_conversas.resumir_retrato(s), sal) for s in retratos_lidos
+    ]
+    retratos_guardados = beta_conversas.ler_retratos(pasta / beta_conversas.ARQUIVO_RETRATOS)
+    retratos_todos = {**retratos_guardados, **{r.sessao: r for r in retratos_vivos}}
+    retratos = sorted(
+        (r for r in retratos_todos.values() if r.convite not in fora),
+        key=lambda r: (r.criada_em, r.sessao),
+    )
+    voc, _ = vocabulario.carregar()
+    conflito = carregar_conversa(settings.CONFIG_DIR / "conversa.yaml", voc).simulacao.conflito
+    typer.echo("")
+    for linha in beta_conversas.linhas_retrato(retratos, nomes, conflito):
+        typer.echo(linha)
+
     if origem == "mongo":  # DE3: a latência e o custo, da collection `metricas`
         from avesrag_assistant.api.metricas import GravadorMongo, carregar_precos, resumo
 
@@ -1693,6 +1714,11 @@ def relatorio_beta(
             f"arquivo: {caminho} ({len(todos)} conversa(s), {novas} nova(s); "
             f"tabela em {beta_conversas.ARQUIVO_TSV})"
         )
+        if retratos_todos:
+            caminho = beta_conversas.gravar_retratos(
+                pasta / beta_conversas.ARQUIVO_RETRATOS, retratos_todos
+            )
+            typer.echo(f"retratos: {caminho} ({len(retratos_todos)} retrato(s), sem o texto)")
     if origem == "mongo" and estados:
         mais_antiga = min(beta_conversas.como_utc(e.atualizada_em) for e in estados)
         expira = mais_antiga + timedelta(days=config.sessoes.ttl_dias)

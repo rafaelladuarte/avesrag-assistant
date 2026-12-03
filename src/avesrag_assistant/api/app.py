@@ -60,6 +60,8 @@ from avesrag_assistant.uso import CONTADOR, Contador
 if TYPE_CHECKING:  # a curadoria traz o `fuse` do builder; só entra quando está habilitada
     from avesrag_assistant.api.curadoria import Curadoria
     from avesrag_assistant.chat.respondedor import RespondedorEspecie
+    from avesrag_assistant.retrato.servico import ServicoRetrato
+    from avesrag_assistant.retrato.sessao import RepositorioRetratos
 
 log = logging.getLogger(__name__)
 
@@ -142,12 +144,16 @@ def criar_app(
     confusoes: Mapping[str, Sequence[Mapping[str, str]]] | None = None,
     legenda_ocorrencia: Sequence[Mapping[str, str]] = (),
     chat_especie: RespondedorEspecie | None = None,
+    retrato: ServicoRetrato | None = None,
+    retratos: RepositorioRetratos | None = None,
 ) -> FastAPI:
     """`metricas`: onde gravar a métrica de cada mensagem (DE3); sem ele, só a linha no log.
     `confusoes`: o "Pode ser confundido com" de cada espécie (A5.1); sem ele, a seção some.
     `legenda_ocorrencia`: as faixas do mapa "Onde ocorre no Brasil" (A5.4); sem ela, o mapa some.
     `chat_especie`: quem responde as perguntas da página da espécie (A5.7); sem ele, ou sem a
-    seção `chat_especie` no api.yaml, o chat some."""
+    seção `chat_especie` no api.yaml, o chat some.
+    `retrato` e `retratos`: o serviço e as sessões do retrato da ave (plano_retrato.md §3.4);
+    sem eles, as rotas do retrato não existem."""
     app = FastAPI(title="AvesRAG", docs_url=None, redoc_url=None, openapi_url=None)
     textos = config.textos
     lim = config.limites
@@ -197,6 +203,9 @@ def criar_app(
         return pausa is not None and pausa.estado() is not None
 
     def convite_atual(request: Request, _: None = Depends(limite_ip)) -> str:
+        return _convite(request)
+
+    def _convite(request: Request) -> str:
         if pausado():  # vale para todos, antes de olhar o convite: nada passa enquanto durar
             raise ErroApi(503, textos.beta_pausado)
         nome = convites.validar(request.cookies.get(COOKIE))
@@ -602,6 +611,46 @@ def criar_app(
             except Exception:
                 log.exception("falha ao reverter %s de %s", caminho, species_id)
                 raise ErroApi(500, textos.correcao_falhou) from None
+
+    if retrato is not None and retratos is not None:
+        from avesrag_assistant.api.retrato import rotas_retrato
+
+        # a busca do retrato tem a própria janela por IP (um pedido por toque), no mesmo relógio
+        janela_retrato = Limitador(
+            retrato.config.limites.buscas_por_ip_por_minuto, relogio=limitador.relogio
+        )
+
+        def convite_da_busca(request: Request) -> str:
+            if not janela_retrato.permitir_ip(_ip(request)):
+                raise ErroApi(429, textos.limite_ip)
+            return _convite(request)
+
+        app.include_router(
+            rotas_retrato(
+                servico=retrato,
+                repositorio=retratos,
+                erro=ErroApi,
+                convite_atual=convite_atual,
+                convite_da_busca=convite_da_busca,
+                teto_diario=_teto_diario,
+                trava_da=trava_da,
+                limitador=limitador,
+                textos_api=textos,
+                limite_mensagens_dia=lim.mensagens_por_convite_por_dia,
+                padroes_injecao=padroes_injecao,
+                executor=executor,
+                tempo_limite=config.tempo_limite_segundos,
+                contador=contador,
+                moderador=moderador,
+                sugestor=servicos.sugestor,
+                indice=servicos.indice,
+                uso_diario=uso_diario,
+            )
+        )
+
+    @app.get("/api/retrato/ligado")
+    def retrato_ligado(_: str = Depends(convite_atual)) -> dict[str, bool]:
+        return {"ligado": retrato is not None and retratos is not None}
 
     app.mount("/static", StaticFiles(directory=WEB / "static"), name="static")
     return app

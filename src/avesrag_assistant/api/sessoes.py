@@ -70,7 +70,7 @@ class RepositorioMongo:
         self.colecao.create_index("expira_em", expireAfterSeconds=0, name="ttl_expira_em")
 
     def carregar(self, sessao: str) -> EstadoConversa:
-        doc = self.colecao.find_one({"_id": sessao})
+        doc = self.colecao.find_one({"_id": sessao, "tipo": {"$ne": "retrato"}})
         if doc is None:
             raise FileNotFoundError(f"sessão {sessao!r} não encontrada")
         doc.pop("_id")
@@ -85,7 +85,8 @@ class RepositorioMongo:
 
     def todas(self) -> list[EstadoConversa]:
         estados = []
-        for doc in self.colecao.find({}):
+        # Os retratos (`tipo: retrato`, retrato/sessao.py) moram na mesma collection.
+        for doc in self.colecao.find({"tipo": {"$ne": "retrato"}}):
             doc = dict(doc)
             sessao = doc.pop("_id", "?")
             doc.pop("expira_em", None)

@@ -35,6 +35,7 @@ from avesrag_assistant.api.ocorrencia import carregar_legenda
 from avesrag_assistant.api.pausa import PausaArquivo, PausaComCache, PausaMongo
 from avesrag_assistant.api.sessoes import RepositorioArquivo, RepositorioMongo
 from avesrag_assistant.api.uso_diario import UsoDiario
+from avesrag_assistant.retrato.sessao import RetratosArquivo, RetratosMongo
 from avesrag_assistant.servicos import construir_servicos
 from avesrag_assistant.settings import Settings, get_settings
 
@@ -100,6 +101,28 @@ def criar_chat_especie(settings: Settings, config, db, voc, regras, armazem=None
     return criar_respondedor(settings, voc, regras, carregar, parametros, *extra)
 
 
+def criar_retrato(settings: Settings, servicos, voc, regras):
+    """O serviço do retrato da ave (plano_retrato.md §3.4), ou None sem `config/retrato.yaml`."""
+    caminho = settings.CONFIG_DIR / "retrato.yaml"
+    if not caminho.exists():
+        return None
+    from avesrag_assistant.busca.pontuacao import carregar_ranking
+    from avesrag_assistant.retrato.config import carregar_retrato
+    from avesrag_assistant.retrato.servico import ServicoRetrato
+
+    silhueta = vocabulario.carregar_silhueta()
+    cfg = carregar_retrato(caminho, voc, regras, silhueta)
+    return ServicoRetrato(
+        db=servicos.db,
+        config=cfg,
+        ranking=carregar_ranking(settings.CONFIG_DIR / cfg.ranking),
+        vocabulario=voc,
+        regras_bico=regras,
+        silhueta=silhueta,
+        vetor=servicos.vetor,
+    )
+
+
 def criar_app_do_ambiente(
     settings: Settings | None = None,
     sessoes_em: Literal["mongo", "arquivo"] | None = None,
@@ -117,8 +140,10 @@ def criar_app_do_ambiente(
     if sessoes_em == "mongo":
         repositorio = RepositorioMongo(servicos.db, config.sessoes.ttl_dias)
         repositorio.garantir_indices()
+        retratos = RetratosMongo(servicos.db, config.sessoes.ttl_dias)  # o mesmo índice TTL
     else:
         repositorio = RepositorioArquivo(settings.REPORTS_DIR / "sessoes")
+        retratos = RetratosArquivo(settings.REPORTS_DIR / "sessoes" / "retratos")
     if compartilhado:
         limitador = LimitadorMongo(servicos.db, config.limites.requisicoes_por_ip_por_minuto)
         limitador.garantir_indices()
@@ -156,4 +181,6 @@ def criar_app_do_ambiente(
         confusoes=confusoes,
         legenda_ocorrencia=legenda_ocorrencia,
         chat_especie=criar_chat_especie(settings, config, servicos.db, voc, regras),
+        retrato=criar_retrato(settings, servicos, voc, regras),
+        retratos=retratos,
     )

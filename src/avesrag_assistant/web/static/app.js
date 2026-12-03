@@ -16,7 +16,7 @@
     tela: "inicio", // inicio | conversa | detalhe
     detalhe: null,
     vindoDe: [], // { species_id, nome } das aves abertas antes, pelo "Pode ser confundido com"
-    origem: "candidatas", // de onde veio o detalhe: candidatas | explorar
+    origem: "candidatas", // de onde veio o detalhe: candidatas | explorar | fila | retrato
     catalogo: null, // as espécies do "Explorar aves", carregadas uma vez
     escopo: null, // { especies, regiao }: quantas aves a busca conhece (P15)
     busca: "",
@@ -41,6 +41,7 @@
     chatAberto: false, // o painel do chat da espécie
     focoChat: null, // o id que recebe o foco depois de abrir ou fechar o painel
     chat: null, // A5.7: { species_id, trocas: [{ pergunta, tipo, texto, fontes }], rascunho, ocupado, erro }
+    retratoLigado: false, // NA3: a API oferece o "Monte o retrato da ave" (retrato.js)
   };
   // A5.7: o chat da espécie manda as últimas perguntas da pessoa, nunca as respostas (plano §3.3)
   var HISTORICO_CHAT = 2;
@@ -343,7 +344,8 @@
       })
       .catch(function (e) {
         estado.erro = { texto: e.message, repetir: null };
-        estado.tela = estado.origem === "fila" ? "fila" : estado.catalogo || estado.origem === "explorar" ? "explorar" : "inicio";
+        estado.tela = estado.origem === "fila" ? "fila" : estado.origem === "retrato" ? "retrato"
+          : estado.catalogo || estado.origem === "explorar" ? "explorar" : "inicio";
         desenhar();
       });
   }
@@ -447,6 +449,11 @@
         .catch(function (e) { estado.erro = { texto: e.message, repetir: null }; })
         .then(function () { desenhar(); window.scrollTo(0, 0); });
       desenhar();
+    } else if (h === "retrato") {
+      estado.tela = "retrato";
+      estado.erro = null;
+      desenhar();
+      window.scrollTo(0, 0);
     } else if (h.indexOf("especie/") === 0) {
       carregarDetalhe(h.slice(8));
     } else {
@@ -593,7 +600,14 @@
       el("div", { class: "inicio" },
         el("div", { class: "inicio-form" },
           el("div", {}, el("h1", { texto: "Que ave você viu?" }),
-            el("p", { class: "sub", texto: "Descreva com suas palavras: cores, tamanho, o que ela fazia e onde estava. Não precisa de foto nem de gravação." })),
+            el("p", { class: "sub", texto: estado.retratoLigado
+              ? "Monte o retrato tocando nas cores e nas formas, ou descreva com suas palavras. Não precisa de foto nem de gravação."
+              : "Descreva com suas palavras: cores, tamanho, o que ela fazia e onde estava. Não precisa de foto nem de gravação." })),
+          estado.retratoLigado
+            ? el("div", { class: "entradas" },
+                el("a", { class: "botao", href: "#retrato", id: "entrar-retrato" }, "Montar o retrato da ave", icone(SETA, 20)),
+                el("button", { class: "botao-contorno botao-alto", type: "button", onclick: function () { area.focus(); area.scrollIntoView({ block: "center" }); } }, "Prefiro descrever em texto"))
+            : null,
           form),
         como)
     );
@@ -1154,7 +1168,8 @@
     var d = estado.detalhe;
     var v = estado.visao;
     var deFila = estado.origem === "fila";
-    var deExplorar = estado.origem === "explorar" || deFila;
+    var deRetrato = estado.origem === "retrato";
+    var deExplorar = estado.origem === "explorar" || deFila || deRetrato; // fora da conversa
     var confirmada = !deExplorar && v && v.confirmada && v.confirmada.species_id === d.species_id;
     var itens = function (lista) {
       var dl = el("dl", { class: "lista" });
@@ -1164,10 +1179,10 @@
     var fotos = galeria(d);
     var anterior = estado.vindoDe[estado.vindoDe.length - 1];
     var voltarTexto = anterior ? "Voltar para " + anterior.nome
-      : deFila ? "Voltar para a fila de revisão" : deExplorar ? "Voltar para Explorar aves" : v && v.etapa === "fim" ? "Voltar" : "Voltar para as candidatas";
+      : deFila ? "Voltar para a fila de revisão" : deRetrato ? "Voltar para o retrato" : deExplorar ? "Voltar para Explorar aves" : v && v.etapa === "fim" ? "Voltar" : "Voltar para as candidatas";
     var voltar = function () {
       if (anterior) location.hash = "especie/" + encodeURIComponent(anterior.species_id);
-      else location.hash = deFila ? "revisao" : deExplorar ? "explorar" : "";
+      else location.hash = deFila ? "revisao" : deRetrato ? "retrato" : deExplorar ? "explorar" : "";
     };
     // A5.1: as vizinhas com o que as separa; o nome abre a ficha dela para comparar as fotos
     var confusoes = (d.confusoes || []).length
@@ -1191,7 +1206,7 @@
       ? el("div", { class: "botoes" },
           el("button", { class: "botao", type: "button", onclick: escolher }, "É essa"),
           el("button", { class: "botao-contorno botao-alto", type: "button", onclick: function () { location.hash = ""; } }, "Ver as outras candidatas"))
-      : deExplorar ? el("button", { class: "botao-contorno botao-alto", type: "button", onclick: novaConversa }, "Identificar uma ave") : null;
+      : deExplorar && !deRetrato ? el("button", { class: "botao-contorno botao-alto", type: "button", onclick: novaConversa }, "Identificar uma ave") : null;
     // V3: a ordem do template (Descrição, Como reconhecer, Comportamento, Voz, Pode ser confundido)
     var texto = function (x) {
       return el("div", {}, el("h2", { texto: x.titulo }), el("p", { class: "descricao", texto: x.texto }));
@@ -1384,6 +1399,21 @@
 
   // -- desenho ------------------------------------------------------------------
 
+  // NA3: o retrato mora em retrato.js; o nó é o mesmo entre os desenhos (o retrato fica montado)
+  function telaRetrato() {
+    if (!window.AvesRetrato || !estado.retratoLigado) {
+      return el("div", {}, el("p", { class: "nota", texto: "O retrato não está disponível agora." }));
+    }
+    return window.AvesRetrato.tela({
+      api: api,
+      el: el,
+      nomeProprio: nomeProprio,
+      abrirEspecie: function (id) { abrirDetalhe(id, "retrato"); },
+      irParaTexto: function () { location.hash = ""; },
+      redesenhar: function () { if (estado.tela === "retrato") desenhar(); },
+    });
+  }
+
   function marcarNavegacao() {
     var explorando = estado.tela === "explorar" || (estado.tela === "detalhe" && estado.origem === "explorar");
     document.getElementById("nav-identificar").setAttribute("aria-current", explorando ? "false" : "page");
@@ -1399,6 +1429,7 @@
       : estado.tela === "fila" ? telaFila()
       : estado.tela === "explorar" ? telaExplorar()
       : estado.tela === "conversa" ? telaConversa()
+      : estado.tela === "retrato" ? telaRetrato()
       : telaInicio();
     raiz.replaceChildren(conteudo);
     marcarNavegacao();
@@ -1438,6 +1469,10 @@
   api("GET", "/api/escopo").then(function (e) {
     estado.escopo = e;
     Array.prototype.forEach.call(document.querySelectorAll(".texto-escopo"), function (n) { n.textContent = textoDoEscopo(); });
+  }).catch(function () {});
+  api("GET", "/api/retrato/ligado").then(function (r) {
+    estado.retratoLigado = !!r.ligado;
+    if (estado.retratoLigado && (estado.tela === "inicio" || estado.tela === "retrato")) desenhar();
   }).catch(function () {});
   api("GET", "/api/eu").then(function (e) { estado.papel = e.papel; if (estado.tela === "detalhe" || estado.tela === "explorar") desenhar(); }).catch(function () {});
 

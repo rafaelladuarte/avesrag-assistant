@@ -123,7 +123,8 @@ def pseudonimo(convite: str, sal: str) -> str:
     return "c" + hashlib.sha256(f"{sal}:{convite}".encode()).hexdigest()[:8]
 
 
-def anonimizar(r: ResumoBeta, sal: str) -> ResumoBeta:
+def anonimizar[R: BaseModel](r: R, sal: str) -> R:
+    """O convite vira o pseudônimo (vale para o `ResumoBeta` e o `ResumoRetrato`)."""
     return r.model_copy(update={"convite": pseudonimo(r.convite, sal)})
 
 
@@ -342,5 +343,180 @@ def linhas(
     saida.append(
         '  limite: sem gabarito, "confirmou" e "ajudou" medem satisfação, não acerto; '
         "peça aos convidados que testem aves que conhecem"
+    )
+    return saida
+
+
+# -- retrato da ave (NA3, plano_retrato.md §3.5) -----------------------------------
+
+ARQUIVO_RETRATOS = "retratos.jsonl"
+MINIMO_RETRATOS = 20  # D8: retratos confirmados para o retrato virar a entrada principal
+MEDIANA_ITENS = 9
+
+
+class ResumoRetrato(BaseModel):
+    """Um retrato do beta: itens, toques e a confirmação. Nunca o texto da caixa."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    sessao: str
+    convite: str
+    criada_em: str
+    retrato: dict[str, Any] = Field(default_factory=dict)  # o último, só valores do vocabulário
+    itens: int = 0  # preenchidos no último retrato
+    toques: int = 0  # pedidos de candidatas que mudaram o retrato
+    com_sugerida: int = 0  # toques feitos enquanto uma parte pulsava
+    seguiram: int = 0  # ... em que a pessoa mudou justamente essa parte
+    usou_texto: bool = False
+    confirmada: str | None = None
+    posicao_confirmada: int | None = None
+    itens_na_confirmacao: int | None = None
+    bateram: list[str] = Field(default_factory=list)
+    conflitaram: list[str] = Field(default_factory=list)
+    voto: Literal["ajudou", "nao_ajudou"] | None = None
+    chamadas_llm: int = 0
+    chamadas_embedding: int = 0
+
+
+def resumir_retrato(s: Any) -> ResumoRetrato:
+    """`s` é uma `SessaoRetrato` (retrato/sessao.py); o texto da caixa fica de fora."""
+    com_sugerida = [t for t in s.toques if t.sugerida_antes and t.mudou]
+    return ResumoRetrato(
+        sessao=s.id,
+        convite=s.convite,
+        criada_em=s.criada_em.date().isoformat(),
+        retrato=dict(s.retrato or {}),
+        itens=s.toques[-1].itens if s.toques else 0,
+        toques=sum(1 for t in s.toques if t.mudou),
+        com_sugerida=len(com_sugerida),
+        seguiram=sum(1 for t in com_sugerida if t.sugerida_antes in t.mudou),
+        usou_texto=s.textos > 0,
+        confirmada=s.confirmada,
+        posicao_confirmada=s.posicao_confirmada,
+        itens_na_confirmacao=s.itens_na_confirmacao,
+        bateram=list(s.bateram),
+        conflitaram=list(s.conflitaram),
+        voto=s.voto,
+        chamadas_llm=s.chamadas_llm,
+        chamadas_embedding=s.chamadas_embedding,
+    )
+
+
+def ler_retratos(path: Path) -> dict[str, ResumoRetrato]:
+    if not path.exists():
+        return {}
+    resumos = [
+        ResumoRetrato.model_validate_json(linha)
+        for linha in path.read_text(encoding="utf-8").splitlines()
+        if linha.strip()
+    ]
+    return {r.sessao: r for r in resumos}
+
+
+def gravar_retratos(path: Path, resumos: Mapping[str, ResumoRetrato]) -> Path:
+    def escrever(fh) -> None:
+        for r in sorted(resumos.values(), key=lambda r: (r.criada_em, r.sessao)):
+            fh.write(r.model_dump_json() + "\n")
+
+    return _gravar_atomico(path, escrever)
+
+
+def mediana(valores: Sequence[int | float]) -> float:
+    v = sorted(valores)
+    if not v:
+        return 0.0
+    meio = len(v) // 2
+    return float(v[meio]) if len(v) % 2 else (v[meio - 1] + v[meio]) / 2
+
+
+def linhas_retrato(
+    resumos: Sequence[ResumoRetrato],
+    nomes: Mapping[str, str] | None = None,
+    conflito_simulado: Mapping[str, float] | None = None,
+    minimo_retratos: int = MINIMO_RETRATOS,
+    minimo_pessoas: int = MINIMO_PESSOAS,
+) -> list[str]:
+    """O relatório do retrato, separado do chat (plano_retrato.md §3.5).
+
+    `conflito_simulado`: a taxa de `simulacao.conflito` do conversa.yaml, por atributo, para
+    comparar com o conflito real."""
+    nomes = nomes or {}
+    conflito_simulado = conflito_simulado or {}
+    if not resumos:
+        return ["retrato: nenhum retrato (sem os excluídos)"]
+    usados = [r for r in resumos if r.toques]
+    confirmados = [r for r in resumos if r.confirmada]
+    pessoas = {r.convite for r in confirmados}
+    saida = [
+        f"retrato: {len(resumos)} retrato(s) de {len({r.convite for r in resumos})} convite(s); "
+        f"{len(usados)} com algum toque; {len(confirmados)} com espécie confirmada",
+    ]
+    if usados:
+        itens = [r.itens for r in usados]
+        saida.append(
+            f"  itens preenchidos: mediana {mediana(itens):.1f} "
+            f"(mínimo {min(itens)}, máximo {max(itens)}); "
+            f"com {MEDIANA_ITENS} ou mais: {sum(1 for i in itens if i >= MEDIANA_ITENS)}/{len(itens)}"
+        )
+        if confirmados:
+            na_confirmacao = [r.itens_na_confirmacao or 0 for r in confirmados]
+            saida.append(f"  itens na confirmação: mediana {mediana(na_confirmacao):.1f}")
+        saida.append(
+            f"  usaram a caixa de texto: {sum(1 for r in usados if r.usou_texto)}/{len(usados)}"
+        )
+    if confirmados:
+        top3 = sum(1 for r in confirmados if r.posicao_confirmada and r.posicao_confirmada <= 3)
+        saida.append(
+            f"  confirmada entre as 3 primeiras do último retrato: {_taxa(top3, len(confirmados))}"
+        )
+    com_sugerida = sum(r.com_sugerida for r in usados)
+    seguiram = sum(r.seguiram for r in usados)
+    saida.append(f"  toques na parte que pulsava: {_taxa(seguiram, com_sugerida)}")
+
+    # conflito real por atributo, contra a ficha da confirmada (sem dado na ficha não conta)
+    por_atributo: dict[str, list[int]] = {}
+    for r in confirmados:
+        for item in r.bateram:
+            por_atributo.setdefault(item.split(":", 1)[0], [0, 0])[0] += 1
+        for item in r.conflitaram:
+            por_atributo.setdefault(item.split(":", 1)[0], [0, 0])[1] += 1
+    if por_atributo:
+        saida.append("")
+        saida.append("conflito real por item (contra a ficha da ave confirmada)")
+        total_b = sum(b for b, _ in por_atributo.values())
+        total_c = sum(c for _, c in por_atributo.values())
+        for nome in sorted(por_atributo):
+            b, c = por_atributo[nome]
+            simulado = conflito_simulado.get(nome, conflito_simulado.get("padrao"))
+            ref = f"; simulado {simulado:.0%}" if simulado is not None else ""
+            saida.append(f"  {nome}: {_taxa(c, b + c)}{ref}")
+        simulado = conflito_simulado.get("padrao")
+        ref = f"; simulado {simulado:.0%}" if simulado is not None else ""
+        saida.append(f"  todos: {_taxa(total_c, total_b + total_c)}{ref}")
+
+    votaram = [r for r in confirmados if r.voto]
+    saida.append("")
+    saida.append(
+        f'votos do retrato: "ajudou" {_taxa(sum(1 for r in votaram if r.voto == "ajudou"), len(votaram))}'
+    )
+    saida.append("")
+    saida.append("retratos por convite")
+    por_convite: dict[str, list[ResumoRetrato]] = {}
+    for r in resumos:
+        por_convite.setdefault(r.convite, []).append(r)
+    for chave in sorted(por_convite, key=lambda c: nomes.get(c, c)):
+        rs = por_convite[chave]
+        saida.append(
+            f"  {nomes.get(chave, chave):<16} {len(rs):>3} retrato(s), "
+            f"{sum(1 for r in rs if r.confirmada):>3} confirmado(s), "
+            f"itens (mediana) {mediana([r.itens for r in rs if r.toques]):.1f}"
+        )
+    mediana_ok = bool(usados) and mediana([r.itens for r in usados]) >= MEDIANA_ITENS
+    saida.append("")
+    saida.append(
+        f"critério da fase D (D8): retratos confirmados {len(confirmados)}/{minimo_retratos}, "
+        f"pessoas {len(pessoas)}/{minimo_pessoas}, mediana de itens ≥ {MEDIANA_ITENS}: "
+        f"{'sim' if mediana_ok else 'não'}; o teto com o ruído real (≥ 45% no T1 a T3) se refaz "
+        "à parte, com a taxa de conflito acima"
     )
     return saida
