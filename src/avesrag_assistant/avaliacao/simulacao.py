@@ -209,6 +209,8 @@ def simular_caso(
 ) -> Simulado:
     perguntas = conversa.perguntas
     rng = random.Random(f"{semente}:{caso.id}")
+    # O usuário simulado responde sempre pela `species`, mesmo com `ranking.fichas` de
+    # experimento: com a mesma ficha na resposta e na pontuação, a variante ganharia de si mesma.
     ficha_certa = carregar_fichas(db, [caso.esperada])[caso.esperada].atributos
     atributos = caso.atributos
     feitas: list[str] = []
@@ -232,7 +234,7 @@ def simular_caso(
         if len(feitas) == perguntas.maximo:
             break
         primeiras = candidatas[: perguntas.candidatas]
-        fichas = carregar_fichas(db, [c.species_id for c in primeiras])
+        fichas = carregar_fichas(db, [c.species_id for c in primeiras], ranking.fichas)
         escolha = escolher(
             [(c.nota_final, fichas[c.species_id].atributos) for c in primeiras],
             atributos,

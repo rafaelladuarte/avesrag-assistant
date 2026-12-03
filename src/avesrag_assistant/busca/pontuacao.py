@@ -177,6 +177,10 @@ class Ranking(_Base):
     sugestoes: ConfigSugestoes | None = None  # sem a seção, as sugestões do LLM são ignoradas
     cores: ConfigCores | None = None  # sem a seção, `cores` compara só com `ficha.cores`
     frequencia: ConfigFrequencia | None = None  # sem a seção (ou com peso 0), sem prior
+    # Collection das fichas que a reordenação e a escolha da pergunta leem: `species` (produção)
+    # ou `species_v2` (B22, 03/12: cores por parte completadas pelo b04; só em experimento).
+    # Os filtros dos níveis do `hibrido` vêm dos documentos de busca e não mudam com ela.
+    fichas: Literal["species", "species_v2"] = "species"
 
     @property
     def peso_frequencia(self) -> float:

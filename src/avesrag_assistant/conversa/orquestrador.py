@@ -271,7 +271,9 @@ class Orquestrador:
         candidatas = self._buscar(cfg.candidatas)
         e.buscas.append([c.species_id for c in candidatas])
         if e.perguntas_na_rodada < cfg.maximo and len(candidatas) > 1:
-            fichas = carregar_fichas(self.s.db, [c.species_id for c in candidatas])
+            fichas = carregar_fichas(
+                self.s.db, [c.species_id for c in candidatas], self.s.ranking.fichas
+            )
             escolha = escolher(
                 [(c.nota_final, fichas[c.species_id].atributos) for c in candidatas],
                 self.atributos,

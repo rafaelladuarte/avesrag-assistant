@@ -1,0 +1,45 @@
+# EXPERIMENTO do B22, fora da produção: o ranking 1.5 sem nenhuma mudança, mais
+# `fichas: species_v2`, para a reordenação, o `hibrido.atributos` e a escolha da pergunta
+# lerem as fichas com as cores por parte completadas pelo b04 (03/12,
+# `scripts/montar_species_v2.py`). Os filtros dos níveis do `hibrido` vêm dos documentos de
+# busca (cores da `species`) e não mudam; o usuário simulado responde pela `species`. Uso:
+#   avaliar|simular ... --ranking config/experimentos/ranking_1.5_v2.yaml
+# Só vira produção depois da medição pelo protocolo do AV2 e do teste reservado (AV1).
+versao: "1.5-v2"
+fichas: species_v2
+
+vetor:
+  peso: 0.4          # peso da nota do vetor, normalizada entre a menor e a maior das candidatas
+  candidatos: 400    # numCandidates do $vectorSearch
+  documentos: 120    # limit do $vectorSearch (documentos, até 3 por espécie)
+  especies: 40       # espécies que seguem para a reordenação
+
+penalidade_conflito: 0.5   # `conflita` tira peso × penalidade; `sem_dado` é neutro
+
+pesos:             # pontos por atributo que bate
+  cores_por_parte: 0.6
+  cores: 0.4
+  marcas: 0.4
+  bico: 0.4
+  tamanho: 0.3
+  cauda: 0.3
+  o_que_fazia: 0.2
+  onde_estava: 0.2
+  ambiente: 0.2
+  grupo: 0.1
+  atividade: 0.3
+
+hibrido:             # modo `hibrido`: buscas extras com os atributos como filtro
+  especies: 20       # espécies que cada nível acrescenta, no máximo
+  atributos: 40      # espécies com mais pontos nos atributos, entre todas as fichas (0 desliga)
+  niveis:            # do mais estrito ao mais solto; o bico não entra (o índice não o filtra)
+    - nome: completo
+      atributos: todos
+    - nome: aparencia
+      atributos: [cores, cores_por_parte, marcas, tamanho, cauda]
+    - nome: cores
+      atributos: [cores, cores_por_parte]
+sugestoes:           # espécies sugeridas pelo LLM; sem a seção, a busca as ignora
+  bonus: 1.0         # bônus da 1ª sugerida; a da posição i (a partir de 0) ganha bonus × (1 − i/maximo)
+  maximo: 10         # sugestões consideradas, no máximo
+

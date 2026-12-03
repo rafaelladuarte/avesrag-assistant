@@ -284,8 +284,11 @@ def buscar_sugeridas(
     return buscar_vetor(db, vetor, ranking, (), filtro, len(ids), SUGERIDAS)
 
 
-def carregar_fichas(db: Database, species_ids: Sequence[str]) -> dict[str, Ficha]:
-    cursor = db[SPECIES].find(
+def carregar_fichas(
+    db: Database, species_ids: Sequence[str], colecao: str = SPECIES
+) -> dict[str, Ficha]:
+    """`colecao`: `species` ou a de experimento do `ranking.fichas`."""
+    cursor = db[colecao].find(
         {"species_id": {"$in": list(species_ids)}},
         {"_id": 0, "species_id": 1, "nome_cientifico": 1, "nomes.pt": 1, "atributos": 1},
     )
@@ -301,9 +304,9 @@ def carregar_fichas(db: Database, species_ids: Sequence[str]) -> dict[str, Ficha
     return fichas
 
 
-def carregar_universo(db: Database) -> dict[str, Ficha]:
+def carregar_universo(db: Database, colecao: str = SPECIES) -> dict[str, Ficha]:
     """As fichas de todas as espécies com documento de busca."""
-    return carregar_fichas(db, db[SPECIES_RETRIEVAL_DOCS].distinct("species_id", {}))
+    return carregar_fichas(db, db[SPECIES_RETRIEVAL_DOCS].distinct("species_id", {}), colecao)
 
 
 def montar_candidatas(
@@ -320,7 +323,7 @@ def montar_candidatas(
 
     Sem atributos nem bônus, a ordem é a da nota da busca, com o mesmo desempate.
     """
-    fichas = carregar_fichas(db, [a.species_id for a in acertos])
+    fichas = carregar_fichas(db, [a.species_id for a in acertos], ranking.fichas)
     sem_ficha = [a.species_id for a in acertos if a.species_id not in fichas]
     if sem_ficha:
         log.warning("espécies com documento de busca e sem ficha: %s", ", ".join(sem_ficha))
@@ -375,7 +378,9 @@ def buscar(
     pelos_atributos = (
         modo == "hibrido" and ranking.hibrido is not None and ranking.hibrido.atributos
     )
-    universo = carregar_universo(db) if pelos_atributos and atributos.informados() else {}
+    universo = (
+        carregar_universo(db, ranking.fichas) if pelos_atributos and atributos.informados() else {}
+    )
     if modo == "hibrido":
         acertos = buscar_hibrido(db, consulta, vetor, ranking, regras_bico, universo)
     else:

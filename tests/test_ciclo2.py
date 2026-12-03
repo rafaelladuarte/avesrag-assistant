@@ -200,6 +200,20 @@ def test_ranking_de_experimento_da_d9_carrega():
     )
 
 
+def test_ranking_de_experimento_da_species_v2_so_muda_as_fichas():
+    r = carregar_ranking(ROOT_DIR / "config" / "experimentos" / "ranking_1.5_v2.yaml")
+    producao = carregar_ranking(ROOT_DIR / "config" / "ranking.yaml")
+    assert (r.fichas, producao.fichas) == ("species_v2", "species")
+    assert r.model_dump(exclude={"versao", "fichas"}) == producao.model_dump(
+        exclude={"versao", "fichas"}
+    )
+
+
+def test_ranking_recusa_collection_de_fichas_desconhecida(tmp_path):
+    with pytest.raises(ValueError):
+        _ranking(tmp_path, fichas="raw_wikiaves")
+
+
 # ---------------------------------------------------------------------------
 # Prior de frequência (B16)
 # ---------------------------------------------------------------------------
