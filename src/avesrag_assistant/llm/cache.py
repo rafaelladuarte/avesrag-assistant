@@ -62,12 +62,19 @@ class CacheLLM:
         pedido: Pedido,
         validar: Callable[[str], T],
         amostra: int = 0,
+        refazer_invalida: bool = False,
     ) -> T:
-        """A resposta validada: do cache, ou do fornecedor (até 2 tentativas)."""
+        """A resposta validada: do cache, ou do fornecedor (até 2 tentativas). Uma guardada que não
+        passa mais na validação levanta ValueError; com `refazer_invalida`, é pedida de novo e
+        substituída (o chat da espécie: uma conferência nova não deixa a pergunta presa)."""
         chave = self.chave(prompt_id, versao, pedido, amostra)
         guardado = self.armazem.obter([chave])
         if chave in guardado:
-            return validar(guardado[chave])
+            try:
+                return validar(guardado[chave])
+            except ValueError:
+                if not refazer_invalida:
+                    raise
         erros = []
         for _ in range(TENTATIVAS):
             resposta = self.fornecedor.gerar(pedido)

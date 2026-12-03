@@ -929,6 +929,54 @@ def recall(
         typer.echo(f"relatório: {recall_c04.gravar_tsv(linhas, tsv)}")
 
 
+@app.command(name="avaliar-chat")
+def avaliar_chat(
+    perguntas: Path | None = typer.Option(
+        None, "--perguntas", help="YAML das perguntas (padrão: avaliacao/perguntas_especie.yaml)."
+    ),
+    tsv: Path | None = typer.Option(
+        None, "--tsv", help="Onde gravar (padrão: reports/chat_especie/avaliacao.tsv)."
+    ),
+) -> None:
+    """Chat da espécie (A5.7): roda as perguntas de avaliação e grava as respostas para revisão.
+
+    O tipo (resposta, sem resposta, sensível, fora do tema) é conferido sozinho; a fidelidade de
+    cada resposta às fontes fica numa coluna vazia do TSV, para a revisão à mão. Chama o LLM
+    (c05_especie) nas perguntas que não estão no cache.
+    """
+    from avesrag_assistant.api.fabrica import criar_chat_especie
+    from avesrag_assistant.api.guardrails import compilar_padroes
+    from avesrag_assistant.avaliacao import chat_especie as avaliacao_chat
+
+    settings = get_settings()
+    try:
+        voc, regras = vocabulario.carregar()
+        config = carregar_api(settings.CONFIG_DIR / "api.yaml")
+        lista = avaliacao_chat.carregar_perguntas(
+            perguntas or settings.AVALIACAO_DIR / "perguntas_especie.yaml"
+        )
+        respondedor = criar_chat_especie(settings, config, get_db(), voc, regras)
+        if respondedor is None:
+            falhar("o chat da espécie está desligado (chat_especie em config/api.yaml)", 2)
+        padroes = compilar_padroes(config.guardrails.padroes_injecao)
+        linhas = avaliacao_chat.rodar(lista, respondedor, padroes)
+    except (VocabularioInvalido, ConfigInvalida, PromptInvalido, MissingSettingError) as e:
+        falhar(str(e), 2)
+    except avaliacao_chat.PerguntasInvalidas as e:
+        falhar(str(e), 2)
+    except PyMongoError as e:
+        falhar(f"falha no MongoDB ({settings.MONGODB_URI}): {e}")
+    llm = respondedor.cache
+    typer.echo(
+        f"c05 {respondedor.prompt.versao} ({respondedor.modelo}) · {len(lista)} perguntas · "
+        f"{llm.chamadas} chamada(s) ao LLM, {llm.tokens_entrada} + {llm.tokens_saida} tokens"
+    )
+    for linha in avaliacao_chat.relatorio(linhas):
+        typer.echo(linha)
+    destino = tsv or settings.REPORTS_DIR / "chat_especie" / "avaliacao.tsv"
+    typer.echo(f"relatório: {avaliacao_chat.gravar_tsv(linhas, destino)}")
+
+
 @app.command()
 def comparar(
     a: Path = typer.Argument(..., help="Relatório de referência (TSV do avaliar ou do simular)."),

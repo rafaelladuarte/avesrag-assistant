@@ -2,7 +2,7 @@
 
 O código monta as fontes da espécie (`contexto.py`), o LLM responde só com elas, e a resposta
 passa por uma conferência antes de chegar à página: ids de fonte que existem, tamanho, nada de
-marcação, nenhuma cópia de 8 palavras seguidas do texto do WikiAves (A11) e nenhum trecho do
+marcação nem letra de outro alfabeto, nenhuma cópia de 8 palavras seguidas do texto do WikiAves (A11) e nenhum trecho do
 system prompt. Recusada, a resposta é pedida de novo (dentro do `CacheLLM`); se falhar de novo,
 vale um texto fixo. As perguntas sensíveis e as fora do tema recebem textos fixos do
 `config/api.yaml`. Nada do texto da pessoa vai para o log.
@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import logging
 import re
+import unicodedata
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Literal
@@ -70,6 +71,10 @@ class RespostaEspecie:
     tipo: Tipo
     texto: str
     fontes: list[dict[str, Any]] = field(default_factory=list)
+    # Só para a avaliação (`avaliar-chat`), nunca para a página: os ids citados e os motivos das
+    # respostas recusadas pela conferência antes desta.
+    ids: tuple[str, ...] = ()
+    recusas: tuple[str, ...] = ()
 
     def para_api(self) -> dict[str, Any]:
         return {"tipo": self.tipo, "texto": self.texto, "fontes": self.fontes}
@@ -77,6 +82,12 @@ class RespostaEspecie:
 
 # Um id de trecho no texto da resposta (os ids vão só no campo `fontes`).
 ID_NO_TEXTO = re.compile(r"\b[WPA]\d{1,2}\b|\bfontes?\s*:", re.IGNORECASE)
+
+
+def fora_do_alfabeto(texto: str) -> bool:
+    """Uma letra que não é latina: na avaliação, uma palavra em hebraico apareceu no meio da
+    resposta em português ("come בעיקר frutas")."""
+    return any(c.isalpha() and not unicodedata.name(c, "").startswith("LATIN") for c in texto)
 
 
 class RespostaRecusada(ValueError):
@@ -109,6 +120,8 @@ def conferir_resposta(
         return "grande"
     if any(m in texto for m in parametros.marcas_proibidas):
         return "marcacao"
+    if fora_do_alfabeto(texto):
+        return "alfabeto"
     if not saida.fontes:
         return "sem_fonte"
     if set(saida.fontes) - contexto.ids:
@@ -205,6 +218,7 @@ class RespondedorEspecie:
         if not any(t.origem != FICHA for t in contexto.trechos):
             return RespostaEspecie("sem_fontes", textos.sem_fontes)
         trechos_wa = trechos_do_texto(contexto.texto_wikiaves, self.parametros.palavras_copia)
+        recusas: list[str] = []
 
         def validar(conteudo: str) -> C05Especie:
             saida = C05Especie.model_validate_json(conteudo)
@@ -213,6 +227,7 @@ class RespondedorEspecie:
             )
             if motivo:
                 log.warning("resposta do c05 recusada (%s, %s)", motivo, species_id)
+                recusas.append(motivo)
                 raise RespostaRecusada(motivo)
             return saida
 
@@ -222,20 +237,22 @@ class RespondedorEspecie:
                 self.prompt.versao,
                 self.pedido(contexto, pergunta, historico),
                 validar,
+                refazer_invalida=True,
             )
-        except (ErroLLM, ValueError) as e:  # ValueError: a guardada no cache não passa hoje
+        except (ErroLLM, ValueError) as e:
             log.warning(
                 "chat da espécie sem resposta válida (%s): %s", species_id, type(e).__name__
             )
-            return RespostaEspecie("falhou", textos.falhou)
+            return RespostaEspecie("falhou", textos.falhou, recusas=tuple(recusas))
+        extra = {"ids": tuple(saida.fontes), "recusas": tuple(recusas)}
         if saida.sensivel:
-            return RespostaEspecie("sensivel", textos.sensivel)
+            return RespostaEspecie("sensivel", textos.sensivel, **extra)
         if saida.fora_do_tema:
-            return RespostaEspecie("fora_do_tema", textos.fora_do_tema)
+            return RespostaEspecie("fora_do_tema", textos.fora_do_tema, **extra)
         if saida.sem_resposta:
-            return RespostaEspecie("sem_resposta", textos.sem_resposta)
+            return RespostaEspecie("sem_resposta", textos.sem_resposta, **extra)
         return RespostaEspecie(
-            "resposta", saida.resposta.strip(), fontes_para_pagina(saida.fontes, contexto)
+            "resposta", saida.resposta.strip(), fontes_para_pagina(saida.fontes, contexto), **extra
         )
 
 
