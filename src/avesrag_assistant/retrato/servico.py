@@ -14,9 +14,6 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
-from avesrag_builder.core.models import Atributos
-from avesrag_builder.core.regras_silhueta import RegrasSilhueta
-from avesrag_builder.core.vocabulario import RegrasBico, Vocabulario
 from pymongo.database import Database
 
 from avesrag_assistant.api.especies import fotos
@@ -29,6 +26,9 @@ from avesrag_assistant.busca.modelos import (
 )
 from avesrag_assistant.busca.pontuacao import Ranking, pontuar
 from avesrag_assistant.busca.retriever import buscar, carregar_fichas
+from avesrag_assistant.comum.modelos import Atributos
+from avesrag_assistant.comum.regras_silhueta import RegrasSilhueta
+from avesrag_assistant.comum.vocabulario import RegrasBico, Vocabulario
 from avesrag_assistant.conversa.perguntas import escolher
 from avesrag_assistant.retrato.config import ConfigRetrato
 from avesrag_assistant.retrato.modelos import Retrato, frase, validar_retrato

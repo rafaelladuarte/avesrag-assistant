@@ -1,4 +1,4 @@
-"""Limites e uso diário no MongoDB, para várias instâncias do servidor (Vercel).
+"""Limites e uso diário no MongoDB, para vários processos do servidor.
 
 Mesma interface do `Limitador` e do `UsoDiario` em memória, mas os contadores ficam numa
 collection e valem para todas as instâncias. As janelas expiram sozinhas (índice TTL).

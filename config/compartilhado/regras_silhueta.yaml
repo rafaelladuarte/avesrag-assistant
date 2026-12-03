@@ -1,0 +1,86 @@
+# Silhueta da ave (planos/plano_retrato.md §3.1, NA2): a forma geral que uma pessoa
+# leiga reconhece de relance ("parecia um pombo, um gavião, uma garça").
+#
+# A silhueta vem da taxonomia, sem LLM, como o tipo de bico vem da família em
+# `regras_bico.yaml`: vale o gênero, depois a família, depois a ordem, depois o
+# `padrao`. O alvo pode ter até 2 silhuetas, quando a forma fica no meio de duas
+# (como o tamanho perto dos cortes).
+#
+# Fica fora do `vocabulario.yaml` de propósito: o extrator do builder e o `c01` do
+# assistant não mudam. Só o retrato (e a pergunta da conversa, se adotada) a usam.
+#
+# Verificado por core/regras_silhueta.py: todo alvo existe em `valores`, e as medidas
+# têm um valor a mais que os cortes.
+# Primeira versão: 03/12/2026, com as 69 famílias do piloto. A revisar pela usuária.
+
+versao: "0.1"
+
+padrao: passarinho
+
+valores:
+  passarinho: { rotulo: passarinho, descricao: "Ave pequena ou média de galho, como o bem-te-vi, o sabiá ou o pardal." }
+  andorinha: { rotulo: andorinha, descricao: "Asas compridas e pontudas, quase sempre voando." }
+  beija_flor: { rotulo: beija-flor, descricao: "Muito pequena, bico longo e fino, parada no ar nas flores." }
+  pica_pau: { rotulo: pica-pau, descricao: "Agarrada ao tronco, apoiada na cauda." }
+  papagaio: { rotulo: papagaio ou periquito, descricao: "Bico curvo e grosso, quase sempre verde, em bando e barulhento." }
+  tucano: { rotulo: tucano, descricao: "Bico enorme e colorido." }
+  pombo: { rotulo: pombo ou rolinha, descricao: "Cabeça pequena, corpo cheio, anda no chão." }
+  gaviao: { rotulo: gavião ou falcão, descricao: "Ave de rapina: bico em gancho, garras, plana ou caça do alto." }
+  coruja: { rotulo: coruja ou bacurau, descricao: "Cabeça grande e redonda ou corpo de folha seca, ativa ao anoitecer ou à noite." }
+  urubu: { rotulo: urubu, descricao: "Grande, escuro, cabeça sem penas, plana em círculos." }
+  garca: { rotulo: garça ou socó, descricao: "Pernas e pescoço compridos, perto da água ou no pasto." }
+  pato: { rotulo: pato ou mergulhão, descricao: "Nada ou mergulha na água." }
+  galinha: { rotulo: galinha ou saracura, descricao: "Anda no chão como uma galinha: inhambu, jacu, saracura, seriema." }
+
+por_ordem:
+  Apodiformes: andorinha          # os beija-flores vêm pela família
+  Psittaciformes: papagaio
+  Columbiformes: pombo
+  Accipitriformes: gaviao
+  Falconiformes: gaviao
+  Strigiformes: coruja
+  Caprimulgiformes: [coruja, andorinha]   # bacurau: de dia parado como coruja, à noite voando
+  Nyctibiiformes: coruja
+  Cathartiformes: urubu
+  Ciconiiformes: garca
+  Pelecaniformes: garca
+  Anseriformes: pato
+  Podicipediformes: pato
+  Suliformes: pato
+  Tinamiformes: galinha
+  Galliformes: galinha
+  Gruiformes: galinha
+  Cariamiformes: galinha
+  Rheiformes: galinha
+  Eurypygiformes: [garca, galinha]
+  Charadriiformes: [garca, galinha]   # quero-quero, maçaricos, jaçanã
+
+por_familia:
+  Trochilidae: beija_flor
+  Picidae: pica_pau
+  Ramphastidae: tucano
+  Hirundinidae: andorinha
+  Dendrocolaptidae: [passarinho, pica_pau]   # arapaçus sobem o tronco como os pica-paus
+  Aramidae: garca                            # carão
+  Heliornithidae: pato                       # picaparra
+  Anhimidae: [pato, galinha]                 # anhuma
+  Laridae: andorinha                         # trinta-réis
+
+por_genero: {}
+
+# Ajustes de forma medidos (plano_retrato.md §3.1b), em `atributos.forma` da ficha.
+# Cauda: `Tail.Length` do AVONET (mm) dividido pelo `comprimento_cm` da ficha, em %.
+# Cortes escolhidos em 03/12/2026 com aves conhecidas, não com os casos de avaliação:
+# os textos chamam de curta a cauda de mediana 34% e de longa a de mediana 46%.
+#   curta (< 32): garças, saracuras, jaçanã, urubu-preto (27), quero-quero (27), biguá
+#   longa (>= 44): anu (55), bacurau (54), arara-canindé (62), periquitão (47),
+#                  beija-flor-tesoura (52), sabiá-laranjeira (45, no limite)
+# A menos de `margem` pontos de um corte, a ficha recebe as duas classes vizinhas.
+# Sem a medida, com a medida inferida pelo AVONET ou sem `comprimento_cm`: sem valor.
+# As pernas pelo `Tarsus.Length` não servem (garça-branca-grande 16,8 = tico-tico 15,9):
+# ficam pela silhueta.
+medidas:
+  cauda:
+    cortes: [32, 44]
+    valores: [curta, media, longa]
+    margem: 1.5

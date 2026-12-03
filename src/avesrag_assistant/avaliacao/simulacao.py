@@ -36,9 +36,6 @@ import random
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 
-from avesrag_builder.core.models import Atributos
-from avesrag_builder.core.regras_silhueta import RegrasSilhueta
-from avesrag_builder.core.vocabulario import RegrasBico, Vocabulario
 from pymongo.database import Database
 
 from avesrag_assistant.avaliacao.casos import Caso
@@ -48,6 +45,9 @@ from avesrag_assistant.busca.cache import CacheEmbeddings
 from avesrag_assistant.busca.modelos import Consulta
 from avesrag_assistant.busca.pontuacao import Ranking
 from avesrag_assistant.busca.retriever import buscar, carregar_fichas
+from avesrag_assistant.comum.modelos import Atributos
+from avesrag_assistant.comum.regras_silhueta import RegrasSilhueta
+from avesrag_assistant.comum.vocabulario import RegrasBico, Vocabulario
 from avesrag_assistant.conversa.config import ConfigConversa, ConfigSimulacao
 from avesrag_assistant.conversa.perguntas import (
     Pergunta,

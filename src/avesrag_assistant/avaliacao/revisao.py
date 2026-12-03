@@ -11,6 +11,9 @@ Cruza quatro fontes de sinal e gera uma linha por (espécie, problema):
 - **backlog**: as fichas já anotadas no BACKLOGS.md (B7, B12, B13, B14), com a correção prevista.
 
 Funções puras sobre dados já lidos; o banco só entra em `reunir_fichas`.
+
+Ferramenta de desenvolvimento, fora do container: usa as regras de fusão e o `validate` do
+builder, instalado pelo grupo opcional `builder` do Poetry (`poetry install --with builder`).
 """
 
 from __future__ import annotations
@@ -24,12 +27,12 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from avesrag_builder.core.models import Atributos
 from avesrag_builder.core.regras_fusao import RegrasFusao
-from avesrag_builder.core.vocabulario import RegrasBico
 
 from avesrag_assistant.busca.modelos import AtributosObservados
 from avesrag_assistant.busca.pontuacao import Ranking, pontuar
+from avesrag_assistant.comum.modelos import Atributos
+from avesrag_assistant.comum.vocabulario import RegrasBico
 
 ALTA, MEDIA, BAIXA = "alta", "media", "baixa"
 ORDEM_PRIORIDADE = {ALTA: 0, MEDIA: 1, BAIXA: 2}
@@ -500,9 +503,10 @@ def sessao_como_observacoes(estado_json: str, atributos: AtributosObservados) ->
 
 def reunir_fichas(db: Any, regras: RegrasFusao) -> dict[str, Ficha]:
     """As fichas do banco, com as evidências de cor do `b01` e o que falta a cada incompleta."""
-    from avesrag_builder.db.collections import SPECIES, SPECIES_EXTRACTIONS
     from avesrag_builder.validate import regras as validar
     from avesrag_builder.validate.pipeline import textos_b03
+
+    from avesrag_assistant.comum.colecoes import SPECIES, SPECIES_EXTRACTIONS
 
     docs = list(db[SPECIES].find({}))
     ids = [d["species_id"] for d in docs]

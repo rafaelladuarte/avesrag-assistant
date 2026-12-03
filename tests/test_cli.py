@@ -1,13 +1,13 @@
 import json
 
 import pytest
-from avesrag_builder.db.collections import SPECIES_REGISTRY, SPECIES_RETRIEVAL_DOCS
-from avesrag_builder.llm.base import Embeddings
 from typer.testing import CliRunner
 
 from avesrag_assistant import __version__, cli
 from avesrag_assistant.busca.cache import CacheEmbeddings
 from avesrag_assistant.cli import app
+from avesrag_assistant.comum.colecoes import SPECIES_REGISTRY, SPECIES_RETRIEVAL_DOCS
+from avesrag_assistant.llm.base import Embeddings
 from conftest import DOCS, FICHAS, BancoFalso
 
 runner = CliRunner()

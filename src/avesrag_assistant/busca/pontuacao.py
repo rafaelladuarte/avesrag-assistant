@@ -23,15 +23,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal, Self
 
-from avesrag_builder.core.models import Atributos
-
-# Privados no builder: reaproveitados para não copiar o leitor que recusa chave duplicada.
-from avesrag_builder.core.vocabulario import (
-    RegrasBico,
-    VocabularioInvalido,
-    _erros_pydantic,
-    _ler_yaml,
-)
 from pydantic import (
     BaseModel,
     ConfigDict,
@@ -53,6 +44,15 @@ from avesrag_assistant.busca.modelos import (
     CorPorParte,
     DetalheAtributo,
     Forma,
+)
+from avesrag_assistant.comum.modelos import Atributos
+
+# Privados no builder: reaproveitados para não copiar o leitor que recusa chave duplicada.
+from avesrag_assistant.comum.vocabulario import (
+    RegrasBico,
+    VocabularioInvalido,
+    erros_pydantic,
+    ler_yaml,
 )
 
 # Valor de um item: None = sem_dado; 0 = conflita; > 0 = bate.
@@ -213,13 +213,13 @@ class Ranking(_Base):
 def carregar_ranking(path: Path | str) -> Ranking:
     path = Path(path)
     try:
-        dados = _ler_yaml(path)
+        dados = ler_yaml(path)
     except VocabularioInvalido as e:
         raise RankingInvalido(path, e.erros) from e
     try:
         return Ranking.model_validate(dados)
     except ValidationError as e:
-        raise RankingInvalido(path, _erros_pydantic(e)) from e
+        raise RankingInvalido(path, erros_pydantic(e)) from e
 
 
 # ---------------------------------------------------------------------------

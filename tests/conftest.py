@@ -1,6 +1,6 @@
 import pytest
-from avesrag_builder.db.collections import SPECIES, SPECIES_REGISTRY, SPECIES_RETRIEVAL_DOCS
 
+from avesrag_assistant.comum.colecoes import SPECIES, SPECIES_REGISTRY, SPECIES_RETRIEVAL_DOCS
 from avesrag_assistant.settings import get_settings
 
 
@@ -50,6 +50,18 @@ class ColecaoFalsa:
 
     def find_one(self, filtro, projecao=None):
         return next(iter(d for d in self.docs if d["species_id"] == filtro["species_id"]), None)
+
+    def replace_one(self, filtro, doc):
+        """A curadoria regrava a ficha inteira (no lugar, para quem guardou a referência)."""
+        novo = dict(doc)  # o `doc` pode ser o próprio dict guardado aqui
+        atual = self.find_one(filtro)
+        atual.clear()
+        atual.update(novo)
+
+    def update_many(self, filtro, update):
+        for d in self.docs:
+            if d["species_id"] == filtro["species_id"]:
+                d.update(update.get("$set", {}))
 
     def distinct(self, campo, filtro):
         if not filtro:  # todos os documentos

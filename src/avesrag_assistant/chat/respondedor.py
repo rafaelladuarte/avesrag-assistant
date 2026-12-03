@@ -17,9 +17,6 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
-from avesrag_builder.core.vocabulario import RegrasBico, Vocabulario
-from avesrag_builder.llm.base import Fornecedor, Pedido
-
 from avesrag_assistant.api.guardrails import palavras, trechos_do_texto
 from avesrag_assistant.armazem import Armazem
 from avesrag_assistant.chat.contexto import (
@@ -31,6 +28,8 @@ from avesrag_assistant.chat.contexto import (
     formatar_fontes,
 )
 from avesrag_assistant.chat.copia import IndiceCopia, indice_copia, trechos_copiados
+from avesrag_assistant.comum.vocabulario import RegrasBico, Vocabulario
+from avesrag_assistant.llm.base import Fornecedor, Pedido
 from avesrag_assistant.llm.cache import ARQUIVO_PADRAO, CacheLLM, ErroLLM
 from avesrag_assistant.llm.contratos import C05Especie, schema_do_contrato
 from avesrag_assistant.llm.prompts import PromptChat, carregar_prompt
@@ -292,7 +291,7 @@ def criar_respondedor(
     fornecedor: Fornecedor | None = None,
 ) -> RespondedorEspecie:
     """Com o prompt do `config/prompts/`, o fornecedor da OpenAI e o cache em `reports/`."""
-    from avesrag_builder.llm.openai import OpenAIFornecedor
+    from avesrag_assistant.llm.openai import OpenAIFornecedor
 
     prompt = carregar_prompt(settings.CONFIG_DIR / "prompts" / "c05_especie.yaml", vocabulario)
     if fornecedor is None:

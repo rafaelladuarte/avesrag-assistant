@@ -21,8 +21,6 @@ from pathlib import Path
 from typing import get_args
 
 import typer
-from avesrag_builder.core.vocabulario import VocabularioInvalido
-from avesrag_builder.llm.base import ErroFornecedor
 from pydantic import ValidationError
 from pymongo.errors import PyMongoError
 
@@ -90,10 +88,12 @@ from avesrag_assistant.busca.modelos import Candidata, validar_consulta
 from avesrag_assistant.busca.pontuacao import RankingInvalido, carregar_ranking
 from avesrag_assistant.busca.retriever import MODOS, TOP
 from avesrag_assistant.busca.retriever import buscar as buscar_especies
+from avesrag_assistant.comum.vocabulario import VocabularioInvalido
 from avesrag_assistant.conversa import estado as sessoes
 from avesrag_assistant.conversa.config import ConversaInvalida, carregar_conversa
 from avesrag_assistant.conversa.orquestrador import Orquestrador, Servicos
 from avesrag_assistant.db import get_db
+from avesrag_assistant.llm.base import ErroFornecedor
 from avesrag_assistant.llm.cache import ErroLLM
 from avesrag_assistant.llm.cota import fornecedor_com_cota
 from avesrag_assistant.llm.extrator import criar_extrator
@@ -194,7 +194,7 @@ def _filtrar_origem(casos, origens: Sequence[str]):
 
 def _fornecedor_de_experimento(settings, pago: bool):
     """O fornecedor da OpenAI atrás da trava da cota gratuita (`llm/cota.py`)."""
-    from avesrag_builder.llm.openai import OpenAIFornecedor
+    from avesrag_assistant.llm.openai import OpenAIFornecedor
 
     settings.require("OPENAI_API_KEY")
     real = OpenAIFornecedor(settings.OPENAI_API_KEY.get_secret_value())
@@ -998,11 +998,10 @@ def notas_wikiaves(
 
     Chama o LLM só para as espécies sem notas ou com o texto mudado; grava em wikiaves_notas.
     """
-    from avesrag_builder.db.collections import SPECIES
-
     from avesrag_assistant.avaliacao import chat_especie as avaliacao_chat
     from avesrag_assistant.chat import notas as modulo
     from avesrag_assistant.chat.contexto import SECOES_WIKIAVES, textos_wikiaves
+    from avesrag_assistant.comum.colecoes import SPECIES
 
     settings = get_settings()
     try:
@@ -1251,7 +1250,8 @@ def servir(
         help="Onde guardar as sessões: mongo (collection conversations) ou arquivo.",
     ),
 ) -> None:
-    """API e página do beta fechado (por convite), para expor por um túnel com HTTPS."""
+    """API e página do beta fechado (por convite), para expor por um túnel com HTTPS (no container,
+    `--host 0.0.0.0`)."""
     import uvicorn
 
     from avesrag_assistant.api.config import ConfigInvalida
@@ -1261,7 +1261,11 @@ def servir(
         falhar("--sessoes deve ser mongo ou arquivo", 2)
     settings = get_settings()
     try:
-        app_web = criar_app_do_ambiente(settings, sessoes_em)  # type: ignore[arg-type]
+        app_web = criar_app_do_ambiente(
+            settings,
+            sessoes_em,  # type: ignore[arg-type]
+            local=host in ("127.0.0.1", "::1", "localhost"),
+        )
     except (
         VocabularioInvalido,
         RankingInvalido,
@@ -1404,9 +1408,12 @@ def revisar_fichas(
     ),
 ) -> None:
     """Lista as fichas para revisão manual (conflitos das avaliações e sessões, coerência, backlog)."""
-    from avesrag_builder.core.regras_fusao import carregar_regras_fusao
+    try:  # ferramenta de desenvolvimento: precisa do builder (grupo opcional do Poetry)
+        from avesrag_builder.core.regras_fusao import carregar_regras_fusao
 
-    from avesrag_assistant.avaliacao import revisao
+        from avesrag_assistant.avaliacao import revisao
+    except ImportError:
+        falhar("O revisar-fichas precisa do builder ao lado: poetry install --with builder", 2)
     from avesrag_assistant.busca.modelos import validar_atributos
 
     settings = get_settings()
@@ -1451,11 +1458,11 @@ def revisar_fichas(
 
 def _especies_e_semelhanca(db):
     """As fichas da busca, com família e ordem, e o cosseno dos vetores da aparência."""
-    import numpy as np  # só aqui: a API e a Vercel não precisam dele
-    from avesrag_builder.db.collections import SPECIES, SPECIES_RETRIEVAL_DOCS
+    import numpy as np  # só aqui: a API e o container não precisam dele
 
     from avesrag_assistant.busca.confusoes import Especie
     from avesrag_assistant.busca.retriever import carregar_universo
+    from avesrag_assistant.comum.colecoes import SPECIES, SPECIES_RETRIEVAL_DOCS
 
     universo = carregar_universo(db)
     taxonomia = {

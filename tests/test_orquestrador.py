@@ -1,10 +1,10 @@
 """Orquestrador com LLM e banco falsos: cada transição, o estado em JSON e a confirmação."""
 
 import pytest
-from avesrag_builder.db.collections import SPECIES_RETRIEVAL_DOCS
 
 from avesrag_assistant.busca.modelos import validar_atributos
 from avesrag_assistant.busca.pontuacao import carregar_ranking
+from avesrag_assistant.comum.colecoes import SPECIES_RETRIEVAL_DOCS
 from avesrag_assistant.conversa import estado as sessoes
 from avesrag_assistant.conversa.config import ConfigEscopo, carregar_conversa
 from avesrag_assistant.conversa.orquestrador import (

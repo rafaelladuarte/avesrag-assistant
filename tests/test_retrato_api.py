@@ -5,7 +5,6 @@ import itertools
 
 import pytest
 import yaml
-from avesrag_builder.db.collections import SPECIES
 from fastapi.testclient import TestClient
 
 from avesrag_assistant import vocabulario
@@ -16,6 +15,7 @@ from avesrag_assistant.api.limites import Limitador
 from avesrag_assistant.api.sessoes import RepositorioArquivo
 from avesrag_assistant.busca.modelos import DetalheAtributo
 from avesrag_assistant.busca.pontuacao import carregar_ranking
+from avesrag_assistant.comum.colecoes import SPECIES
 from avesrag_assistant.conversa.config import carregar_conversa
 from avesrag_assistant.conversa.orquestrador import Servicos
 from avesrag_assistant.retrato.config import RetratoInvalido, carregar_retrato

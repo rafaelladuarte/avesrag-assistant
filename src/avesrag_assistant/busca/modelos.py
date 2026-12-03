@@ -15,9 +15,6 @@ from __future__ import annotations
 
 from typing import Annotated, Any, Literal, Self
 
-from avesrag_builder.core.models import Dominio, SpeciesId
-from avesrag_builder.core.regras_silhueta import RegrasSilhueta
-from avesrag_builder.core.vocabulario import RegrasBico, Vocabulario
 from pydantic import (
     BaseModel,
     ConfigDict,
@@ -27,6 +24,10 @@ from pydantic import (
     field_validator,
     model_validator,
 )
+
+from avesrag_assistant.comum.modelos import Dominio, SpeciesId
+from avesrag_assistant.comum.regras_silhueta import RegrasSilhueta
+from avesrag_assistant.comum.vocabulario import RegrasBico, Vocabulario
 
 CHAVE_VOCABULARIO = "vocabulario"
 CHAVE_REGRAS_BICO = "regras_bico"

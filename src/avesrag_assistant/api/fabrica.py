@@ -1,17 +1,16 @@
-"""Monta o app da API a partir do ambiente (`servir` e ponto de entrada da Vercel).
+"""Monta o app da API a partir do ambiente (`servir`, local ou no container).
 
 O que muda com `settings.armazenamento`:
-- `arquivo` (padrão local): limites em memória, uso em `reports/uso.tsv`, caches em `reports/`;
-- `mongo` (Vercel): limites, uso e caches no MongoDB, que valem para todas as instâncias.
+- `arquivo` (padrão): limites em memória, uso em `reports/uso.tsv`, caches em `reports/`;
+- `mongo`: limites, uso e caches no MongoDB, que valem para vários processos.
 
 Os convites vêm de `CONVITES_JSON` (variável de ambiente, só leitura) ou do arquivo.
-A curadoria das fichas só entra se `settings.curadoria_habilitada` (traz o `fuse` do builder).
+A curadoria das fichas só entra se `settings.curadoria_habilitada`.
 """
 
 from __future__ import annotations
 
 import json
-import os
 from typing import Literal
 
 from fastapi import FastAPI
@@ -75,11 +74,11 @@ def _conferir_saida_do_redator(servicos, config) -> None:
     )
 
 
-def criar_chat_especie(settings: Settings, config, db, voc, regras, armazem=None):
-    """O respondedor do chat da espécie (A5.7), ou None se a seção está desligada ou se é a
-    Vercel com `so_local` (plano_chat_especie.md §7 D2)."""
+def criar_chat_especie(settings: Settings, config, db, voc, regras, armazem=None, local=True):
+    """O respondedor do chat da espécie (A5.7), ou None se a seção está desligada ou se é
+    `so_local` e o servidor não é só desta máquina (plano_chat_especie.md §7 D2)."""
     cfg = config.chat_especie
-    if cfg is None or not cfg.ligado or (cfg.so_local and os.environ.get("VERCEL")):
+    if cfg is None or not cfg.ligado or (cfg.so_local and not local):
         return None
     from avesrag_assistant.chat.contexto import carregar_contexto
     from avesrag_assistant.chat.respondedor import ParametrosChat, TextosChat, criar_respondedor
@@ -126,13 +125,16 @@ def criar_retrato(settings: Settings, servicos, voc, regras):
 def criar_app_do_ambiente(
     settings: Settings | None = None,
     sessoes_em: Literal["mongo", "arquivo"] | None = None,
+    local: bool = True,
 ) -> FastAPI:
+    """`local`: o servidor só aceita conexões desta máquina (o `servir` em 127.0.0.1); no
+    container, falso, e o que é `so_local` fica de fora."""
     settings = settings or get_settings()
     voc, regras = vocabulario.carregar()
     config = carregar_api(settings.CONFIG_DIR / "api.yaml")
     familias = carregar_familias(settings.CONFIG_DIR / "familias.yaml")
     confusoes = carregar_confusoes(settings.CONFIG_DIR / "confusoes_geradas.yaml")
-    legenda_ocorrencia = carregar_legenda(settings.builder_config_dir / "ocorrencia.yaml")
+    legenda_ocorrencia = carregar_legenda(settings.compartilhado_dir / "ocorrencia.yaml")
     servicos = construir_servicos(settings, voc, regras)
     _conferir_saida_do_redator(servicos, config)
     compartilhado = settings.armazenamento == "mongo"
@@ -161,7 +163,7 @@ def criar_app_do_ambiente(
     if settings.curadoria_habilitada:
         from avesrag_assistant.api.curadoria import Curadoria
 
-        curadoria = Curadoria(servicos.db, voc, regras, config_dir=settings.builder_config_dir)
+        curadoria = Curadoria(servicos.db, voc, regras, config_dir=settings.compartilhado_dir)
         curadoria.preparar()
     metricas = GravadorMongo(servicos.db)  # DE3: a base já está no MongoDB, local ou no Atlas
     metricas.garantir_indices()
@@ -180,7 +182,8 @@ def criar_app_do_ambiente(
         metricas=metricas,
         confusoes=confusoes,
         legenda_ocorrencia=legenda_ocorrencia,
-        chat_especie=criar_chat_especie(settings, config, servicos.db, voc, regras),
+        chat_especie=criar_chat_especie(settings, config, servicos.db, voc, regras, local=local),
         retrato=criar_retrato(settings, servicos, voc, regras),
         retratos=retratos,
+        proxies_confiaveis=settings.PROXIES_CONFIAVEIS.split(","),
     )

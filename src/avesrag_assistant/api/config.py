@@ -105,7 +105,9 @@ class ConfigChatEspecie(_Base):
     """O chat da página da espécie (A5.7, plano_chat_especie.md)."""
 
     ligado: bool = False
-    so_local: bool = True  # fora da Vercel até a decisão sobre o WikiAves (plano §7 D2)
+    # Só com o `servir` ouvindo esta máquina (127.0.0.1), nunca no container publicado, até a
+    # decisão sobre o WikiAves (plano §7 D2).
+    so_local: bool = True
     caracteres_por_pergunta: int = Field(default=300, gt=0)
     historico: int = Field(default=2, ge=0, le=5)
     perguntas_por_convite_por_dia: int = Field(default=60, gt=0)

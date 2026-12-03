@@ -12,7 +12,6 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 
-from avesrag_builder.core.vocabulario import RegrasBico
 from pymongo.database import Database
 
 from avesrag_assistant.avaliacao.casos import Caso
@@ -21,6 +20,7 @@ from avesrag_assistant.busca.degradado import buscar_degradado
 from avesrag_assistant.busca.modelos import Candidata, Consulta
 from avesrag_assistant.busca.pontuacao import Ranking
 from avesrag_assistant.busca.retriever import MODOS, buscar
+from avesrag_assistant.comum.vocabulario import RegrasBico
 
 DEGRADADO = "degradado"
 MODOS_AVALIACAO: tuple[str, ...] = (*MODOS, DEGRADADO)

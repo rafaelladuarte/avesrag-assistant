@@ -13,12 +13,12 @@ import unicodedata
 from collections.abc import Iterable, Mapping
 from pathlib import Path
 
-from avesrag_builder.core.vocabulario import RegrasBico, Vocabulario
-from avesrag_builder.db.collections import SPECIES, SPECIES_RETRIEVAL_DOCS
-from avesrag_builder.llm.base import Fornecedor, Pedido
 from pymongo.database import Database
 
 from avesrag_assistant.armazem import Armazem
+from avesrag_assistant.comum.colecoes import SPECIES, SPECIES_RETRIEVAL_DOCS
+from avesrag_assistant.comum.vocabulario import RegrasBico, Vocabulario
+from avesrag_assistant.llm.base import Fornecedor, Pedido
 from avesrag_assistant.llm.cache import ARQUIVO_PADRAO, CacheLLM
 from avesrag_assistant.llm.contratos import C04Candidatas, schema_do_contrato
 from avesrag_assistant.llm.prompts import PromptChat, carregar_prompt
@@ -111,7 +111,7 @@ def criar_sugestor(
 ) -> Sugestor:
     """Sugestor com o prompt do `config/prompts/` (ou `prompt_path`, um experimento), o
     fornecedor da OpenAI (ou o recebido) e o cache em `reports/`."""
-    from avesrag_builder.llm.openai import OpenAIFornecedor
+    from avesrag_assistant.llm.openai import OpenAIFornecedor
 
     prompt = carregar_prompt(
         prompt_path or settings.CONFIG_DIR / "prompts" / "c04_candidatas.yaml", vocabulario

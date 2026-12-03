@@ -1,11 +1,11 @@
 """O conjunto de avaliação contra o registry e a base de busca do builder (só leitura)."""
 
 import pytest
-from avesrag_builder.db.collections import SPECIES_REGISTRY
 from pymongo.errors import PyMongoError
 
 from avesrag_assistant import db as conexao
 from avesrag_assistant.avaliacao.casos import carregar_casos, conferir_no_banco
+from avesrag_assistant.comum.colecoes import SPECIES_REGISTRY
 from avesrag_assistant.settings import ROOT_DIR
 
 pytestmark = pytest.mark.integration

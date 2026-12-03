@@ -1,7 +1,6 @@
 """Retriever com um banco falso: pipeline, filtro duro, agregação, união e os modos."""
 
 import pytest
-from avesrag_builder.db.collections import SPECIES_RETRIEVAL_DOCS
 
 from avesrag_assistant.busca.modelos import Consulta, contexto
 from avesrag_assistant.busca.pontuacao import carregar_ranking
@@ -14,6 +13,7 @@ from avesrag_assistant.busca.retriever import (
     filtro_duro,
     unir,
 )
+from avesrag_assistant.comum.colecoes import SPECIES_RETRIEVAL_DOCS
 from avesrag_assistant.settings import ROOT_DIR
 from conftest import DOCS, FICHAS, BancoFalso
 

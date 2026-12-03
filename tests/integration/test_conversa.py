@@ -7,7 +7,6 @@ o "usuário" responde cada pergunta pela ficha do bem-te-vi, como na simulação
 import random
 
 import pytest
-from avesrag_builder.db.collections import SPECIES_RETRIEVAL_DOCS
 from pymongo.errors import PyMongoError
 
 from avesrag_assistant import db as conexao
@@ -15,6 +14,7 @@ from avesrag_assistant.avaliacao.simulacao import responder
 from avesrag_assistant.busca.modelos import validar_atributos
 from avesrag_assistant.busca.pontuacao import carregar_ranking
 from avesrag_assistant.busca.retriever import carregar_fichas
+from avesrag_assistant.comum.colecoes import SPECIES_RETRIEVAL_DOCS
 from avesrag_assistant.conversa.config import carregar_conversa
 from avesrag_assistant.conversa.estado import EstadoConversa
 from avesrag_assistant.conversa.orquestrador import Orquestrador, Servicos

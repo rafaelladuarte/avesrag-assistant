@@ -1,8 +1,7 @@
 """Onde os caches (LLM e embeddings) guardam as respostas: arquivo ou MongoDB.
 
-No computador da usuária o arquivo em `reports/` basta (um processo só, gravação atômica).
-Num ambiente serverless (Vercel) o disco não persiste e há várias instâncias ao mesmo tempo:
-o `ArmazemMongo` guarda cada resposta numa collection, com `_id` = a chave do cache.
+No computador da usuária, ou num container com volume no `reports/`, o arquivo basta (um processo
+só, gravação atômica). Com vários processos, ou num container sem volume, o `ArmazemMongo` guarda cada resposta numa collection, com `_id` = a chave do cache.
 """
 
 from __future__ import annotations

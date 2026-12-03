@@ -57,10 +57,8 @@ class TestLegenda:
         with pytest.raises(ConfigInvalida):
             carregar_legenda(tmp_path / "ruim.yaml")
 
-    def test_o_arquivo_do_builder_carrega(self):
-        caminho = get_settings().builder_config_dir / "ocorrencia.yaml"
-        if not caminho.exists():
-            pytest.skip("builder sem config/ocorrencia.yaml (commit anterior ao A5.4)")
+    def test_a_copia_do_arquivo_do_builder_carrega(self):
+        caminho = get_settings().compartilhado_dir / "ocorrencia.yaml"
         legenda = carregar_legenda(caminho)
         assert [f["chave"] for f in legenda][-2:] == ["sem_registro", "sem_dados"]
 

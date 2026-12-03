@@ -6,8 +6,6 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 import yaml
-from avesrag_builder.core.models import Atributos, CorPorParte
-from avesrag_builder.llm.base import Pedido, Resposta
 from typer.testing import CliRunner
 
 from avesrag_assistant.avaliacao import recall as rc
@@ -22,6 +20,8 @@ from avesrag_assistant.busca.pontuacao import (
     reordenar,
 )
 from avesrag_assistant.cli import app
+from avesrag_assistant.comum.modelos import Atributos, CorPorParte
+from avesrag_assistant.llm.base import Pedido, Resposta
 from avesrag_assistant.llm.cache import CacheLLM
 from avesrag_assistant.llm.contratos import C04Candidatas
 from avesrag_assistant.llm.cota import (

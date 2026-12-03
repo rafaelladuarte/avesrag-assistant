@@ -10,13 +10,13 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from avesrag_builder.db.collections import SPECIES, SPECIES_RETRIEVAL_DOCS
 from pymongo.database import Database
 
 from avesrag_assistant.api.exibicao import exibir as _texto
 from avesrag_assistant.api.exibicao import exibir_iucn, exibir_massa
 from avesrag_assistant.api.guardrails import conferir_catalogo, conferir_especie
 from avesrag_assistant.api.ocorrencia import ocorrencia_publica
+from avesrag_assistant.comum.colecoes import SPECIES, SPECIES_RETRIEVAL_DOCS
 
 # Os textos da ficha: (chave, título, campo manual na ficha, domínio do documento de busca).
 TEXTOS = (

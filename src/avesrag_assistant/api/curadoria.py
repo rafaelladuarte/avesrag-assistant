@@ -1,9 +1,12 @@
 """Curadoria da ficha pela página (plano_assistant4.md §13).
 
-Uma correção é gravada em `species_overrides` (o que o `fuse` aplica por cima de todas
-as fontes, então sobrevive a toda reconstrução) e a ficha da espécie é refeita na hora
-pelo `refundir_uma` do builder, com os filtros dos documentos de busca. Cada mudança
-entra no histórico, com quem fez, quando, o valor anterior e o motivo.
+Uma correção é gravada em `species_overrides` (o que o `fuse` do builder aplica por cima de todas
+as fontes, então sobrevive a toda reconstrução) e aplicada na hora na ficha gravada, com a mesma
+regra que o `fuse` usa por último (`comum/overrides.py`), mais os filtros dos documentos de busca.
+O assistant não refaz a ficha a partir das fontes: reverter devolve o valor que a ficha tinha antes
+da primeira correção do campo (`automatico`), e a próxima reconstrução do builder chega ao mesmo
+resultado se as fontes não mudaram. Cada mudança entra no histórico, com quem fez, quando, o valor
+anterior e o motivo.
 """
 
 from __future__ import annotations
@@ -13,22 +16,25 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from avesrag_builder.core.regras_ficha import carregar_regras_ficha
-from avesrag_builder.core.regras_fusao import carregar_regras_fusao
-from avesrag_builder.core.regras_midia import carregar_regras_midia
-from avesrag_builder.core.settings import Settings as SettingsDoBuilder
-from avesrag_builder.core.vocabulario import RegrasBico, Vocabulario
-from avesrag_builder.db.collections import SPECIES, SPECIES_OVERRIDES, garantir_indices
-from avesrag_builder.fuse import overrides as ov
-from avesrag_builder.fuse import regras as r
-from avesrag_builder.fuse.species import carregar as carregar_dados
-from avesrag_builder.fuse.species import refundir_uma
 from pymongo.database import Database
 
 from avesrag_assistant.api.curadoria_erro import ErroCuradoria
 from avesrag_assistant.api.especies import _foto, textos_gerados
 from avesrag_assistant.api.exibicao import exibir
 from avesrag_assistant.api.guardrails import conferir_edicao
+from avesrag_assistant.comum import overrides as ov
+from avesrag_assistant.comum.colecoes import (
+    SPECIES,
+    SPECIES_OVERRIDES,
+    SPECIES_RETRIEVAL_DOCS,
+    filtros,
+    garantir_indice_overrides,
+)
+from avesrag_assistant.comum.fotos import fotos_candidatas
+from avesrag_assistant.comum.modelos import Prov
+from avesrag_assistant.comum.regras_midia import carregar_regras_midia
+from avesrag_assistant.comum.vocabulario import RegrasBico, Vocabulario
+from avesrag_assistant.settings import get_settings
 
 ROTULOS = {
     "atributos.cores": "Cores",
@@ -61,7 +67,6 @@ ORIGENS_FOTO = {
     "mundo": "iNaturalist, fora do Brasil",
     "p18": "Wikimedia Commons",
 }
-Refundir = Callable[[Database, str], Any]
 Candidatas = Callable[[str], list[tuple[str, dict[str, Any]]]]
 
 
@@ -82,36 +87,45 @@ class Curadoria:
         db: Database,
         vocabulario: Vocabulario,
         regras_bico: RegrasBico,
-        refundir: Refundir | None = None,
         config_dir: Path | None = None,
         candidatas: Candidatas | None = None,
     ):
         self.db = db
         self.voc = vocabulario
         self.bico = regras_bico
-        # As regras vêm da pasta config/ do builder, sem ler o .env dele.
-        self.settings = SettingsDoBuilder(_env_file=None)
-        pasta = Path(config_dir or self.settings.CONFIG_DIR)
+        pasta = Path(config_dir or get_settings().compartilhado_dir)
         self.midia = carregar_regras_midia(pasta / "regras_midia.yaml")
-        self.ficha = carregar_regras_ficha(pasta / "regras_ficha.yaml")
-        self.fusao = carregar_regras_fusao(pasta / "regras_fusao.yaml", vocabulario)
-        self._refundir = refundir or self._refundir_do_builder
-        self._candidatas = candidatas or self._candidatas_do_builder
+        self._candidatas = candidatas or self._candidatas_das_fontes
 
     def preparar(self) -> None:
         """Cria o índice único de `species_overrides` (idempotente)."""
-        garantir_indices(self.db)
+        garantir_indice_overrides(self.db)
 
-    def _refundir_do_builder(self, db: Database, species_id: str) -> Any:
-        return refundir_uma(
-            db,
-            species_id,
-            settings=self.settings,
-            vocab=self.voc,
-            bico=self.bico,
-            regras=self.fusao,
-            midia_regras=self.midia,
-            ficha_regras=self.ficha,
+    def _aplicar(
+        self, species_id: str, caminho: str, entrada: dict[str, Any], reverter: bool = False
+    ) -> None:
+        """Aplica a correção (ou a volta ao valor automático) na ficha gravada e atualiza os
+        filtros dos documentos de busca da espécie, sem tocar nos embeddings."""
+        doc = self.db[SPECIES].find_one({"species_id": species_id})
+        if doc is None:
+            raise ErroCuradoria("Não encontrei essa espécie.")
+        prov = dict(doc.get("_prov") or {})
+        afetados = ("midia.foto", "midia.fotos") if caminho == "midia.fotos" else (caminho,)
+        if reverter:  # parte do campo vazio: o bico corrigido não se soma ao automático
+            for c in afetados:
+                ov.remover(doc, c)
+        if not (reverter and entrada.get("valor") is None):
+            res = ov.aplicar(doc, prov, {caminho: entrada}, self.voc, self.midia, self.bico)
+            if res.erros:
+                raise ErroCuradoria(res.erros[0][1])
+        if reverter:  # a origem volta a ser a das fontes (ou some, se não foi guardada)
+            for c in afetados:
+                prov.pop(c, None)
+            prov.update(entrada.get("automatico_prov") or {})
+        doc["_prov"] = {c: p.to_mongo() if isinstance(p, Prov) else p for c, p in prov.items()}
+        self.db[SPECIES].replace_one({"species_id": species_id}, doc)
+        self.db[SPECIES_RETRIEVAL_DOCS].update_many(
+            {"species_id": species_id}, {"$set": {"filtros": filtros(doc)}}
         )
 
     # -- leitura ---------------------------------------------------------------
@@ -131,10 +145,9 @@ class Curadoria:
             return {"partes": lista(self.voc.partes()), "cores": lista(self.voc.valores("cores"))}
         return None
 
-    def _candidatas_do_builder(self, species_id: str) -> list[tuple[str, dict[str, Any]]]:
+    def _candidatas_das_fontes(self, species_id: str) -> list[tuple[str, dict[str, Any]]]:
         """As fotos válidas das fontes (origem, foto), para escolher na curadoria."""
-        dados = carregar_dados(self.db, [species_id], {})
-        return r.fotos_candidatas(dados[0], self.midia) if dados else []
+        return fotos_candidatas(self.db, species_id, self.midia)
 
     def _opcoes_fotos(self, species_id: str) -> dict[str, Any]:
         return {
@@ -245,12 +258,20 @@ class Curadoria:
         # O valor automático é o que a ficha tinha antes da primeira correção do campo.
         previa = existente.get(ov.chave_de(caminho))
         automatico = previa.get("automatico") if previa else anterior
+        # A origem que a ficha tinha antes da primeira correção, para o reverter devolvê-la.
+        if previa:
+            automatico_prov = previa.get("automatico_prov") or {}
+        else:
+            prov = doc.get("_prov") or {}
+            afetados = ("midia.foto", "midia.fotos") if caminho == "midia.fotos" else (caminho,)
+            automatico_prov = {c: prov[c] for c in afetados if c in prov}
         entrada = {
             "valor": normalizado,
             "por": por,
             "em": agora,
             "motivo": motivo,
             "automatico": automatico,
+            "automatico_prov": automatico_prov,
         }
         self.db[SPECIES_OVERRIDES].update_one(
             {"species_id": species_id},
@@ -270,11 +291,12 @@ class Curadoria:
             },
             upsert=True,
         )
-        self._refundir(self.db, species_id)
+        self._aplicar(species_id, caminho, entrada)
         return self.campos(species_id)
 
     def reverter(self, species_id: str, caminho: str, por: str) -> dict[str, Any]:
-        """Tira a correção do campo: a ficha volta ao valor das fontes."""
+        """Tira a correção do campo: a ficha volta ao valor que tinha antes da primeira correção
+        (o das fontes, até a próxima reconstrução do builder)."""
         if caminho not in ov.EDITAVEIS:
             raise ErroCuradoria("Esse campo não é editável.")
         existente = (self.db[SPECIES_OVERRIDES].find_one({"species_id": species_id}) or {}).get(
@@ -282,6 +304,7 @@ class Curadoria:
         ) or {}
         if ov.chave_de(caminho) not in existente:
             raise ErroCuradoria("Esse campo não tem correção manual.")
+        previa = existente[ov.chave_de(caminho)]
         doc = self.db[SPECIES].find_one({"species_id": species_id}) or {}
         self.db[SPECIES_OVERRIDES].update_one(
             {"species_id": species_id},
@@ -300,5 +323,10 @@ class Curadoria:
                 },
             },
         )
-        self._refundir(self.db, species_id)
+        volta = {
+            "valor": previa.get("automatico"),
+            "em": datetime.now(UTC),
+            "automatico_prov": previa.get("automatico_prov"),
+        }
+        self._aplicar(species_id, caminho, volta, reverter=True)
         return self.campos(species_id)

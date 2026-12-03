@@ -12,11 +12,11 @@ from __future__ import annotations
 from functools import lru_cache
 from typing import Any, Literal
 
-from avesrag_builder.core.vocabulario import RegrasBico, Vocabulario
-from avesrag_builder.extract.contratos import schema_estrito
 from pydantic import BaseModel, ConfigDict, Field, create_model
 
 from avesrag_assistant.busca.modelos import ATRIBUTOS_LISTA, DIMENSOES_BICO
+from avesrag_assistant.comum.contratos import schema_estrito
+from avesrag_assistant.comum.vocabulario import RegrasBico, Vocabulario
 
 # Tamanho máximo da descrição reescrita (o prompt pede bem menos).
 LIMITE_DESCRICAO = 800

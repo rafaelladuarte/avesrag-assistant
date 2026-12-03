@@ -12,11 +12,10 @@ import json
 import logging
 from collections.abc import Callable
 
-from avesrag_builder.core.vocabulario import RegrasBico, Vocabulario
-from avesrag_builder.llm.base import Pedido
-
 from avesrag_assistant.armazem import Armazem
 from avesrag_assistant.busca.modelos import AtributosObservados
+from avesrag_assistant.comum.vocabulario import RegrasBico, Vocabulario
+from avesrag_assistant.llm.base import Pedido
 from avesrag_assistant.llm.cache import ARQUIVO_PADRAO, CacheLLM, ErroLLM
 from avesrag_assistant.llm.contratos import C02Pergunta, schema_do_contrato
 from avesrag_assistant.llm.prompts import PromptChat, carregar_prompt
@@ -94,7 +93,7 @@ def criar_redator(
     armazem: Armazem | None = None,
 ) -> RedatorPergunta:
     """Redator com o prompt do `config/prompts/`, o fornecedor da OpenAI e o cache em `reports/`."""
-    from avesrag_builder.llm.openai import OpenAIFornecedor
+    from avesrag_assistant.llm.openai import OpenAIFornecedor
 
     prompt = carregar_prompt(settings.CONFIG_DIR / "prompts" / "c02_pergunta.yaml", vocabulario)
     settings.require("OPENAI_API_KEY")

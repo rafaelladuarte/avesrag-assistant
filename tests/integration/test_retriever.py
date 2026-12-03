@@ -4,13 +4,13 @@ Usa o embedding de um documento real como consulta: nenhuma chamada paga.
 """
 
 import pytest
-from avesrag_builder.db.collections import SPECIES_RETRIEVAL_DOCS
 from pymongo.errors import PyMongoError
 
 from avesrag_assistant import db as conexao
 from avesrag_assistant.busca.modelos import validar_consulta
 from avesrag_assistant.busca.pontuacao import carregar_ranking
 from avesrag_assistant.busca.retriever import MODOS, buscar
+from avesrag_assistant.comum.colecoes import SPECIES_RETRIEVAL_DOCS
 from avesrag_assistant.settings import ROOT_DIR
 
 pytestmark = pytest.mark.integration

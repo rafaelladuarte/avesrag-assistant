@@ -30,13 +30,13 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
 
-from avesrag_builder.core.vocabulario import RegrasBico, Vocabulario
-from avesrag_builder.llm.base import Fornecedor, Pedido
 from pymongo.database import Database
 
 from avesrag_assistant.armazem import Armazem
 from avesrag_assistant.chat.contexto import SECOES_WIKIAVES
 from avesrag_assistant.chat.copia import indice_copia, trechos_copiados
+from avesrag_assistant.comum.vocabulario import RegrasBico, Vocabulario
+from avesrag_assistant.llm.base import Fornecedor, Pedido
 from avesrag_assistant.llm.cache import ARQUIVO_PADRAO, CacheLLM, ErroLLM
 from avesrag_assistant.llm.contratos import C06NotasWikiaves, schema_do_contrato
 from avesrag_assistant.llm.prompts import PromptChat, carregar_prompt
@@ -302,7 +302,7 @@ def criar_gerador(
     armazem: Armazem | None = None,
     fornecedor: Fornecedor | None = None,
 ) -> GeradorNotas:
-    from avesrag_builder.llm.openai import OpenAIFornecedor
+    from avesrag_assistant.llm.openai import OpenAIFornecedor
 
     prompt = carregar_prompt(
         settings.CONFIG_DIR / "prompts" / "c06_notas_wikiaves.yaml", vocabulario

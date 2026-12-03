@@ -1,7 +1,7 @@
 """O "Pode ser confundido com" da ficha (A5.1, planos/plano_telas.md §3.4).
 
 A API só lê `config/confusoes_geradas.yaml`, uma vez por processo: as vizinhas e as frases são
-geradas fora dela pelo comando `confusoes` (sem custo nem latência na Vercel). A página recebe só
+geradas fora dela pelo comando `confusoes` (sem custo nem latência no servidor). A página recebe só
 `species_id`, `nome` e `diferenca` de cada vizinha.
 """
 

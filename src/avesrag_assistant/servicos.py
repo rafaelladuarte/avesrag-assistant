@@ -1,18 +1,17 @@
 """Monta os serviços da conversa (Mongo, ranking, regras e os prompts do chat).
 
-Usado pelo CLI (`conversar`, `moderar`, `servir`) e pela fábrica do app da Vercel. Os caches de
-LLM e de embeddings vão para o arquivo em `reports/` ou para o MongoDB, conforme
+Usado pelo CLI (`conversar`, `moderar`, `servir`) e pela fábrica do app (`api/fabrica.py`). Os
+caches de LLM e de embeddings vão para o arquivo em `reports/` ou para o MongoDB, conforme
 `settings.armazenamento`.
 """
 
 from __future__ import annotations
 
-from avesrag_builder.core.vocabulario import RegrasBico, Vocabulario
-
 from avesrag_assistant.armazem import armazem_do_ambiente
 from avesrag_assistant.busca.cache import COLECAO_PADRAO as COLECAO_EMBEDDINGS
 from avesrag_assistant.busca.cache import criar_cache
 from avesrag_assistant.busca.pontuacao import carregar_ranking
+from avesrag_assistant.comum.vocabulario import RegrasBico, Vocabulario
 from avesrag_assistant.conversa.config import carregar_conversa
 from avesrag_assistant.conversa.escopo import carregar_escopo_config, criar_detector
 from avesrag_assistant.conversa.orquestrador import Servicos

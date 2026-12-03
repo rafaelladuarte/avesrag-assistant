@@ -18,13 +18,17 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
-from avesrag_builder.db.collections import (
+from pymongo.database import Database
+
+from avesrag_assistant.comum.colecoes import (
+    CAMPOS_WIKIAVES,
+    RAW_TEXTO_MANUAL,
     RAW_WIKIAVES,
     RAW_WIKIPEDIA,
     SPECIES,
     SPECIES_REGISTRY,
+    WIKIPEDIA_TRADUCOES,
 )
-from pymongo.database import Database
 
 # Origens dos trechos (a página mostra o rótulo, o LLM vê a origem no atributo do trecho).
 WIKIPEDIA_EN = "wikipedia_en_traduzida"
@@ -269,18 +273,37 @@ def montar(
 def textos_wikiaves(db: Database, species_id: str) -> tuple[dict[str, str], str | None]:
     """As 5 seções do WikiAves da espécie (com o texto colado à mão, como no `extract`) e o link
     da página; vazias se a página não foi coletada."""
-    from avesrag_builder.extract.pipeline import carregar_textos
-
     registro = db[SPECIES_REGISTRY].find_one({"species_id": species_id}, {"chaves.wikiaves": 1})
     chave = ((registro or {}).get("chaves") or {}).get("wikiaves")
     if not chave:
         return {}, None
-    textos = carregar_textos(db, [species_id]).get(species_id, {})
     pagina = (db[RAW_WIKIAVES].find_one({"_id": chave}, {"dados.pagina": 1}) or {}).get(
         "dados", {}
     ).get("pagina") or {}
+    manual = (db[RAW_TEXTO_MANUAL].find_one({"_id": species_id}, {"dados": 1}) or {}).get(
+        "dados"
+    ) or {}
+    textos = mesclar_textos(pagina, manual)
     textos = {**textos, "distribuicao_geografica": pagina.get("distribuicao_geografica") or ""}
     return textos, pagina.get("url")
+
+
+def mesclar_textos(pagina: dict[str, Any], manual: dict[str, Any]) -> dict[str, str]:
+    """Campo a campo: o texto colado à mão (`raw_texto_manual`) vale quando não é vazio; senão, o
+    da página coletada do WikiAves. A mesma regra do `extract` do builder (`mesclar_textos`)."""
+    return {c: (manual.get(c) or "").strip() or pagina.get(c) or "" for c in CAMPOS_WIKIAVES}
+
+
+def traducao_do_artigo(db: Database, qid: str) -> list[dict[str, Any]] | None:
+    """As seções traduzidas do artigo em inglês, na ordem, juntando as partes; None se faltar
+    alguma parte ou alguma estiver com erro. A mesma leitura do `traducao` do builder."""
+    docs = sorted(
+        db[WIKIPEDIA_TRADUCOES].find({"qid": qid, "lingua_origem": "en"}),
+        key=lambda d: d["parte"],
+    )
+    if not docs or len(docs) != docs[0]["partes"] or any(d["status"] != "ok" for d in docs):
+        return None
+    return [s for d in docs for s in d["secoes"]]
 
 
 def carregar_contexto(
@@ -292,9 +315,6 @@ def carregar_contexto(
 ) -> Contexto | None:
     """O contexto da espécie, ou None se ela não existe na `species`. Com `usar_notas`, as notas
     de `wikiaves_notas` entram no lugar do texto do WikiAves, se a espécie tiver."""
-    # Só aqui: o `extract` e a tradução do builder não entram no import da API.
-    from avesrag_builder.traducao import traducao_do_artigo
-
     from avesrag_assistant.chat.notas import notas_da_especie
 
     doc = db[SPECIES].find_one(

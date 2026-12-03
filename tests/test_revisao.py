@@ -1,8 +1,12 @@
 """Fichas para revisão manual: cada sinal, a ordem e o CSV."""
+# ruff: noqa: E402
 
 import csv
 
 import pytest
+
+# O revisar-fichas é ferramenta de desenvolvimento: usa o builder (poetry install --with builder).
+pytest.importorskip("avesrag_builder", reason="o revisar-fichas precisa do builder ao lado")
 from avesrag_builder.core.regras_fusao import carregar_regras_fusao
 
 from avesrag_assistant.avaliacao import revisao as rev

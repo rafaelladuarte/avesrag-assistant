@@ -10,9 +10,8 @@ from __future__ import annotations
 import hashlib
 from pathlib import Path
 
-from avesrag_builder.llm.base import Embedder
-
 from avesrag_assistant.armazem import Armazem, ArmazemArquivo
+from avesrag_assistant.llm.base import Embedder
 from avesrag_assistant.settings import Settings
 from avesrag_assistant.uso import CONTADOR
 
@@ -55,7 +54,7 @@ class CacheEmbeddings:
 
 def criar_cache(settings: Settings, armazem: Armazem | None = None) -> CacheEmbeddings:
     """Cache com o fornecedor da OpenAI do builder; exige OPENAI_API_KEY."""
-    from avesrag_builder.llm.openai import OpenAIFornecedor
+    from avesrag_assistant.llm.openai import OpenAIFornecedor
 
     settings.require("OPENAI_API_KEY")
     embedder = OpenAIFornecedor(settings.OPENAI_API_KEY.get_secret_value())

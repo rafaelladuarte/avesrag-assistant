@@ -1,6 +1,5 @@
 """API do beta fechado com LLM, banco e moderação falsos (plano_assistant4.md §7)."""
 
-import copy
 import threading
 
 import pytest
@@ -30,7 +29,7 @@ from avesrag_assistant.conversa.config import carregar_conversa
 from avesrag_assistant.conversa.orquestrador import Servicos
 from avesrag_assistant.settings import ROOT_DIR
 from avesrag_assistant.uso import Contador
-from test_curadoria import ColecaoOverridesFalsa, candidatas_falsas, refundir_falso
+from test_curadoria import ColecaoOverridesFalsa, candidatas_falsas
 from test_orquestrador import ExtratorFalso, RedatorFalso, SugestorFalso, _banco
 
 FOTO = {
@@ -113,7 +112,6 @@ def montar(tmp_path, vocab_regras):
         banco["species"].docs[0]["iucn"] = "LC"
         banco["species"].docs[1]["taxonomia"] = {"familia": "Thraupidae"}
         banco["species"].docs[0]["texto_wikiaves"] = "NUNCA DEVE SAIR"
-        originais = {d["species_id"]: copy.deepcopy(d) for d in banco["species"].docs}
         contador = Contador()
         servicos = Servicos(
             db=banco,
@@ -154,7 +152,6 @@ def montar(tmp_path, vocab_regras):
                 banco,
                 vocab_regras[0],
                 vocab_regras[1],
-                refundir=refundir_falso(banco, originais, vocab_regras[0]),
                 candidatas=candidatas_falsas,
             ),
         )
@@ -705,7 +702,7 @@ def test_teto_diario_vale_entre_instancias(montar, vocab_regras):
             contadores[-1].mais_llm()
             return super().extrair(*a, **k)
 
-    uso = UsoFixo(0)  # o mesmo armazenamento para as duas (o MongoDB, na Vercel)
+    uso = UsoFixo(0)  # o mesmo armazenamento para as duas (o MongoDB, com vários processos)
     a = montar(uso=uso, extrator=ExtratorGastando(vocab_regras), chamadas_llm_por_dia=3)
     contadores.append(a.contador)
     _entrar(a)

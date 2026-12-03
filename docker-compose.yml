@@ -1,0 +1,33 @@
+# O beta do AvesRAG num container: `docker compose up -d --build` (dentro de avesrag-assistant/).
+#
+# Precisa de:
+# - o `.env` deste repositório com a OPENAI_API_KEY (o resto do .env vale para rodar fora do
+#   container; a URI do banco daqui é a MONGODB_URI_CONTAINER, abaixo);
+# - o banco: o MongoDB do builder de pé (docker compose up -d no builder), alcançado pela porta
+#   publicada na máquina, ou o Atlas (MONGODB_URI_CONTAINER=mongodb+srv://...);
+# - o `config/convites.json` (avesrag-assistant convite criar <nome>), montado só para leitura.
+#
+# A porta fica só nesta máquina (127.0.0.1): o acesso de fora é pelo túnel com HTTPS, como antes.
+name: avesrag-assistant
+
+services:
+  api:
+    build: .
+    image: avesrag-assistant:latest
+    container_name: avesrag-assistant
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${PORTA:-8000}:8000"
+    environment:
+      OPENAI_API_KEY: ${OPENAI_API_KEY:?defina OPENAI_API_KEY no .env}
+      MONGODB_URI: ${MONGODB_URI_CONTAINER:-mongodb://host.docker.internal:27018/?directConnection=true}
+      MONGODB_DATABASE: ${MONGODB_DATABASE:-avesrag}
+      # Caches, limites, uso e pausa no MongoDB: o container não guarda estado.
+      ARMAZENAMENTO: mongo
+      # O túnel chega pela rede do Docker: daí o X-Forwarded-For vale (e só daí).
+      PROXIES_CONFIAVEIS: 172.16.0.0/12
+      CURADORIA_HABILITADA: ${CURADORIA_HABILITADA:-false}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./config/convites.json:/app/config/convites.json:ro

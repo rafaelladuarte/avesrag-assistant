@@ -82,7 +82,7 @@ exibir_confusoes: false
 # entrada da conversa (tamanho, injeção, moderação que falha fechada) e contam no teto diário.
 chat_especie:
   ligado: true
-  so_local: true                  # fora da Vercel até a decisão sobre o WikiAves (plano §7 D2)
+  so_local: true                  # só com o servir em 127.0.0.1, fora do container, até a decisão sobre o WikiAves (plano §7 D2)
   notas_wikiaves: true            # o chat lê as notas (wikiaves_notas) no lugar do texto do WikiAves
   caracteres_por_pergunta: 300
   historico: 2                    # perguntas anteriores da pessoa (sem as respostas; plano §3.3)

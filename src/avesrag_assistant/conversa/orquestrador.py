@@ -24,7 +24,6 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Protocol
 
-from avesrag_builder.core.vocabulario import RegrasBico, Vocabulario
 from pymongo.database import Database
 
 from avesrag_assistant.busca.degradado import buscar_degradado
@@ -32,6 +31,7 @@ from avesrag_assistant.busca.modelos import AtributosObservados, Candidata, Cons
 from avesrag_assistant.busca.modelos import validar_atributos as _validar
 from avesrag_assistant.busca.pontuacao import Ranking
 from avesrag_assistant.busca.retriever import buscar, carregar_fichas
+from avesrag_assistant.comum.vocabulario import RegrasBico, Vocabulario
 from avesrag_assistant.conversa.config import ConfigConversa
 from avesrag_assistant.conversa.estado import CandidataApresentada, EstadoConversa, Mensagem
 from avesrag_assistant.conversa.perguntas import escolher

@@ -1,11 +1,11 @@
 """Modo degradado: `$search` por texto, sem embedding nem atributos."""
 
 import pytest
-from avesrag_builder.db.collections import SPECIES_RETRIEVAL_DOCS
 
 from avesrag_assistant.busca.degradado import buscar_degradado, etapa_texto
 from avesrag_assistant.busca.modelos import validar_consulta
 from avesrag_assistant.busca.pontuacao import carregar_ranking
+from avesrag_assistant.comum.colecoes import SPECIES_RETRIEVAL_DOCS
 from avesrag_assistant.settings import ROOT_DIR
 from conftest import DOCS, FICHAS, BancoFalso
 

@@ -5,13 +5,6 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Self
 
-# Privados no builder: reaproveitados para não copiar o leitor que recusa chave duplicada.
-from avesrag_builder.core.vocabulario import (
-    Vocabulario,
-    VocabularioInvalido,
-    _erros_pydantic,
-    _ler_yaml,
-)
 from pydantic import (
     BaseModel,
     ConfigDict,
@@ -26,6 +19,14 @@ from pydantic import (
 
 from avesrag_assistant.busca.modelos import DIMENSOES_FORMA, AtributosObservados
 from avesrag_assistant.busca.retriever import MODOS, Modo
+
+# Privados no builder: reaproveitados para não copiar o leitor que recusa chave duplicada.
+from avesrag_assistant.comum.vocabulario import (
+    Vocabulario,
+    VocabularioInvalido,
+    erros_pydantic,
+    ler_yaml,
+)
 
 # Atributos que não viram pergunta: `cores` sozinha não diz onde (a pergunta é por
 # parte), e o grupo, a atividade e o que fazia raramente separam as candidatas.
@@ -215,10 +216,10 @@ class ConfigConversa(_Base):
 def carregar_conversa(path: Path | str, vocabulario: Vocabulario) -> ConfigConversa:
     path = Path(path)
     try:
-        dados = _ler_yaml(path)
+        dados = ler_yaml(path)
     except VocabularioInvalido as e:
         raise ConversaInvalida(path, e.erros) from e
     try:
         return ConfigConversa.model_validate(dados, context={CHAVE_VOCABULARIO: vocabulario})
     except ValidationError as e:
-        raise ConversaInvalida(path, _erros_pydantic(e)) from e
+        raise ConversaInvalida(path, erros_pydantic(e)) from e

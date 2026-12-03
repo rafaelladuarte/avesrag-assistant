@@ -1,4 +1,4 @@
-"""Caches, limites e uso diário no MongoDB (para várias instâncias, como na Vercel)."""
+"""Caches, limites e uso diário no MongoDB (para vários processos do servidor)."""
 
 import pytest
 from pymongo.errors import PyMongoError

@@ -4,7 +4,6 @@ import logging
 
 import pytest
 import yaml
-from avesrag_builder.llm.base import Resposta
 
 from avesrag_assistant.api.config import ConfigInvalida, carregar_api
 from avesrag_assistant.api.fabrica import _conferir_saida_do_redator
@@ -16,6 +15,7 @@ from avesrag_assistant.api.guardrails import (
     palavras,
     trechos_do_texto,
 )
+from avesrag_assistant.llm.base import Resposta
 from avesrag_assistant.llm.cache import CacheLLM, ErroLLM
 from avesrag_assistant.llm.pergunta import RedatorPergunta, reserva
 from avesrag_assistant.llm.prompts import carregar_prompt

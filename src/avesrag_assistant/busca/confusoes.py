@@ -29,14 +29,14 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from avesrag_builder.core.models import Atributos
-
-# Privados no builder (Q6): o mesmo leitor que recusa chave duplicada.
-from avesrag_builder.core.vocabulario import RegrasBico, _erros_pydantic, _ler_yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from avesrag_assistant.busca.modelos import AtributosObservados
 from avesrag_assistant.busca.pontuacao import Ranking, pontuar
+from avesrag_assistant.comum.modelos import Atributos
+
+# Privados no builder (Q6): o mesmo leitor que recusa chave duplicada.
+from avesrag_assistant.comum.vocabulario import RegrasBico, erros_pydantic, ler_yaml
 
 ATRIBUTOS_VISUAIS = ("tamanho", "cores", "cores_por_parte", "marcas", "cauda")
 
@@ -98,9 +98,9 @@ class ConfigConfusoes(_Base):
 def carregar_config(path: Path | str) -> ConfigConfusoes:
     path = Path(path)
     try:
-        return ConfigConfusoes.model_validate(_ler_yaml(path))
+        return ConfigConfusoes.model_validate(ler_yaml(path))
     except ValidationError as e:
-        raise ConfusoesInvalidas(str(path), _erros_pydantic(e)) from None
+        raise ConfusoesInvalidas(str(path), erros_pydantic(e)) from None
 
 
 # ---------------------------------------------------------------------------

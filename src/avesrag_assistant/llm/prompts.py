@@ -11,16 +11,16 @@ from __future__ import annotations
 import string
 from pathlib import Path
 
-from avesrag_builder.core.vocabulario import (
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
+
+from avesrag_assistant.comum.vocabulario import (
     ATRIBUTO_CORES_POR_PARTE,
     RegrasBico,
     Vocabulario,
     VocabularioInvalido,
-    _erros_pydantic,
-    _ler_yaml,
+    erros_pydantic,
+    ler_yaml,
 )
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
-
 from avesrag_assistant.llm.contratos import ENTRADAS
 
 PLACEHOLDERS_SYSTEM = {"vocabulario", "bico"}
@@ -90,13 +90,13 @@ def _erros_de_conteudo(p: PromptChat, vocabulario: Vocabulario) -> list[str]:
 def carregar_prompt(path: Path | str, vocabulario: Vocabulario) -> PromptChat:
     path = Path(path)
     try:
-        dados = _ler_yaml(path)
+        dados = ler_yaml(path)
     except VocabularioInvalido as e:
         raise PromptInvalido(path, e.erros) from e
     try:
         prompt = PromptChat.model_validate(dados)
     except ValidationError as e:
-        raise PromptInvalido(path, _erros_pydantic(e)) from e
+        raise PromptInvalido(path, erros_pydantic(e)) from e
     erros = _erros_de_conteudo(prompt, vocabulario)
     if prompt.id != path.stem:
         erros.append(f"id: {prompt.id!r} diferente do nome do arquivo ({path.stem!r})")

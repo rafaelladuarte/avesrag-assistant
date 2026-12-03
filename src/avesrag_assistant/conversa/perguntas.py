@@ -21,10 +21,6 @@ import math
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 
-from avesrag_builder.core.models import Atributos
-from avesrag_builder.core.regras_silhueta import RegrasSilhueta
-from avesrag_builder.core.vocabulario import RegrasBico, Vocabulario
-
 from avesrag_assistant.busca.modelos import (
     DIMENSOES_BICO,
     DIMENSOES_FORMA,
@@ -32,6 +28,9 @@ from avesrag_assistant.busca.modelos import (
     validar_atributos,
 )
 from avesrag_assistant.busca.pontuacao import aceitos_do_bico
+from avesrag_assistant.comum.modelos import Atributos
+from avesrag_assistant.comum.regras_silhueta import RegrasSilhueta
+from avesrag_assistant.comum.vocabulario import RegrasBico, Vocabulario
 from avesrag_assistant.conversa.config import ConfigPerguntas
 
 

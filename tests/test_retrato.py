@@ -8,7 +8,6 @@ import random
 
 import pytest
 import yaml
-from avesrag_builder.core.models import Atributos, Forma
 
 from avesrag_assistant import vocabulario
 from avesrag_assistant.avaliacao.simulacao import (
@@ -24,6 +23,7 @@ from avesrag_assistant.busca.pontuacao import (
     carregar_ranking,
     pontuar,
 )
+from avesrag_assistant.comum.modelos import Atributos, Forma
 from avesrag_assistant.conversa.config import carregar_conversa
 from avesrag_assistant.conversa.perguntas import (
     Pergunta,

@@ -1,13 +1,13 @@
-"""Curadoria da ficha: correções manuais, histórico e reversão (banco e refundição falsos)."""
+"""Curadoria da ficha: correções manuais, histórico e reversão (banco falso)."""
 
 import copy
 
 import pytest
-from avesrag_builder.db.collections import SPECIES, SPECIES_OVERRIDES
-from avesrag_builder.fuse import overrides as ov
 
 from avesrag_assistant.api import especies
 from avesrag_assistant.api.curadoria import Curadoria, ErroCuradoria
+from avesrag_assistant.comum import overrides as ov
+from avesrag_assistant.comum.colecoes import SPECIES, SPECIES_OVERRIDES, SPECIES_RETRIEVAL_DOCS
 from test_orquestrador import _banco
 
 
@@ -47,7 +47,7 @@ def foto_da_fonte(n):
 
 
 def candidatas_falsas(species_id):
-    """O que o builder acharia nas fontes: 3 do Brasil e 1 de fora."""
+    """O que as fontes de foto trariam: 3 do Brasil e 1 de fora."""
     return [("brasil", foto_da_fonte(1)), ("brasil", foto_da_fonte(2)), ("brasil", foto_da_fonte(3)),
             ("mundo", foto_da_fonte(4))]  # fmt: skip
 
@@ -60,31 +60,11 @@ def banco_com_curadoria():
     return banco, originais
 
 
-def refundir_falso(banco, originais, vocab):
-    """Refaz a ficha como o fuse: parte do original e aplica as correções de agora."""
-
-    def refundir(db, species_id):
-        doc = copy.deepcopy(originais[species_id])
-        campos = (db[SPECIES_OVERRIDES].find_one({"species_id": species_id}) or {}).get(
-            "campos", {}
-        )
-        ov.aplicar(doc, {}, {ov.caminho_de(k): v for k, v in campos.items()}, vocab)
-        atual = next(d for d in db[SPECIES].docs if d["species_id"] == species_id)
-        atual.clear()
-        atual.update(doc)
-
-    return refundir
-
-
 @pytest.fixture
 def curadoria(vocab_regras):
-    banco, originais = banco_com_curadoria()
+    banco, _ = banco_com_curadoria()
     voc, regras = vocab_regras
-    refundir = refundir_falso(banco, originais, voc)
-    return (
-        Curadoria(banco, voc, regras, refundir=refundir, candidatas=candidatas_falsas),
-        banco,
-    )
+    return Curadoria(banco, voc, regras, candidatas=candidatas_falsas), banco
 
 
 def campo(retorno, caminho):
@@ -412,3 +392,44 @@ def test_reverter_as_fotos_volta_as_das_fontes(curadoria):
     assert campo(r, "midia.fotos")["manual"] is None
     # (a fake refaz a partir do original, como o fuse faria)
     assert links(r) == ["1", "2"]
+
+
+# ---------------------------------------------------------------------------
+# A correção aplicada direto na ficha (sem refazer a ficha pelas fontes)
+# ---------------------------------------------------------------------------
+
+
+def test_a_correcao_atualiza_os_filtros_da_busca_e_marca_a_origem(curadoria):
+    c, banco = curadoria
+    c.definir("sp_a", "atributos.cores", ["azul"], "ana")
+    docs = [d for d in banco[SPECIES_RETRIEVAL_DOCS].docs if d["species_id"] == "sp_a"]
+    assert docs and all(d["filtros"]["cores"] == ["azul"] for d in docs)
+    prov = banco[SPECIES].docs[0]["_prov"]["atributos.cores"]
+    assert prov["fonte"] == "manual" and prov["metodo"] == "curadoria"
+
+
+def test_reverter_devolve_a_origem_das_fontes(curadoria):
+    c, banco = curadoria
+    ficha = banco[SPECIES].docs[0]
+    ficha["_prov"] = {"atributos.cores": {"fonte": "wikiaves", "metodo": "b01", "ref": "x"}}
+    c.definir("sp_a", "atributos.cores", ["azul"], "ana")
+    c.definir("sp_a", "atributos.cores", ["verde"], "ana")  # a 2ª correção não perde a origem
+    c.reverter("sp_a", "atributos.cores", "ana")
+    assert banco[SPECIES].docs[0]["_prov"]["atributos.cores"]["fonte"] == "wikiaves"
+    filtros = next(d for d in banco[SPECIES_RETRIEVAL_DOCS].docs if d["species_id"] == "sp_a")
+    assert filtros["filtros"]["cores"] == ["amarelo"]
+
+
+def test_reverter_o_bico_nao_soma_a_dimensao_corrigida(curadoria):
+    c, banco = curadoria
+    banco[SPECIES].docs[0]["atributos"]["bico"] = {"comprimento": "longo"}
+    c.definir("sp_a", "atributos.bico", {"espessura": "grosso"}, "ana")
+    r = c.reverter("sp_a", "atributos.bico", "ana")
+    assert campo(r, "atributos.bico")["valor"] == {"comprimento": "longo"}
+
+
+def test_reverter_um_campo_que_a_ficha_nao_tinha_o_remove(curadoria):
+    c, banco = curadoria
+    c.definir("sp_a", "perfil.dieta", "Insetos", "ana")
+    c.reverter("sp_a", "perfil.dieta", "ana")
+    assert "dieta" not in (banco[SPECIES].docs[0].get("perfil") or {})

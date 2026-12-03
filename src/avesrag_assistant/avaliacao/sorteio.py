@@ -27,8 +27,9 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from avesrag_builder.db.collections import SPECIES, SPECIES_REGISTRY, SPECIES_RETRIEVAL_DOCS
 from pymongo.database import Database
+
+from avesrag_assistant.comum.colecoes import SPECIES, SPECIES_REGISTRY, SPECIES_RETRIEVAL_DOCS
 
 FAIXAS = ("comum", "intermediaria", "pouco_conhecida")
 LICENCAS = {"cc-by": "CC BY 4.0", "cc-by-sa": "CC BY-SA 4.0", "cc0": "CC0 1.0"}

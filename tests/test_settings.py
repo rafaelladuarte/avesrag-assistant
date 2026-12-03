@@ -14,6 +14,7 @@ def test_builder_dir_padrao_e_a_pasta_irma():
     settings = Settings(_env_file=None)
     assert settings.BUILDER_DIR == ROOT_DIR.parent / "avesrag-dataset-builder"
     assert settings.builder_config_dir == settings.BUILDER_DIR / "config"
+    assert settings.compartilhado_dir == ROOT_DIR / "config" / "compartilhado"
 
 
 def test_require_cobra_chave_vazia(monkeypatch):

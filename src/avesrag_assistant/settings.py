@@ -7,7 +7,6 @@ que `--help` e os testes funcionem sem `.env`.
 O `.env` do builder não é lido: o assistant tem o seu próprio.
 """
 
-import os
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -42,40 +41,44 @@ class Settings(BaseSettings):
     LLM_MODEL: str = "gpt-6-luna"
 
     # Caminhos
-    # Ao lado deste repositório; no pacote da Vercel, o `builder/` copiado para dentro dele.
-    BUILDER_DIR: Path = (
-        ROOT_DIR / "builder"
-        if (ROOT_DIR / "builder" / "config").is_dir()
-        else ROOT_DIR.parent / "avesrag-dataset-builder"
-    )
+    # O builder ao lado deste repositório: só as ferramentas de desenvolvimento o usam (o
+    # `revisar-fichas`, os scripts de análise e o teste das cópias); a API e a conversa não.
+    BUILDER_DIR: Path = ROOT_DIR.parent / "avesrag-dataset-builder"
     CONFIG_DIR: Path = ROOT_DIR / "config"
     AVALIACAO_DIR: Path = ROOT_DIR / "avaliacao"
     REPORTS_DIR: Path = ROOT_DIR / "reports"
     # Convites do beta (só o hash do token); fora do git
     CONVITES_PATH: Path = ROOT_DIR / "config" / "convites.json"
     # O mesmo JSON do arquivo de convites, numa variável de ambiente (somente leitura): para
-    # onde não há disco persistente, como a Vercel. Vale no lugar do arquivo.
+    # um container sem o arquivo montado. Vale no lugar do arquivo.
     CONVITES_JSON: SecretStr | None = None
 
     # Onde ficam os caches, os contadores de uso e os limites: `arquivo` (reports/, um processo)
-    # ou `mongo` (várias instâncias, como na Vercel). Vazio: `mongo` se estiver na Vercel.
-    ARMAZENAMENTO: Literal["arquivo", "mongo"] | None = None
-    # Curadoria das fichas pela página (traz o `fuse` do builder): vazio = só fora da Vercel.
-    CURADORIA_HABILITADA: bool | None = None
+    # ou `mongo` (vários processos ou um container sem volume para o reports/).
+    ARMAZENAMENTO: Literal["arquivo", "mongo"] = "arquivo"
+    # Redes (CIDR, separadas por vírgula) de onde vale o X-Forwarded-For, além desta máquina: no
+    # container, a rede do Docker, por onde chega o túnel ou o proxy (ver o docker-compose.yml).
+    PROXIES_CONFIAVEIS: str = ""
+    # Curadoria das fichas pela página (só para convites com o papel `curadoria`).
+    CURADORIA_HABILITADA: bool = True
 
     @property
     def armazenamento(self) -> Literal["arquivo", "mongo"]:
-        return self.ARMAZENAMENTO or ("mongo" if os.environ.get("VERCEL") else "arquivo")
+        return self.ARMAZENAMENTO
 
     @property
     def curadoria_habilitada(self) -> bool:
-        if self.CURADORIA_HABILITADA is not None:
-            return self.CURADORIA_HABILITADA
-        return not os.environ.get("VERCEL")
+        return self.CURADORIA_HABILITADA
+
+    @property
+    def compartilhado_dir(self) -> Path:
+        """Cópias dos arquivos do `config/` do builder que o assistant lê (vocabulário, regras de
+        bico, silhueta e mídia, faixas do mapa), refeitas por `scripts/sincronizar_builder.py`."""
+        return self.CONFIG_DIR / "compartilhado"
 
     @property
     def builder_config_dir(self) -> Path:
-        """Pasta `config/` do builder, com o `vocabulario.yaml` e o `regras_bico.yaml`."""
+        """Pasta `config/` do builder ao lado (só as ferramentas de desenvolvimento a leem)."""
         return self.BUILDER_DIR / "config"
 
     def require(self, *names: str) -> None:

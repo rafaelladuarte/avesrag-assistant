@@ -3,7 +3,6 @@
 import csv
 
 import pytest
-from avesrag_builder.llm.base import Embeddings
 
 from avesrag_assistant.avaliacao.casos import Caso
 from avesrag_assistant.avaliacao.relatorio import gravar_tsv, inalcancaveis, metricas, tabela
@@ -11,6 +10,7 @@ from avesrag_assistant.avaliacao.rodar import MODOS_AVALIACAO, rodar
 from avesrag_assistant.busca.cache import CacheEmbeddings
 from avesrag_assistant.busca.modelos import contexto
 from avesrag_assistant.busca.pontuacao import carregar_ranking
+from avesrag_assistant.llm.base import Embeddings
 from avesrag_assistant.settings import ROOT_DIR
 from conftest import DOCS, FICHAS, BancoFalso
 

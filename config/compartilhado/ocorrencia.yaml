@@ -1,0 +1,67 @@
+# Regras da etapa `ocorrencia` (planos/plano_mapa.md): a frequência de cada espécie no
+# eBird, por município e por região imediata do IBGE, para o mapa "Onde ocorre no Brasil".
+#
+# Frequência = listas com a espécie / listas da região (o "frequency" do gráfico de barras
+# do eBird). As contagens vêm das consultas SQL do GBIF em config/gbif_sql/, já baixadas
+# em data/raw/gbif/ (o `ingest gbif_ebird` as lê de lá, sem rede).
+versao: "1.0"
+
+fonte:
+  conjunto: "EOD – eBird Observation Dataset"
+  doi: "10.15468/aomfnb"
+  licenca: "CC BY 4.0"
+  periodo: [2016, 2025] # o filtro das consultas (anos inteiros)
+  # Um download por consulta; o arquivo em data/raw/gbif/ tem a chave no nome.
+  downloads:
+    especies: # listas distintas com cada espécie, por município e mês
+      chave: "0022603-261118162104854"
+      doi: "10.15468/dl.bxrta4"
+      consulta: especies_por_municipio_mes.json
+    listas: # o total de listas distintas por município e mês (o denominador)
+      chave: "0022613-261118162104854"
+      doi: "10.15468/dl.6md9da"
+      consulta: listas_por_municipio_mes.json
+
+# Abaixo destes totais de listas, a região fica como "sem_dados" (dados insuficientes),
+# nunca como "sem_registro" nem "rara" (M3).
+minimo_listas:
+  regiao: 50 # região imediata
+  municipio: 20
+
+# Faixas da legenda, da maior para a menor: a primeira cujo mínimo a frequência alcança.
+# Frequência zero com dados suficientes é "sem_registro".
+faixas:
+  - { nome: comum, minimo: 0.30 }
+  - { nome: frequente, minimo: 0.10 }
+  - { nome: ocasional, minimo: 0.02 }
+  - { nome: rara, minimo: 0.0 } # qualquer frequência acima de zero
+
+# Biomas da ficha: a frequência da espécie em cada bioma (soma das listas dos municípios
+# cujo bioma predominante é aquele, pelo IBGE). Entra o bioma com pelo menos
+# `listas_minimas` listas e frequência >= max(`frequencia_minima`,
+# `relativa_minima` × a frequência do bioma onde a espécie é mais frequente).
+biomas:
+  listas_minimas: 500
+  frequencia_minima: 0.005
+  relativa_minima: 0.2
+
+# Quantas regiões aparecem em "Mais frequente em" (só as com dados suficientes).
+destaques: 3
+
+# Nomes do GBIF para as espécies cujo nome científico (do WikiAves) não casa nem
+# direto nem pelo nome do eBird (registry `chaves.ebird` -> taxonomia do eBird).
+# O GBIF segue a própria taxonomia, que às vezes junta espécies que o eBird separa:
+# nesses casos o valor inclui as outras populações, anotadas em `motivo`.
+pontes_nomes:
+  Cyanoloxia brissonii:
+    gbif: Cyanocompsa brissonii
+    motivo: gênero antigo no GBIF
+  Xenops rutilans:
+    gbif: Xenops rutilus
+    motivo: grafia do epíteto no GBIF
+  Troglodytes musculus:
+    gbif: Troglodytes aedon
+    motivo: o GBIF junta com T. aedon; no Brasil os registros são de T. musculus
+  Vireo chivi:
+    gbif: Vireo olivaceus
+    motivo: o GBIF junta com V. olivaceus, que chega à Amazônia como migrante do norte

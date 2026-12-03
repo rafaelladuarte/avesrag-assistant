@@ -28,9 +28,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
-from avesrag_builder.db.collections import SPECIES
-
 from avesrag_assistant.avaliacao.sessoes import ARQUIVO_TSV, carregar_moderadas, gravar_tsv
+from avesrag_assistant.comum.colecoes import SPECIES
 from avesrag_assistant.conversa import estado as sessoes
 from avesrag_assistant.conversa.orquestrador import Orquestrador, Servicos
 

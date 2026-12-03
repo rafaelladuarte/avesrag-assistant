@@ -29,11 +29,6 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Literal
 
-from avesrag_builder.core.models import Atributos
-from avesrag_builder.core.vocabulario import RegrasBico
-from avesrag_builder.db.collections import SPECIES, SPECIES_RETRIEVAL_DOCS
-from avesrag_builder.docs.indices import INDICE_VETOR
-from avesrag_builder.docs.montar import CHAVES_FILTRO
 from pymongo.database import Database
 
 from avesrag_assistant.busca.modelos import (
@@ -49,6 +44,14 @@ from avesrag_assistant.busca.pontuacao import (
     melhores_por_atributos,
     reordenar,
 )
+from avesrag_assistant.comum.colecoes import (
+    CHAVES_FILTRO,
+    INDICE_VETOR,
+    SPECIES,
+    SPECIES_RETRIEVAL_DOCS,
+)
+from avesrag_assistant.comum.modelos import Atributos
+from avesrag_assistant.comum.vocabulario import RegrasBico
 
 log = logging.getLogger(__name__)
 

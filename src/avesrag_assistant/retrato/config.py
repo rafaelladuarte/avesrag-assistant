@@ -8,18 +8,18 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from avesrag_builder.core.regras_silhueta import RegrasSilhueta
-from avesrag_builder.core.vocabulario import (
-    RegrasBico,
-    Vocabulario,
-    VocabularioInvalido,
-    _erros_pydantic,
-    _ler_yaml,
-)
 from pydantic import BaseModel, ConfigDict, Field, PositiveFloat, PositiveInt, ValidationError
 
 from avesrag_assistant.busca.modelos import DIMENSOES_BICO
 from avesrag_assistant.busca.retriever import MODOS, Modo
+from avesrag_assistant.comum.regras_silhueta import RegrasSilhueta
+from avesrag_assistant.comum.vocabulario import (
+    RegrasBico,
+    Vocabulario,
+    VocabularioInvalido,
+    erros_pydantic,
+    ler_yaml,
+)
 from avesrag_assistant.conversa.config import ConfigPerguntas
 
 PERGUNTAVEIS = ("silhueta", "tamanho", "cores_por_parte", "marcas", "cauda", "bico")
@@ -190,13 +190,13 @@ def carregar_retrato(
 ) -> ConfigRetrato:
     path = Path(path)
     try:
-        dados = _ler_yaml(path)
+        dados = ler_yaml(path)
     except VocabularioInvalido as e:
         raise RetratoInvalido(path, e.erros) from e
     try:
         cfg = ConfigRetrato.model_validate(dados)
     except ValidationError as e:
-        raise RetratoInvalido(path, _erros_pydantic(e)) from e
+        raise RetratoInvalido(path, erros_pydantic(e)) from e
     erros = _conferir(cfg, voc, regras, silhueta)
     if erros:
         raise RetratoInvalido(path, erros)

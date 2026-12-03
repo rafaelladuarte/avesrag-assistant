@@ -9,12 +9,12 @@ from __future__ import annotations
 
 from typing import Any
 
-from avesrag_builder.core.regras_silhueta import RegrasSilhueta
-from avesrag_builder.core.vocabulario import RegrasBico, Vocabulario
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, ValidationError
 
 from avesrag_assistant.avaliacao.simulacao import Passo, frase_da_resposta
 from avesrag_assistant.busca.modelos import DIMENSOES_BICO, AtributosObservados, validar_atributos
+from avesrag_assistant.comum.regras_silhueta import RegrasSilhueta
+from avesrag_assistant.comum.vocabulario import RegrasBico, Vocabulario
 
 MAXIMO_CORES = 2
 # O comprimento da cauda vai para a forma medida (sem peso no ranking de hoje) e, quando o

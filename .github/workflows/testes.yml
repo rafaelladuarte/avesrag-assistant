@@ -1,7 +1,9 @@
-# Testes unitários e lint em todo push e pull request.
-# O assistant depende do builder por caminho (../avesrag-dataset-builder), então
-# os dois repositórios são clonados lado a lado. Os testes de integração precisam
-# do MongoDB montado pelo builder e rodam só localmente: ver o README.
+# Testes unitários, lint e a imagem do container em todo push e pull request.
+# O assistant roda sem o builder (o que ele usa do builder está replicado em
+# `avesrag_assistant.comum` e em `config/compartilhado/`), então o CI não clona o builder:
+# os testes que precisam dele (o das cópias e o do revisar-fichas) são pulados aqui e rodam
+# localmente, com `poetry install --with builder`. Os testes de integração precisam do
+# MongoDB montado pelo builder e também rodam só localmente: ver o README.
 name: testes
 
 on:
@@ -13,18 +15,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          path: avesrag-assistant
-
-      - uses: actions/checkout@v4
-        with:
-          repository: rafaelladuarte/avesrag-dataset-builder
-          # O commit do builder de que o assistant depende (planos/plano_ciclo0.md §3.1).
-          # Fixo de propósito: uma branch anda sozinha e quebra este CI sem mudança aqui.
-          # Toda mudança do builder que o assistant passa a usar sobe este SHA no mesmo
-          # PR do assistant. Conferir antes do push: RUNBOOK.md, "Conferir o CI do assistant".
-          ref: 2a019d65cc926b2981e49fae7faaba5664775cf5
-          path: avesrag-dataset-builder
 
       - uses: actions/setup-python@v5
         with:
@@ -33,16 +23,24 @@ jobs:
       - name: Instalar o Poetry
         run: pipx install poetry==2.3.2
 
-      - name: Instalar as dependências
-        working-directory: avesrag-assistant
+      - name: Instalar as dependências (sem o builder)
         run: poetry install --no-interaction
 
       - name: Lint
-        working-directory: avesrag-assistant
         run: |
           poetry run ruff check src tests
           poetry run ruff format --check src tests
 
-      - name: Testes unitários (sem .env, sem rede, sem MongoDB)
-        working-directory: avesrag-assistant
+      - name: Testes unitários (sem .env, sem rede, sem MongoDB, sem o builder)
         run: poetry run pytest
+
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Construir a imagem
+        run: docker build -t avesrag-assistant:ci .
+
+      - name: A imagem responde sem o builder
+        run: docker run --rm avesrag-assistant:ci avesrag-assistant --help

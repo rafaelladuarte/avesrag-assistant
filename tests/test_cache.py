@@ -1,9 +1,9 @@
 """Cache dos embeddings das consultas: a segunda vez não chama o fornecedor."""
 
 import pytest
-from avesrag_builder.llm.base import Embeddings
 
 from avesrag_assistant.busca.cache import CacheEmbeddings, criar_cache
+from avesrag_assistant.llm.base import Embeddings
 from avesrag_assistant.settings import MissingSettingError, get_settings
 
 

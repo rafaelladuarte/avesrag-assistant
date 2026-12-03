@@ -12,8 +12,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from avesrag_builder.db.collections import SPECIES
 from pymongo.database import Database
+
+from avesrag_assistant.comum.colecoes import SPECIES
 
 CONCLUIDAS = "revisao_fila_concluidas"  # espécies que a curadoria tirou da fila
 COLECAO = "revisao_texto_wikiaves"  # temporária: o texto colado à mão, até a extração

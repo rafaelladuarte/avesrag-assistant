@@ -2,7 +2,7 @@
 
 
 # ---------------------------------------------------------------------------
-# O IP atrás do proxy da Vercel
+# O IP atrás do túnel ou do proxy do container
 # ---------------------------------------------------------------------------
 
 
@@ -12,24 +12,23 @@ class _Pedido:
         self.headers = {k.lower(): v for k, v in cabecalhos.items()}
 
 
-def test_ip_fora_da_vercel_segue_a_regra_do_tunel(monkeypatch):
+def test_ip_atras_do_tunel_local():
     from avesrag_assistant.api.app import _ip
 
-    monkeypatch.delenv("VERCEL", raising=False)
     assert _ip(_Pedido("127.0.0.1", {"x-forwarded-for": "1.2.3.4, 9.9.9.9"})) == "1.2.3.4"
     assert _ip(_Pedido("8.8.8.8", {"x-forwarded-for": "1.2.3.4"})) == "8.8.8.8"
     assert _ip(_Pedido("8.8.8.8", {"x-real-ip": "1.2.3.4"})) == "8.8.8.8"
 
 
-def test_ip_na_vercel_usa_o_cabecalho_dela(monkeypatch):
-    from avesrag_assistant.api.app import _ip
+def test_ip_no_container_so_confia_no_proxy_da_rede_do_docker():
+    from avesrag_assistant.api.app import _ip, redes
 
-    monkeypatch.setenv("VERCEL", "1")
+    docker = redes(["172.16.0.0/12", " "])
     forjado = {"x-forwarded-for": "6.6.6.6"}
-    assert _ip(_Pedido("10.0.0.1", {**forjado, "x-vercel-forwarded-for": "1.2.3.4"})) == "1.2.3.4"
-    assert _ip(_Pedido("10.0.0.1", {**forjado, "x-real-ip": "5.5.5.5"})) == "5.5.5.5"
-    # o X-Forwarded-For sozinho não vale na Vercel
-    assert _ip(_Pedido("10.0.0.1", forjado)) == "10.0.0.1"
+    assert _ip(_Pedido("172.18.0.1", forjado), docker) == "6.6.6.6"  # o túnel, pela rede do Docker
+    assert _ip(_Pedido("10.0.0.1", forjado), docker) == "10.0.0.1"  # fora da rede: ignorado
+    assert _ip(_Pedido("172.18.0.1", forjado)) == "172.18.0.1"  # sem redes confiáveis
+    assert _ip(_Pedido("172.18.0.1", {}), docker) == "172.18.0.1"
 
 
 # ---------------------------------------------------------------------------
@@ -156,7 +155,7 @@ def test_rotulos_novos_sao_sinonimos_do_mesmo_valor(vocab_regras):
     from avesrag_assistant.settings import get_settings
 
     voc = yaml.safe_load(
-        (get_settings().BUILDER_DIR / "config" / "vocabulario.yaml").read_text(encoding="utf-8")
+        (get_settings().compartilhado_dir / "vocabulario.yaml").read_text(encoding="utf-8")
     )
     atributos = voc["atributos"]
     assert "mata fechada" in atributos["ambiente"]["valores"]["mata"]["sinonimos"]

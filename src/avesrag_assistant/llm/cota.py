@@ -19,7 +19,7 @@ from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from avesrag_builder.llm.base import ErroFornecedor, Fornecedor, Pedido, Resposta
+from avesrag_assistant.llm.base import ErroFornecedor, Fornecedor, Pedido, Resposta
 
 GRUPOS = {
     "gpt-5.4": "grande",

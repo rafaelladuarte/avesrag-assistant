@@ -9,7 +9,6 @@ sessão tem a sua trava, então duas mensagens da mesma sessão não correm junt
 from __future__ import annotations
 
 import logging
-import os
 import re
 import secrets
 import threading
@@ -17,6 +16,7 @@ import time
 from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as TempoEsgotado
+from ipaddress import IPv4Network, IPv6Network, ip_address, ip_network
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -57,7 +57,7 @@ from avesrag_assistant.conversa import estado as estados
 from avesrag_assistant.conversa.orquestrador import Orquestrador, Servicos
 from avesrag_assistant.uso import CONTADOR, Contador
 
-if TYPE_CHECKING:  # a curadoria traz o `fuse` do builder; só entra quando está habilitada
+if TYPE_CHECKING:
     from avesrag_assistant.api.curadoria import Curadoria
     from avesrag_assistant.chat.respondedor import RespondedorEspecie
     from avesrag_assistant.retrato.servico import ServicoRetrato
@@ -104,23 +104,28 @@ class CorpoPergunta(BaseModel):
     historico: Any = None  # as perguntas anteriores da pessoa na mesma ficha, sem as respostas
 
 
-# Na Vercel, o proxy dela calcula o IP de quem chama e sobrescreve os cabeçalhos que vêm de fora
-# (documentação "Request headers" da Vercel); `x-vercel-forwarded-for` não é trocado por um proxy
-# na frente, e `x-real-ip` é o IP calculado (plano_ciclo3.md §3.2).
-CABECALHOS_DA_VERCEL = ("x-vercel-forwarded-for", "x-real-ip")
+def redes(cidrs: Sequence[str]) -> tuple[IPv4Network | IPv6Network, ...]:
+    """As redes dos proxies confiáveis (`PROXIES_CONFIAVEIS`, separadas por vírgula)."""
+    return tuple(ip_network(c.strip(), strict=False) for c in cidrs if c.strip())
 
 
-def _ip(request: Request) -> str:
-    """O IP de quem chama. Na Vercel, o que o proxy dela calculou. Atrás do túnel local tudo
-    chega de 127.0.0.1: aí vale o X-Forwarded-For."""
-    host = request.client.host if request.client else "desconhecido"
-    if os.environ.get("VERCEL"):
-        for cabecalho in CABECALHOS_DA_VERCEL:
-            valor = request.headers.get(cabecalho, "").split(",")[0].strip()
-            if valor:
-                return valor
-        return host
+def _de_proxy(host: str, confiaveis: Sequence[IPv4Network | IPv6Network]) -> bool:
     if host in LOOPBACK:
+        return True
+    try:
+        endereco = ip_address(host)
+    except ValueError:
+        return False
+    return any(endereco in rede for rede in confiaveis)
+
+
+def _ip(request: Request, confiaveis: Sequence[IPv4Network | IPv6Network] = ()) -> str:
+    """O IP de quem chama. Atrás do túnel (local) ou do proxy na frente do container, tudo chega
+    do proxy: aí vale o X-Forwarded-For, mas só de um proxy confiável (a própria máquina ou uma
+    rede de `confiaveis`, como a rede do Docker); de qualquer outro, o cabeçalho é ignorado,
+    porque quem chama pode forjá-lo."""
+    host = request.client.host if request.client else "desconhecido"
+    if _de_proxy(host, confiaveis):
         encaminhado = request.headers.get("x-forwarded-for", "")
         if encaminhado.strip():
             return encaminhado.split(",")[0].strip()
@@ -146,6 +151,7 @@ def criar_app(
     chat_especie: RespondedorEspecie | None = None,
     retrato: ServicoRetrato | None = None,
     retratos: RepositorioRetratos | None = None,
+    proxies_confiaveis: Sequence[str] = (),
 ) -> FastAPI:
     """`metricas`: onde gravar a métrica de cada mensagem (DE3); sem ele, só a linha no log.
     `confusoes`: o "Pode ser confundido com" de cada espécie (A5.1); sem ele, a seção some.
@@ -153,8 +159,10 @@ def criar_app(
     `chat_especie`: quem responde as perguntas da página da espécie (A5.7); sem ele, ou sem a
     seção `chat_especie` no api.yaml, o chat some.
     `retrato` e `retratos`: o serviço e as sessões do retrato da ave (plano_retrato.md §3.4);
-    sem eles, as rotas do retrato não existem."""
+    sem eles, as rotas do retrato não existem.
+    `proxies_confiaveis`: redes (CIDR) de onde o X-Forwarded-For vale, além da própria máquina."""
     app = FastAPI(title="AvesRAG", docs_url=None, redoc_url=None, openapi_url=None)
+    confiaveis = redes(proxies_confiaveis)
     textos = config.textos
     lim = config.limites
     padroes_injecao = compilar_padroes(config.guardrails.padroes_injecao)
@@ -196,7 +204,7 @@ def criar_app(
     # -- dependências ----------------------------------------------------------
 
     def limite_ip(request: Request) -> None:
-        if not limitador.permitir_ip(_ip(request)):
+        if not limitador.permitir_ip(_ip(request, confiaveis)):
             raise ErroApi(429, textos.limite_ip)
 
     def pausado() -> bool:
@@ -244,7 +252,7 @@ def criar_app(
         """Barra a mensagem quando as chamadas ao LLM de hoje chegaram ao teto (Q2).
 
         Com o `uso_diario`, o total vem do que já foi gravado no dia: vale entre
-        reinícios (arquivo) e entre instâncias (MongoDB, na Vercel). O uso é gravado no
+        reinícios (arquivo) e entre processos (MongoDB). O uso é gravado no
         fim de cada mensagem, então as que estão em andamento ao mesmo tempo podem
         passar um pouco do teto; o alerta de gasto da OpenAI (P2) é o limite real.
         Sem `uso_diario`, conta pelo contador do processo.
@@ -621,7 +629,7 @@ def criar_app(
         )
 
         def convite_da_busca(request: Request) -> str:
-            if not janela_retrato.permitir_ip(_ip(request)):
+            if not janela_retrato.permitir_ip(_ip(request, confiaveis)):
                 raise ErroApi(429, textos.limite_ip)
             return _convite(request)
 

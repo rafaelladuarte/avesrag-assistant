@@ -12,8 +12,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated, Any, Literal, Protocol
 
-from avesrag_builder.core.vocabulario import VocabularioInvalido, _erros_pydantic, _ler_yaml
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError
+
+from avesrag_assistant.comum.vocabulario import VocabularioInvalido, erros_pydantic, ler_yaml
 
 Grupo = Literal["resposta_curta", "descricao_atipica", "fora", "fronteira"]
 Esperado = Literal["escopo", "fora"]
@@ -76,13 +77,13 @@ def _erros_cruzados(mensagens: list[MensagemEscopo]) -> list[str]:
 def carregar_escopo(path: Path | str) -> list[MensagemEscopo]:
     path = Path(path)
     try:
-        dados = _ler_yaml(path)
+        dados = ler_yaml(path)
     except VocabularioInvalido as e:
         raise EscopoInvalido(path, e.erros) from e
     try:
         arquivo = EscopoArquivo.model_validate(dados)
     except ValidationError as e:
-        raise EscopoInvalido(path, _erros_pydantic(e)) from e
+        raise EscopoInvalido(path, erros_pydantic(e)) from e
     erros = _erros_cruzados(arquivo.mensagens)
     if erros:
         raise EscopoInvalido(path, erros)

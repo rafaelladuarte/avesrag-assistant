@@ -14,19 +14,19 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Annotated, Literal
 
-from avesrag_builder.core.models import SpeciesId
-from avesrag_builder.core.vocabulario import (
-    RegrasBico,
-    Vocabulario,
-    VocabularioInvalido,
-    _erros_pydantic,
-    _ler_yaml,
-)
-from avesrag_builder.db.collections import SPECIES_REGISTRY, SPECIES_RETRIEVAL_DOCS
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError
 from pymongo.database import Database
 
 from avesrag_assistant.busca.modelos import AtributosObservados, Texto, contexto
+from avesrag_assistant.comum.colecoes import SPECIES_REGISTRY, SPECIES_RETRIEVAL_DOCS
+from avesrag_assistant.comum.modelos import SpeciesId
+from avesrag_assistant.comum.vocabulario import (
+    RegrasBico,
+    Vocabulario,
+    VocabularioInvalido,
+    erros_pydantic,
+    ler_yaml,
+)
 
 Origem = Literal["avistamento", "memoria", "foto", "llm"]
 Uso = Literal["calibracao", "teste"]
@@ -83,13 +83,13 @@ def carregar_casos(
 ) -> list[Caso]:
     path = Path(path)
     try:
-        dados = _ler_yaml(path)
+        dados = ler_yaml(path)
     except VocabularioInvalido as e:
         raise CasosInvalidos(path, e.erros) from e
     try:
         arquivo = CasosArquivo.model_validate(dados, context=contexto(vocabulario, regras_bico))
     except ValidationError as e:
-        raise CasosInvalidos(path, _erros_pydantic(e)) from e
+        raise CasosInvalidos(path, erros_pydantic(e)) from e
     if erros := _erros_cruzados(arquivo.casos):
         raise CasosInvalidos(path, erros)
     return arquivo.casos

@@ -8,7 +8,7 @@ diferença é aproximada (como a do `uso.CONTADOR`).
 
 **Nada do texto da pessoa** entra na métrica: só o id da sessão, o convite (o mesmo dado que a
 collection `conversations` já guarda), a etapa da conversa e os números. A linha vai para o log
-(`avesrag.metricas`, uma linha JSON; na Vercel, os logs da função) e, com um gravador, para a
+(`avesrag.metricas`, uma linha JSON; no container, `docker compose logs`) e, com um gravador, para a
 collection `metricas`, que o MongoDB apaga em 30 dias (TTL). O relatório `beta` lê dali.
 """
 

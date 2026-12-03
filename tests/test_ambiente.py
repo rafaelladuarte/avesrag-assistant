@@ -11,20 +11,18 @@ from avesrag_assistant.settings import Settings
 
 
 def _settings(monkeypatch, **env):
-    for k in ("VERCEL", "ARMAZENAMENTO", "CURADORIA_HABILITADA", "CONVITES_JSON"):
+    for k in ("ARMAZENAMENTO", "CURADORIA_HABILITADA", "CONVITES_JSON", "PROXIES_CONFIAVEIS"):
         monkeypatch.delenv(k, raising=False)
     for k, v in env.items():
         monkeypatch.setenv(k, v)
     return Settings(_env_file=None)
 
 
-def test_armazenamento_padrao_local_e_vercel(monkeypatch):
+def test_armazenamento_e_curadoria_pelo_ambiente(monkeypatch):
     s = _settings(monkeypatch)
     assert (s.armazenamento, s.curadoria_habilitada) == ("arquivo", True)
-    s = _settings(monkeypatch, VERCEL="1")
+    s = _settings(monkeypatch, ARMAZENAMENTO="mongo", CURADORIA_HABILITADA="false")
     assert (s.armazenamento, s.curadoria_habilitada) == ("mongo", False)
-    s = _settings(monkeypatch, VERCEL="1", ARMAZENAMENTO="arquivo", CURADORIA_HABILITADA="true")
-    assert (s.armazenamento, s.curadoria_habilitada) == ("arquivo", True)
 
 
 def test_convites_do_ambiente_so_leitura(monkeypatch, tmp_path):

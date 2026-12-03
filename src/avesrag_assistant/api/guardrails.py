@@ -16,8 +16,9 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 from typing import Any, Protocol
 
-from avesrag_builder.db.collections import SPECIES
 from pymongo.database import Database
+
+from avesrag_assistant.comum.colecoes import SPECIES
 
 log = logging.getLogger(__name__)
 

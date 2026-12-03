@@ -1,0 +1,20 @@
+# Só entram na imagem: pyproject.toml, poetry.lock, README.md, src/ e config/ (ver o Dockerfile).
+.git
+.github
+.env
+*.env
+.venv
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.ruff_cache
+avaliacao
+reports
+scripts
+tests
+docs
+# Convites (hash dos tokens): montados pelo docker-compose.yml, nunca dentro da imagem.
+config/convites.json
+# Experimentos de avaliação: fora da produção.
+config/experimentos
+config/prompts/experimentos

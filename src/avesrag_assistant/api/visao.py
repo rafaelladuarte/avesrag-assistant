@@ -11,10 +11,9 @@ import re
 from collections.abc import Mapping
 from typing import Any
 
-from avesrag_builder.core.vocabulario import RegrasBico, Vocabulario
-
 from avesrag_assistant.api.exibicao import exibir
 from avesrag_assistant.api.guardrails import conferir_visao
+from avesrag_assistant.comum.vocabulario import RegrasBico, Vocabulario
 from avesrag_assistant.conversa.estado import EstadoConversa
 from avesrag_assistant.conversa.orquestrador import PEDIR_ESCOLHA, ROTULOS
 

@@ -1,19 +1,19 @@
-"""A dependência do builder por caminho: os YAML dele carregam pelo `BUILDER_DIR`."""
+"""O vocabulário e as regras de bico carregam das cópias em `config/compartilhado/`."""
 
 from avesrag_assistant import vocabulario
 from avesrag_assistant.busca.pontuacao import carregar_ranking
 from avesrag_assistant.settings import ROOT_DIR, get_settings
 
 
-def test_carrega_vocabulario_e_regras_bico_do_builder():
+def test_carrega_vocabulario_regras_bico_e_silhueta_das_copias():
     voc, regras = vocabulario.carregar()
-    assert voc is not None
-    assert regras is not None
+    assert voc.valores("cores") and regras is not None
+    assert vocabulario.carregar_silhueta() is not None
 
 
-def test_usa_o_builder_dir_do_assistant(monkeypatch, tmp_path):
-    monkeypatch.setenv("BUILDER_DIR", str(tmp_path))
-    assert get_settings().builder_config_dir == tmp_path / "config"
+def test_as_copias_ficam_no_config_do_assistant(monkeypatch, tmp_path):
+    monkeypatch.setenv("CONFIG_DIR", str(tmp_path))
+    assert get_settings().compartilhado_dir == tmp_path / "compartilhado"
 
 
 def test_ranking_do_assistant_e_valido():

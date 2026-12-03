@@ -4,9 +4,9 @@ import json
 
 import pytest
 import yaml
-from avesrag_builder.llm.base import Pedido, Resposta
 from pydantic import ValidationError
 
+from avesrag_assistant.llm.base import Pedido, Resposta
 from avesrag_assistant.llm.cache import CacheLLM, ErroLLM
 from avesrag_assistant.llm.contratos import contrato, schema_do_contrato
 from avesrag_assistant.llm.extrator import Extrator, estado_para_prompt

@@ -30,11 +30,12 @@ A busca usa o `$vectorSearch` do MongoDB e reordena as candidatas pelos atributo
 ## Requisitos
 
 - Python 3.13 e [Poetry](https://python-poetry.org/) 2.
-- O [avesrag-dataset-builder](https://github.com/rafaelladuarte/avesrag-dataset-builder) clonado **ao lado** deste repositório, com o MongoDB de pé e a base do piloto montada (veja o README dele). O assistant usa o vocabulário e as regras de bico do builder e consulta o mesmo banco.
+- O banco montado pelo [avesrag-dataset-builder](https://github.com/rafaelladuarte/avesrag-dataset-builder): o MongoDB dele de pé com a base do piloto (veja o README dele), ou o Atlas com a base publicada. O assistant só lê esse banco (e, na curadoria, grava as correções).
+- O builder **não** é dependência para rodar: o que o assistant usa dele (modelos da ficha, vocabulário, nomes das collections e dos índices, a interface do LLM, a validação das correções) está replicado em `src/avesrag_assistant/comum/`, e os arquivos de configuração dele em `config/compartilhado/`. Ele só é preciso, clonado ao lado, para as ferramentas de desenvolvimento: o `revisar-fichas`, os scripts de análise e o teste que confere as cópias (`poetry install --with builder`).
 
 ```
 pasta/
-├── avesrag-dataset-builder/
+├── avesrag-dataset-builder/   # só para desenvolvimento
 └── avesrag-assistant/
 ```
 
@@ -44,9 +45,23 @@ pasta/
 
 ```bash
 cd avesrag-assistant
-poetry install
-cp .env.example .env    # preencha OPENAI_API_KEY e a MONGODB_URI do builder
+poetry install                  # o que roda: API, conversa, busca, avaliação
+poetry install --with builder   # + as ferramentas de desenvolvimento (builder na pasta ao lado)
+cp .env.example .env            # preencha OPENAI_API_KEY e a MONGODB_URI do builder
 ```
+
+## Container
+
+A API e a página do beta rodam num container simples (`Dockerfile`, `docker-compose.yml`), sem o builder:
+
+```bash
+poetry run avesrag-assistant convite criar <nome>   # gera o config/convites.json (montado só para leitura)
+docker compose up -d --build                        # http://127.0.0.1:8000/ (PORTA=8001 para outra porta)
+docker compose logs -f api
+docker compose down
+```
+
+O `docker-compose.yml` lê a `OPENAI_API_KEY` do `.env` e chega ao MongoDB do builder pela porta publicada na máquina (`MONGODB_URI_CONTAINER`, padrão `mongodb://host.docker.internal:27018/?directConnection=true`; para o Atlas, a URI `mongodb+srv://`). No container, caches, limites, uso e pausa ficam no MongoDB (`ARMAZENAMENTO=mongo`), a curadoria vem desligada (`CURADORIA_HABILITADA`) e o chat da espécie fica de fora (`so_local` no `config/api.yaml`). A porta só aceita conexões desta máquina: o acesso de fora continua pelo túnel com HTTPS, e o IP de quem chama vem do `X-Forwarded-For` só quando a conexão chega da rede do Docker (`PROXIES_CONFIAVEIS`).
 
 ## Comandos
 
@@ -111,13 +126,16 @@ Esses casos foram usados para ajustar o ranking e as perguntas, então os númer
 | `config/prompts/` | prompts do chat: `c01_extrator`, `c02_pergunta`, `c04_candidatas` |
 | `avaliacao/casos.yaml` | conjunto de avaliação: as descrições, a espécie esperada, os atributos anotados (o gabarito do extrator), a origem e o uso (`calibracao` ou `teste`) |
 | `avaliacao/especies_sessoes.csv` | as 20 aves e fotos das sessões moderadas, fora da calibração |
-| `.env` | `OPENAI_API_KEY`, `MONGODB_URI`, `MONGODB_DATABASE`, `EMBEDDING_MODEL`, `LLM_MODEL` e, se o builder não estiver na pasta irmã, `BUILDER_DIR` |
+| `config/compartilhado/` | cópias do `config/` do builder (vocabulário, regras de bico, silhueta e mídia, faixas do mapa); `poetry run python scripts/sincronizar_builder.py` as refaz depois de uma mudança no builder |
+| `.env` | `OPENAI_API_KEY`, `MONGODB_URI`, `MONGODB_DATABASE`, `EMBEDDING_MODEL`, `LLM_MODEL`; opcionais `ARMAZENAMENTO`, `CURADORIA_HABILITADA`, `PROXIES_CONFIAVEIS` e, para as ferramentas de desenvolvimento, `BUILDER_DIR` |
 
 ## Desenvolvimento
 
 ```bash
 poetry run pytest                    # unitários: sem .env, sem rede, sem MongoDB
+                                     # (com --with builder, também confere as cópias do builder)
 poetry run pytest -m integration     # precisa do MongoDB do builder de pé
+poetry run python scripts/sincronizar_builder.py [--conferir]   # recopia o config/ do builder
 poetry run ruff check src tests && poetry run ruff format --check src tests
 poetry run pre-commit install
 ```

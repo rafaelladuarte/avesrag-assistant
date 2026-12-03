@@ -4,7 +4,6 @@ import random
 
 import pytest
 import yaml
-from avesrag_builder.core.models import Atributos, CorPorParte
 
 from avesrag_assistant.avaliacao.simulacao import (
     Simulado,
@@ -15,6 +14,7 @@ from avesrag_assistant.avaliacao.simulacao import (
     tabela,
     valor_conflitante,
 )
+from avesrag_assistant.comum.modelos import Atributos, CorPorParte
 from avesrag_assistant.conversa.config import ConversaInvalida, carregar_conversa
 from avesrag_assistant.conversa.perguntas import (
     Pergunta,

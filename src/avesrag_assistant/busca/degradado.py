@@ -12,14 +12,13 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Any
 
-from avesrag_builder.core.vocabulario import RegrasBico
-from avesrag_builder.db.collections import SPECIES_RETRIEVAL_DOCS
-from avesrag_builder.docs.indices import INDICE_TEXTO
 from pymongo.database import Database
 
 from avesrag_assistant.busca.modelos import AtributosObservados, Candidata, Consulta
 from avesrag_assistant.busca.pontuacao import Ranking
 from avesrag_assistant.busca.retriever import FILTRO_ATIVOS, TOP, agregar, montar_candidatas
+from avesrag_assistant.comum.colecoes import INDICE_TEXTO, SPECIES_RETRIEVAL_DOCS
+from avesrag_assistant.comum.vocabulario import RegrasBico
 
 CAMPOS_TEXTO = ("texto", "nomes")
 

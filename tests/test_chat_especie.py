@@ -4,7 +4,6 @@ rota da API, sem rede, sem Mongo e com o LLM falso."""
 import json
 
 import pytest
-from avesrag_builder.llm.base import Resposta
 
 from avesrag_assistant.api.guardrails import SaidaInvalida, conferir_resposta_especie
 from avesrag_assistant.chat.contexto import (
@@ -27,6 +26,7 @@ from avesrag_assistant.chat.respondedor import (
     RespostaEspecie,
     TextosChat,
 )
+from avesrag_assistant.llm.base import Resposta
 from avesrag_assistant.llm.cache import CacheLLM
 from avesrag_assistant.llm.contratos import C05Especie
 from avesrag_assistant.llm.prompts import carregar_prompt

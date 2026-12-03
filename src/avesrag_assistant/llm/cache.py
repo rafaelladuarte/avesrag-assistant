@@ -18,9 +18,8 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import TypeVar
 
-from avesrag_builder.llm.base import Fornecedor, Pedido
-
 from avesrag_assistant.armazem import Armazem, ArmazemArquivo
+from avesrag_assistant.llm.base import Fornecedor, Pedido
 from avesrag_assistant.uso import CONTADOR
 
 ARQUIVO_PADRAO = "cache_llm.json"

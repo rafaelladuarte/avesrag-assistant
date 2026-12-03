@@ -2,7 +2,6 @@
 
 import pytest
 import yaml
-from avesrag_builder.core.models import Atributos
 
 from avesrag_assistant.busca.pontuacao import (
     Entrada,
@@ -14,6 +13,7 @@ from avesrag_assistant.busca.pontuacao import (
     pontuar,
     reordenar,
 )
+from avesrag_assistant.comum.modelos import Atributos
 from avesrag_assistant.settings import ROOT_DIR
 
 PESOS = {
