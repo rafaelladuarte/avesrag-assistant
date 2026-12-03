@@ -30,6 +30,7 @@ MODULOS_DO_BUILDER = (
     "core/__init__",
     "core/logging",
     "core/models",
+    "core/regras_silhueta",
     "core/settings",
     "core/texto",
     "core/vocabulario",
@@ -153,7 +154,7 @@ def preparar(saida: Path) -> list[str]:
         shutil.copy2(origem, destino)
     _copiar(RAIZ / "config", saida / "config")
     # só os dados que o assistant lê (o ocorrencia.yaml dá a legenda do mapa da ficha)
-    for nome in ("vocabulario.yaml", "regras_bico.yaml", "ocorrencia.yaml"):
+    for nome in ("vocabulario.yaml", "regras_bico.yaml", "regras_silhueta.yaml", "ocorrencia.yaml"):
         destino = saida / "builder" / "config"
         destino.mkdir(parents=True, exist_ok=True)
         shutil.copy2(BUILDER / "config" / nome, destino / nome)

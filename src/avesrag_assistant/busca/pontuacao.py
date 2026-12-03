@@ -45,11 +45,14 @@ from pydantic import (
 
 from avesrag_assistant.busca.modelos import (
     ATRIBUTOS_LISTA,
+    ATRIBUTOS_RETRATO,
     DIMENSOES_BICO,
+    DIMENSOES_FORMA,
     AtributosObservados,
     Bico,
     CorPorParte,
     DetalheAtributo,
+    Forma,
 )
 
 # Valor de um item: None = sem_dado; 0 = conflita; > 0 = bate.
@@ -98,8 +101,9 @@ class ConfigVetor(_Base):
         return self
 
 
-# O índice de busca não filtra as dimensões do bico (só tem o `bico_tipo`).
-FORA_DO_HIBRIDO = ("bico",)
+# O índice de busca não filtra as dimensões do bico (só tem o `bico_tipo`) nem os atributos
+# do retrato (a silhueta e a forma ficam fora dos `filtros` dos documentos).
+FORA_DO_HIBRIDO = ("bico", *ATRIBUTOS_RETRATO)
 
 
 class NivelHibrido(_Base):
@@ -193,11 +197,13 @@ class Ranking(_Base):
     @field_validator("pesos")
     @classmethod
     def _um_peso_por_atributo(cls, v: dict[str, float]) -> dict[str, float]:
-        esperados = set(AtributosObservados.model_fields)
+        # Os atributos do retrato são opcionais: sem peso, não pontuam (a produção não os usa).
+        conhecidos = set(AtributosObservados.model_fields)
+        esperados = conhecidos - set(ATRIBUTOS_RETRATO)
         erros = []
         if faltando := sorted(esperados - set(v)):
             erros.append(f"faltam pesos para {faltando}")
-        if sobrando := sorted(set(v) - esperados):
+        if sobrando := sorted(set(v) - conhecidos):
             erros.append(f"atributos desconhecidos: {sobrando}")
         if erros:
             raise ValueError("; ".join(erros))
@@ -285,6 +291,21 @@ def _itens_bico(informado: Bico, ficha: Atributos, regras_bico: RegrasBico) -> l
     return itens
 
 
+def _itens_forma(informado: Forma, ficha: Atributos) -> list[Item]:
+    """Proporção vista contra a medida da ficha (que traz as duas classes perto de um corte)."""
+    itens: list[Item] = []
+    for dim in DIMENSOES_FORMA:
+        valor = getattr(informado, dim)
+        if valor is None:
+            continue
+        aceitos = getattr(ficha.forma, dim) if ficha.forma is not None else None
+        if not aceitos:
+            itens.append((f"{dim}:{valor}", None))
+        else:
+            itens.append((f"{dim}:{valor}", 1.0 if valor in aceitos else CONFLITO))
+    return itens
+
+
 def cores_da_ficha(ficha: Atributos, inclui_partes: bool) -> list[str] | None:
     """As cores com que `cores` é comparado: `ficha.cores` e, com `inclui_partes`, as cores
     de `ficha.cores_por_parte` (sem repetir, na ordem). None quando a ficha não tem nenhuma."""
@@ -312,6 +333,10 @@ def _itens(
         return _itens_cores_por_parte(valor, ficha)
     if nome == "bico":
         return _itens_bico(valor, ficha, regras_bico)
+    if nome == "silhueta":
+        return _itens_tamanho(valor, ficha.silhueta)  # basta haver interseção, como no tamanho
+    if nome == "forma":
+        return _itens_forma(valor, ficha)
     raise KeyError(f"atributo sem regra de pontuação: {nome!r}")
 
 
@@ -341,7 +366,8 @@ def pontuar(
     ranking: Ranking,
     regras_bico: RegrasBico,
 ) -> list[DetalheAtributo]:
-    """Um detalhe por atributo informado, na ordem dos campos."""
+    """Um detalhe por atributo informado, na ordem dos campos (o do retrato sem peso no
+    ranking fica de fora)."""
     return [
         _agregar(
             nome,
@@ -350,6 +376,7 @@ def pontuar(
             ranking.penalidade_conflito,
         )
         for nome in atributos.informados()
+        if nome in ranking.pesos
     ]
 
 

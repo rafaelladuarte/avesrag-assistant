@@ -37,6 +37,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 
 from avesrag_builder.core.models import Atributos
+from avesrag_builder.core.regras_silhueta import RegrasSilhueta
 from avesrag_builder.core.vocabulario import RegrasBico, Vocabulario
 from pymongo.database import Database
 
@@ -75,8 +76,19 @@ class Simulado:
     passos: list[Passo] = field(default_factory=list)
 
 
-def _universo(pergunta: Pergunta, vocabulario: Vocabulario, regras_bico: RegrasBico) -> list[str]:
-    """Os valores possíveis da resposta, na ordem do vocabulário."""
+def _universo(
+    pergunta: Pergunta,
+    vocabulario: Vocabulario,
+    regras_bico: RegrasBico,
+    silhueta: RegrasSilhueta | None = None,
+) -> list[str]:
+    """Os valores possíveis da resposta, na ordem do vocabulário (ou das regras do retrato)."""
+    if pergunta.atributo in ("silhueta", "forma"):
+        if silhueta is None:
+            raise ValueError("a silhueta e a forma precisam das regras de silhueta")
+        if pergunta.atributo == "silhueta":
+            return silhueta.valores()
+        return list(getattr(silhueta.arquivo.medidas, pergunta.parte).valores)
     if pergunta.atributo == "cores_por_parte":
         return vocabulario.valores("cores")
     if pergunta.atributo == "bico":
@@ -84,7 +96,7 @@ def _universo(pergunta: Pergunta, vocabulario: Vocabulario, regras_bico: RegrasB
     return vocabulario.valores(pergunta.atributo)
 
 
-ORDENADOS = ("tamanho", "bico")  # a faixa ao lado é o erro mais provável
+ORDENADOS = ("tamanho", "bico", "forma")  # a faixa ao lado é o erro mais provável
 
 
 def valor_conflitante(
@@ -94,9 +106,10 @@ def valor_conflitante(
     regras_bico: RegrasBico,
     config: ConfigSimulacao,
     rng: random.Random,
+    silhueta: RegrasSilhueta | None = None,
 ) -> str | None:
     """Um valor que conflita com a ficha, parecido com um erro de verdade; None se não há."""
-    universo = _universo(pergunta, vocabulario, regras_bico)
+    universo = _universo(pergunta, vocabulario, regras_bico, silhueta)
     fora = [v for v in universo if v not in da_ficha]
     if not fora:
         return None
@@ -122,7 +135,11 @@ PARTES_LEGIVEIS = {
     "bico": "bico",
     "pernas": "pernas",
 }
-ATRIBUTOS_LEGIVEIS = {"onde_estava": "onde estava", "o_que_fazia": "o que fazia"}
+ATRIBUTOS_LEGIVEIS = {
+    "onde_estava": "onde estava",
+    "o_que_fazia": "o que fazia",
+    "silhueta": "parecia um(a)",
+}
 
 
 def _legivel(valor: str) -> str:
@@ -139,6 +156,8 @@ def frase_da_resposta(passo: Passo) -> str | None:
         return f"{PARTES_LEGIVEIS.get(detalhe, _legivel(detalhe))}: {valores}"
     if atributo == "bico":
         return f"bico: {valores}"
+    if atributo == "forma":
+        return f"{PARTES_LEGIVEIS.get(detalhe, _legivel(detalhe))}: {valores}"
     return f"{ATRIBUTOS_LEGIVEIS.get(atributo, _legivel(atributo))}: {valores}"
 
 
@@ -162,8 +181,11 @@ def responder(
     ruido: float = 0.0,
     calibrado: bool = False,
     vocabulario: Vocabulario | None = None,
+    silhueta: RegrasSilhueta | None = None,
 ) -> tuple[list[str], Ruido]:
-    """A resposta (vazia = "não sei") e o ruído que houve ("" se nenhum)."""
+    """A resposta (vazia = "não sei") e o ruído que houve ("" se nenhum).
+
+    `silhueta`: as regras do retrato, para o ruído da silhueta e da forma."""
     valores = valores_da_ficha(pergunta, ficha, regras_bico)
     if not valores:
         return [], ""  # a ficha não tem o dado
@@ -173,7 +195,9 @@ def responder(
         sorteio = rng.random()
         taxa = config.taxa_conflito(pergunta.atributo)
         if sorteio < taxa:
-            errado = valor_conflitante(pergunta, valores, vocabulario, regras_bico, config, rng)
+            errado = valor_conflitante(
+                pergunta, valores, vocabulario, regras_bico, config, rng, silhueta
+            )
             if errado is not None:
                 return [errado], "conflito"
         elif sorteio < taxa + config.nao_sei:

@@ -22,9 +22,15 @@ from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 
 from avesrag_builder.core.models import Atributos
+from avesrag_builder.core.regras_silhueta import RegrasSilhueta
 from avesrag_builder.core.vocabulario import RegrasBico, Vocabulario
 
-from avesrag_assistant.busca.modelos import DIMENSOES_BICO, AtributosObservados, validar_atributos
+from avesrag_assistant.busca.modelos import (
+    DIMENSOES_BICO,
+    DIMENSOES_FORMA,
+    AtributosObservados,
+    validar_atributos,
+)
 from avesrag_assistant.busca.pontuacao import aceitos_do_bico
 from avesrag_assistant.conversa.config import ConfigPerguntas
 
@@ -32,7 +38,7 @@ from avesrag_assistant.conversa.config import ConfigPerguntas
 @dataclass(frozen=True)
 class Pergunta:
     atributo: str
-    parte: str | None = None  # a parte do corpo (cores_por_parte) ou a dimensão (bico)
+    parte: str | None = None  # a parte do corpo (cores_por_parte) ou a dimensão (bico, forma)
 
     @property
     def chave(self) -> str:
@@ -61,6 +67,13 @@ def opcoes(
                 for dim in DIMENSOES_BICO
                 if bico is None or getattr(bico, dim) is None
             ]
+        elif nome == "forma":
+            forma = atributos.forma
+            candidatas = [
+                Pergunta(nome, dim)
+                for dim in DIMENSOES_FORMA
+                if forma is None or getattr(forma, dim) is None
+            ]
         else:
             candidatas = [Pergunta(nome)] if getattr(atributos, nome) is None else []
         yield from (p for p in candidatas if p.chave not in feitas)
@@ -72,6 +85,8 @@ def valores_da_ficha(pergunta: Pergunta, ficha: Atributos, regras_bico: RegrasBi
         valores = [c.cor for c in ficha.cores_por_parte or [] if c.parte == pergunta.parte]
     elif pergunta.atributo == "bico":
         valores = aceitos_do_bico(ficha, regras_bico, pergunta.parte) or []
+    elif pergunta.atributo == "forma":
+        valores = list(getattr(ficha.forma, pergunta.parte) or []) if ficha.forma else []
     else:
         valores = list(getattr(ficha, pergunta.atributo) or [])
     return list(dict.fromkeys(valores))
@@ -140,8 +155,11 @@ def aplicar_resposta(
     valores: Sequence[str],
     vocabulario: Vocabulario,
     regras_bico: RegrasBico,
+    silhueta: RegrasSilhueta | None = None,
 ) -> AtributosObservados:
-    """Os atributos com a resposta somada; no bico, vale o primeiro valor."""
+    """Os atributos com a resposta somada; no bico e na forma, vale o primeiro valor.
+
+    `silhueta`: as regras do retrato, para validar a silhueta e a forma."""
     if not valores:
         return atributos
     dados = atributos.model_dump(exclude_none=True)
@@ -149,8 +167,8 @@ def aplicar_resposta(
     if nome == "cores_por_parte":
         novos = [{"parte": pergunta.parte, "cor": v} for v in valores]
         dados[nome] = [*dados.get(nome, []), *novos]
-    elif nome == "bico":
+    elif nome in ("bico", "forma"):
         dados[nome] = {**dados.get(nome, {}), pergunta.parte: valores[0]}
     else:
         dados[nome] = [*dados.get(nome, []), *valores]
-    return validar_atributos(dados, vocabulario, regras_bico)
+    return validar_atributos(dados, vocabulario, regras_bico, silhueta)

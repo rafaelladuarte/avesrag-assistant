@@ -16,6 +16,7 @@ from __future__ import annotations
 from typing import Annotated, Any, Literal, Self
 
 from avesrag_builder.core.models import Dominio, SpeciesId
+from avesrag_builder.core.regras_silhueta import RegrasSilhueta
 from avesrag_builder.core.vocabulario import RegrasBico, Vocabulario
 from pydantic import (
     BaseModel,
@@ -45,14 +46,24 @@ ATRIBUTOS_LISTA = (
 # Atributos do vocabulário que a pessoa não informa: o bico vem em dimensões
 # visuais, e a IUCN não é observável.
 ATRIBUTOS_NAO_OBSERVADOS = ("bico_tipo", "iucn")
+# Atributos do retrato (plano_retrato.md §3.1 e §3.1b), fora do vocabulário: os valores vêm do
+# `regras_silhueta.yaml`, que entra no `context` só por quem usa o retrato. O `c01` não os vê.
+ATRIBUTOS_RETRATO = ("silhueta", "forma")
+CHAVE_REGRAS_SILHUETA = "regras_silhueta"
+DIMENSOES_FORMA = ("cauda",)
 DIMENSOES_BICO = ("comprimento", "espessura", "curvatura")
 
 Texto = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 Resultado = Literal["bate", "conflita", "sem_dado"]
 
 
-def contexto(vocabulario: Vocabulario, regras_bico: RegrasBico) -> dict[str, Any]:
-    return {CHAVE_VOCABULARIO: vocabulario, CHAVE_REGRAS_BICO: regras_bico}
+def contexto(
+    vocabulario: Vocabulario, regras_bico: RegrasBico, silhueta: RegrasSilhueta | None = None
+) -> dict[str, Any]:
+    ctx: dict[str, Any] = {CHAVE_VOCABULARIO: vocabulario, CHAVE_REGRAS_BICO: regras_bico}
+    if silhueta is not None:
+        ctx[CHAVE_REGRAS_SILHUETA] = silhueta
+    return ctx
 
 
 def _sem_repetidos(valores: list[Any] | None) -> list[Any] | None:
@@ -94,6 +105,15 @@ class Bico(Modelo):
         return all(getattr(self, d) is None for d in (*DIMENSOES_BICO, "extra"))
 
 
+class Forma(Modelo):
+    """Proporções vistas no retrato; valores de `medidas` do `regras_silhueta.yaml`."""
+
+    cauda: Texto | None = None
+
+    def vazio(self) -> bool:
+        return all(getattr(self, d) is None for d in DIMENSOES_FORMA)
+
+
 class AtributosObservados(Modelo):
     """O que a pessoa viu, no vocabulário da canônica."""
 
@@ -108,8 +128,10 @@ class AtributosObservados(Modelo):
     o_que_fazia: list[Texto] | None = None
     grupo: list[Texto] | None = None
     atividade: list[Texto] | None = None
+    silhueta: list[Texto] | None = None  # do retrato
+    forma: Forma | None = None  # do retrato
 
-    @field_validator(*ATRIBUTOS_LISTA, "cores_por_parte")
+    @field_validator(*ATRIBUTOS_LISTA, "cores_por_parte", "silhueta")
     @classmethod
     def _listas(cls, v: list[Any] | None) -> list[Any] | None:
         return _sem_repetidos(v)
@@ -117,6 +139,11 @@ class AtributosObservados(Modelo):
     @field_validator("bico")
     @classmethod
     def _bico_vazio(cls, v: Bico | None) -> Bico | None:
+        return None if v is None or v.vazio() else v
+
+    @field_validator("forma")
+    @classmethod
+    def _forma_vazia(cls, v: Forma | None) -> Forma | None:
         return None if v is None or v.vazio() else v
 
     @model_validator(mode="after")
@@ -150,9 +177,27 @@ class AtributosObservados(Modelo):
             for i, valor in enumerate(self.bico.extra or []):
                 if valor not in dimensoes["extra"]:
                     erros.append(f"bico.extra[{i}]: {valor!r} não está em {dimensoes['extra']}")
+        erros += self._erros_do_retrato(ctx.get(CHAVE_REGRAS_SILHUETA))
         if erros:
             raise ValueError("; ".join(erros))
         return self
+
+    def _erros_do_retrato(self, regras: RegrasSilhueta | None) -> list[str]:
+        if self.silhueta is None and self.forma is None:
+            return []
+        if regras is None:
+            return ["silhueta e forma precisam das regras de silhueta no contexto"]
+        erros = []
+        aceitas = set(regras.valores())
+        for i, valor in enumerate(self.silhueta or []):
+            if valor not in aceitas:
+                erros.append(f"silhueta[{i}]: {valor!r} não está no regras_silhueta.yaml")
+        for dim in DIMENSOES_FORMA:
+            valor = getattr(self.forma, dim) if self.forma else None
+            aceitos = getattr(regras.arquivo.medidas, dim).valores
+            if valor is not None and valor not in aceitos:
+                erros.append(f"forma.{dim}: {valor!r} não está em {aceitos}")
+        return erros
 
     def informados(self) -> list[str]:
         """Nomes dos atributos preenchidos, na ordem dos campos."""
@@ -170,9 +215,14 @@ class Consulta(Modelo):
 
 
 def validar_atributos(
-    dados: dict[str, Any], vocabulario: Vocabulario, regras_bico: RegrasBico
+    dados: dict[str, Any],
+    vocabulario: Vocabulario,
+    regras_bico: RegrasBico,
+    silhueta: RegrasSilhueta | None = None,
 ) -> AtributosObservados:
-    return AtributosObservados.model_validate(dados, context=contexto(vocabulario, regras_bico))
+    return AtributosObservados.model_validate(
+        dados, context=contexto(vocabulario, regras_bico, silhueta)
+    )
 
 
 def validar_consulta(

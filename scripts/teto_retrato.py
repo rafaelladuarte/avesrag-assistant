@@ -18,7 +18,13 @@ Cenários, nos mesmos casos (o top 3 de cada um, média de 3 sementes, IC 95% po
 É um teto otimista: a pessoa "vê" a ficha, então o retrato nunca contradiz a ficha além do
 ruído medido. Se nem o teto passar bem da conversa de hoje, o problema está nas fichas.
 
+Fase A do plano_retrato.md (§3.2): `--conversa config/experimentos/conversa_retrato.yaml` põe a
+silhueta e a cauda medida entre os itens do retrato, e `--ranking` escolhe os pesos e a collection
+das fichas (`config/experimentos/ranking_retrato_*.yaml`). A pessoa simulada responde sempre pela
+`species`. `--cenarios so_retrato,so_retrato_metade` pula os cenários com texto.
+
 Uso: poetry run python scripts/teto_retrato.py [--uso teste] [--tsv reports/retrato/teto.tsv]
+         [--conversa <yaml>] [--ranking <yaml>] [--cenarios a,b]
 Custo: só os embeddings das frases do `so_retrato` que ainda não estão no cache (frações de
 centavo); o c01 e o c04 saem do cache das medições do ciclo 1.
 """
@@ -57,30 +63,51 @@ SEMENTES = (0, 1, 2)
 CENARIOS = ("texto+retrato", "texto+retrato_metade", "so_retrato", "so_retrato_metade")
 
 
-def preencher(atributos, ficha, conversa, voc, regras, rng, chance):
+def preencher(atributos, ficha, conversa, voc, regras, rng, chance, silhueta=None):
     """O retrato: todas as perguntas possíveis, cada uma respondida com a `chance`."""
     passos = []
     for pergunta in list(opcoes(conversa.perguntas, atributos)):
         if rng.random() >= chance:
             continue
         resposta, tipo = responder(
-            pergunta, ficha, regras, conversa.simulacao, rng, calibrado=True, vocabulario=voc
+            pergunta,
+            ficha,
+            regras,
+            conversa.simulacao,
+            rng,
+            calibrado=True,
+            vocabulario=voc,
+            silhueta=silhueta,
         )
         passos.append(Passo(pergunta.chave, 0.0, resposta, tipo))
-        atributos = aplicar_resposta(atributos, pergunta, resposta, voc, regras)
+        atributos = aplicar_resposta(atributos, pergunta, resposta, voc, regras, silhueta)
     return atributos, passos
+
+
+def _frase(passo, silhueta):
+    """A frase do passo, com o rótulo em português da silhueta ("garça ou socó")."""
+    if passo.pergunta == "silhueta" and passo.resposta:
+        return "parecia um(a): " + ", ".join(silhueta.rotulo(v) for v in passo.resposta)
+    return frase_da_resposta(passo)
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--uso", default="teste")
     ap.add_argument("--tsv", type=Path, default=Path("reports/retrato/teto.tsv"))
+    ap.add_argument("--conversa", type=Path, default=None)
+    ap.add_argument("--ranking", type=Path, default=None)
+    ap.add_argument("--cenarios", default=",".join(CENARIOS))
     args = ap.parse_args()
+    cenarios = [c for c in args.cenarios.split(",") if c]
+    if desconhecidos := set(cenarios) - set(CENARIOS):
+        ap.error(f"cenários desconhecidos: {sorted(desconhecidos)}")
 
     settings = get_settings()
     voc, regras = vocabulario.carregar()
-    ranking = carregar_ranking(_caminho_ranking(settings, None))
-    conversa = carregar_conversa(settings.CONFIG_DIR / "conversa.yaml", voc)
+    silhueta = vocabulario.carregar_silhueta()
+    ranking = carregar_ranking(_caminho_ranking(settings, args.ranking))
+    conversa = carregar_conversa(args.conversa or settings.CONFIG_DIR / "conversa.yaml", voc)
     casos = [
         c
         for c in carregar_casos(settings.AVALIACAO_DIR / "casos.yaml", voc, regras)
@@ -89,14 +116,17 @@ def main() -> None:
     db = get_db()
     inalcancaveis = conferir_no_banco(db, casos).inalcancaveis
     casos = [c for c in casos if c.esperada not in inalcancaveis]
-    casos_ext, recusados = _com_extrator(settings, voc, regras, casos, True)
-    sugestor = _sugestor_de(settings, voc, regras, None)
-    sugeridas = _sugeridas_dos_casos(sugestor, casos_ext, indice_da_base(db), None, 0)
     cache = criar_cache(settings)
     prior = _prior_do_ranking(settings, ranking)
-    vetores = dict(
-        zip([c.id for c in casos], cache.vetores([c.descricao for c in casos]), strict=True)
-    )
+    if any(c.startswith("texto") for c in cenarios):
+        casos_ext, recusados = _com_extrator(settings, voc, regras, casos, True)
+        sugestor = _sugestor_de(settings, voc, regras, None)
+        sugeridas = _sugeridas_dos_casos(sugestor, casos_ext, indice_da_base(db), None, 0)
+        vetores = dict(
+            zip([c.id for c in casos], cache.vetores([c.descricao for c in casos]), strict=True)
+        )
+    else:  # só o retrato: a descrição não entra, e nada de c01 nem c04
+        casos_ext, recusados, sugeridas, vetores = casos, set(), {}, {}
     fichas = carregar_fichas(db, sorted({c.esperada for c in casos}))
     k = ranking.vetor.especies
 
@@ -111,19 +141,20 @@ def main() -> None:
             continue
         ficha = fichas[caso.esperada].atributos
         for semente in SEMENTES:
-            for cenario in CENARIOS:
+            for cenario in cenarios:
                 rng = random.Random(f"retrato:{semente}:{caso.id}:{cenario}")
                 chance = 0.5 if cenario.endswith("metade") else 1.0
                 if cenario.startswith("texto"):
                     atributos, _ = preencher(caso.atributos, ficha, conversa, voc, regras, rng,
-                                             chance)  # fmt: skip
+                                             chance, silhueta)  # fmt: skip
                     cands = candidatas(
                         caso.descricao, atributos, vetores[caso.id], sugeridas.get(caso.id, ())
                     )
                 else:
                     vazio = AtributosObservados.model_construct()
-                    atributos, passos = preencher(vazio, ficha, conversa, voc, regras, rng, chance)
-                    frases = [f for f in (frase_da_resposta(p) for p in passos) if f]
+                    atributos, passos = preencher(vazio, ficha, conversa, voc, regras, rng, chance,
+                                                  silhueta)  # fmt: skip
+                    frases = [f for f in (_frase(p, silhueta) for p in passos) if f]
                     texto = "Ave. " + "; ".join(frases) + "." if frases else "Ave."
                     cands = candidatas(texto, atributos, cache.vetor(texto), ())
                 p = posicao(cands, caso.esperada)
@@ -136,10 +167,13 @@ def main() -> None:
         w.writerows(linhas)
 
     print(f"{len(casos_ext)} casos ({args.uso}, origem foto), {len(recusados)} recusados pelo c01")
-    for nome, pre in (("D a F", "p"), ("T1 a T3", "t"), ("calibração", "p"), ("todos", "")):
-        if args.uso == "teste" and nome == "calibração":
-            continue
-        for cenario in CENARIOS:
+    grupos = (
+        (("D a F", "p"), ("T1 a T3", "t"), ("todos", ""))
+        if args.uso == "teste"
+        else ((args.uso, ""),)
+    )
+    for nome, pre in grupos:
+        for cenario in cenarios:
             por_caso = defaultdict(list)
             for c, _s, cid, esp, p in linhas:
                 if c == cenario and cid.startswith(pre):

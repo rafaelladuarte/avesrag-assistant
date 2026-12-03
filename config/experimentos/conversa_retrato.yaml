@@ -1,0 +1,94 @@
+# Experimento do retrato (planos/plano_retrato.md §3.2, fase A): a conversa.yaml de produção
+# com a silhueta e a forma medida (cauda) entre as perguntas. Só o `scripts/teto_retrato.py`
+# usa este arquivo; a silhueta e a forma conflitam com a taxa `padrao` (não há medida com
+# pessoas), e a silhueta é respondida com um valor só.
+# Regras da conversa (plano_assistant2.md §4 e §5). Validado ao carregar, contra o
+# vocabulário do builder. O ajuste é feito só com os casos de calibração (`simular`)
+# e registrado aqui, com a data e o resultado.
+versao: "1.0"
+
+busca:
+  modo: hibrido            # modo do retriever na conversa e na simulação
+
+perguntas:
+  maximo: 3                # perguntas por conversa, no máximo
+  candidatas: 10           # a pergunta separa estas primeiras candidatas
+  temperatura: 1.0         # peso de cada candidata: softmax(nota_final / temperatura)
+  ganho_minimo: 0.05       # massa eliminada esperada abaixo disso: nenhuma pergunta é útil
+  parar_com_peso: null     # se a 1ª candidata tiver mais que este peso, não pergunta (null: sempre)
+  # Atributos que uma pessoa leiga consegue responder, na ordem de desempate.
+  # `cores_por_parte` vira uma pergunta por parte; `bico`, uma por dimensão.
+  perguntaveis: [cores_por_parte, tamanho, marcas, cauda, bico, onde_estava, ambiente, silhueta, forma]
+  partes: [cabeca, garganta, peito, barriga, dorso, asas, cauda, bico, pernas, olho]
+  # O que perguntar, em português, para o c02_pergunta redigir (e a pergunta de
+  # reserva, "Você lembra <pedido>?", se o LLM falhar). Sem listar cores: a cor
+  # sugerida induz a resposta. O bico vai com os dois extremos, porque "como era o
+  # bico" sozinho não diz o que se quer saber.
+  pedidos:
+    tamanho: o tamanho da ave
+    marcas: se a ave tinha alguma marca ou detalhe diferente no corpo ou na cabeça
+    cauda: como era a cauda (o rabo), no tamanho e no formato
+    onde_estava: onde a ave estava quando foi vista
+    ambiente: como era o lugar ao redor de onde a ave foi vista
+    bico:comprimento: se o bico era curto ou comprido
+    bico:espessura: se o bico era fino ou grosso
+    bico:curvatura: se o bico era reto ou curvo
+    cores_por_parte: a cor {parte}
+    silhueta: com que tipo de ave ela parecia
+    forma:cauda: se a cauda era curta, média ou longa
+  nomes_partes:
+    cabeca: da cabeça
+    garganta: da garganta
+    peito: do peito
+    barriga: da barriga
+    dorso: das costas
+    asas: das asas
+    cauda: da cauda (o rabo)
+    bico: do bico
+    pernas: das pernas
+    olho: dos olhos
+
+apresentacao:
+  minimo_visuais: 2        # atributos visuais informados para mostrar as candidatas
+  visuais: [tamanho, cores, cores_por_parte, marcas, bico, cauda]
+
+confirmacao:
+  rodadas: 2               # rodadas de "não" antes de encerrar
+
+escopo:
+  maximo_seguidas: 3       # mensagens seguidas fora do tema que encerram a conversa (0: nunca)
+
+simulacao:                 # usuário simulado (avaliacao/simulacao.py)
+  # Atributos em que a pessoa viu um valor só: a resposta é um valor sorteado entre
+  # os da ficha (ela viu a ave num lugar, não em todos os que a espécie usa). Nos
+  # outros, a resposta traz todos (as cores da parte, as marcas, a cauda).
+  um_valor: [onde_estava, ambiente, bico, tamanho, silhueta]
+  # Ruído calibrado (`simular --calibrado`): a chance de a resposta CONFLITAR com a
+  # ficha da espécie certa, medida nos 50 casos de pessoas (plano_assistant2.md
+  # §13.4). Mistura o erro da pessoa e o da ficha, que têm o mesmo efeito na busca.
+  # Atributos com menos de 10 casos usam `padrao`, a taxa de todos juntos.
+  conflito:
+    cores_por_parte: 0.14  # 36 casos
+    marcas: 0.25           # 20
+    bico: 0.12             # 16
+    tamanho: 0.21          # 14
+    padrao: 0.15           # 144 itens (cauda: 8 casos; onde_estava: 3; ambiente: 0)
+  nao_sei: 0.10            # chance de "não sei" mesmo com o dado na ficha (não medida)
+  # Cores que as pessoas trocaram nos formulários (plano_assistant1.md §13.4): com
+  # ruído, a resposta de cor troca por uma vizinha; nos outros atributos, vira "não sei".
+  vizinhas:
+    - [vermelho, laranja]
+    - [laranja, amarelo]
+    - [amarelo, bege]
+    - [bege, marrom]
+    - [preto, cinza]
+
+# Resultado da 1.0 (24/11, `simular --uso calibracao`, ranking 1.4; plano_assistant2.md §13.3):
+#   top 3 das pessoas depois de 0 / 1 / 2 / 3 perguntas
+#   sem sugestões            10% / 32% / 46% / 58%   (ruído 0.2: 10% / 28% / 42% / 54%)
+#   sugestões, bônus 2.0     46% / 52% / 54% / 54%   (ruído 0.2: 46% / 50% / 50% / 52%)
+#   sugestões, bônus 1.0     44% / 52% / 62% / 70%   (ruído 0.2: 44% / 50% / 58% / 64%)
+#   → ranking 1.5 com o bônus 1.0 (decisão da usuária, 24/11)
+# Com o ruído calibrado (`simular --calibrado`, ranking 1.5, 5 sementes; §13.5):
+#   todas as perguntáveis   44% / 47% / 52% / 56%   (top 10 com 3: 73%)
+#   sem bico, sem lugar ou só visuais: igual ou pior; parar_com_peso nunca dispara

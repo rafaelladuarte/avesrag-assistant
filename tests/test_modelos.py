@@ -6,6 +6,7 @@ from pydantic import ValidationError
 from avesrag_assistant.busca.modelos import (
     ATRIBUTOS_LISTA,
     ATRIBUTOS_NAO_OBSERVADOS,
+    ATRIBUTOS_RETRATO,
     AtributosObservados,
     validar_consulta,
 )
@@ -78,7 +79,10 @@ def test_campos_batem_com_o_vocabulario(vocab_regras):
     vocab, _ = vocab_regras
     esperados = set(vocab.atributos) - set(ATRIBUTOS_NAO_OBSERVADOS)
     assert set(ATRIBUTOS_LISTA) == esperados
-    assert set(AtributosObservados.model_fields) == esperados | {"cores_por_parte", "bico"}
+    retrato = set(ATRIBUTOS_RETRATO)
+    assert (
+        set(AtributosObservados.model_fields) == esperados | {"cores_por_parte", "bico"} | retrato
+    )
 
 
 def test_exemplo_do_c01_valida(vocab_regras):

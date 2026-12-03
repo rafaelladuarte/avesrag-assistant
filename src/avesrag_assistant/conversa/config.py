@@ -24,7 +24,7 @@ from pydantic import (
     model_validator,
 )
 
-from avesrag_assistant.busca.modelos import AtributosObservados
+from avesrag_assistant.busca.modelos import DIMENSOES_FORMA, AtributosObservados
 from avesrag_assistant.busca.retriever import MODOS, Modo
 
 # Atributos que não viram pergunta: `cores` sozinha não diz onde (a pergunta é por
@@ -79,6 +79,8 @@ class ConfigPerguntas(_Base):
         for nome in self.perguntaveis:
             if nome == "bico":
                 esperadas |= {f"bico:{d}" for d in ("comprimento", "espessura", "curvatura")}
+            elif nome == "forma":
+                esperadas |= {f"forma:{d}" for d in DIMENSOES_FORMA}
             else:
                 esperadas.add(nome)
         erros = []

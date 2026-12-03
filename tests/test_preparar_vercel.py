@@ -28,6 +28,7 @@ def test_pacote_leva_o_necessario_e_deixa_o_resto(tmp_path):
     assert sorted(p.name for p in (saida / "builder" / "config").iterdir()) == [
         "ocorrencia.yaml",
         "regras_bico.yaml",
+        "regras_silhueta.yaml",
         "vocabulario.yaml",
     ]
     assert (saida / "config" / "api.yaml").exists()
