@@ -1134,7 +1134,7 @@ def conversar(
         help="Processa esta mensagem e sai, sem o modo interativo (pode repetir).",
     ),
 ) -> None:
-    """Conversa no terminal: descrição, perguntas, 3 candidatas e confirmação."""
+    """Conversa no terminal: descrição, perguntas, 5 candidatas e confirmação."""
     settings = get_settings()
     diretorio = settings.REPORTS_DIR / "sessoes"
     try:

@@ -42,7 +42,8 @@ def _ficha(sid, barriga, nota):
 
 
 ESPECIES = [("sp_a", "amarelo", 0.8), ("sp_b", "branco", 0.7), ("sp_c", "vermelho", 0.6)]
-EXTRA = ("sp_d", "preto", 0.5)
+MAIS = [("sp_d", "preto", 0.5), ("sp_e", "cinza", 0.45)]  # com ESPECIES, as 5 apresentadas
+EXTRA = ("sp_f", "marrom", 0.4)
 
 
 def _fora(filtro):
@@ -210,14 +211,15 @@ def test_sim_sem_numero_e_texto_solto(montar):
 
 
 def test_nao_recusa_e_tenta_de_novo_ate_o_limite(montar):
-    o = montar(banco=_banco([*ESPECIES, EXTRA]))
+    o = montar(banco=_banco([*ESPECIES, *MAIS, EXTRA]))
     _ate_confirmacao(o)
+    assert len(o.estado.candidatas) == 5
     resposta = o.processar("não")
     e = o.estado
-    assert e.recusadas == ["sp_a", "sp_b", "sp_c"]
+    assert e.recusadas == ["sp_a", "sp_b", "sp_c", "sp_d", "sp_e"]
     assert e.rodada_confirmacao == 1
     assert resposta.startswith("Tudo bem, vou procurar de novo sem essas.")
-    assert [c.species_id for c in e.candidatas] == ["sp_d"]  # só sobrou uma
+    assert [c.species_id for c in e.candidatas] == ["sp_f"]  # só sobrou uma
     assert o.processar("nenhuma") == SEM_MAIS_RODADAS
     assert (e.etapa, e.motivo_fim, e.rodada_confirmacao) == ("fim", "sem_confirmacao", 2)
 
@@ -354,7 +356,10 @@ def test_sugestoes_entram_na_busca(montar):
         ("Não", "nao"),
         ("nenhuma delas", "nao"),
         ("sim", "sim"),
-        ("4", None),
+        ("4", 4),
+        ("a 5ª", 5),
+        ("quinta", 5),
+        ("6", None),
         ("1 ou 2", None),
         ("", None),
         # A negação vem antes do número (plano_ciclo0.md §3.2).
@@ -393,11 +398,19 @@ def test_negacao_com_numero_pede_de_novo_sem_mudar_o_estado(montar):
 
 
 def test_nenhuma_das_3_recusa_em_vez_de_confirmar_a_3(montar):
-    o = montar(banco=_banco([*ESPECIES, EXTRA]))
+    o = montar(banco=_banco([*ESPECIES, *MAIS, EXTRA]))
     _ate_confirmacao(o)
     o.processar("não, nenhuma das 3")
     assert o.estado.confirmada is None
-    assert o.estado.recusadas == ["sp_a", "sp_b", "sp_c"]
+    assert o.estado.recusadas == ["sp_a", "sp_b", "sp_c", "sp_d", "sp_e"]
+
+
+def test_numero_alem_das_apresentadas_pede_de_novo(montar):
+    o = montar()  # 3 espécies no banco: só 3 apresentadas
+    _ate_confirmacao(o)
+    assert len(o.estado.candidatas) == 3
+    assert o.processar("5") == PEDIR_ESCOLHA
+    assert o.estado.etapa == "confirmacao"
 
 
 # ---------------------------------------------------------------------------

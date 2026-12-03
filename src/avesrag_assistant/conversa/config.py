@@ -128,6 +128,7 @@ class ConfigPerguntas(_Base):
 
 
 class ConfigApresentacao(_Base):
+    candidatas: int = Field(default=5, ge=1, le=9)  # quantas a conversa apresenta (A5.6)
     minimo_visuais: int = Field(ge=0)
     visuais: list[str] = Field(min_length=1)
 

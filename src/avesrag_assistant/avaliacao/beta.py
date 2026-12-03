@@ -58,7 +58,7 @@ class ResumoBeta(BaseModel):
     voto: Literal["ajudou", "nao_ajudou"] | None = None
     mensagens: int = 0  # da pessoa
     perguntas: int = 0
-    apresentacoes: int = 0  # quantas vezes as 3 candidatas foram mostradas
+    apresentacoes: int = 0  # quantas vezes as candidatas foram mostradas
     apresentadas: list[str] = Field(default_factory=list)
     posicao_primeira: int | None = None  # da confirmada na 1ª busca (antes das perguntas)
     posicao_ultima: int | None = None

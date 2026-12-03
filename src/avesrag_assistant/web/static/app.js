@@ -623,7 +623,7 @@
         el("ol", {},
           el("li", {}, el("b", { texto: "1" }), "Você descreve o que viu, do seu jeito."),
           el("li", {}, el("b", { texto: "2" }), "Se faltar algo, o AvesRAG faz até 3 perguntas."),
-          el("li", {}, el("b", { texto: "3" }), "Você recebe 3 candidatas e confirma qual é.")
+          el("li", {}, el("b", { texto: "3" }), "Você recebe até 5 candidatas e confirma qual é.")
         )
       )
     );
@@ -699,12 +699,12 @@
     var corpo = el("div", { class: "conversa" });
     (v ? v.mensagens : []).forEach(function (m, i) {
       if (i === 0 && m.papel === "assistente") return; // a saudação não precisa na tela
-      // o texto que lista as 3 candidatas repete os cartões
+      // o texto que lista as candidatas repete os cartões
       var ultima = i === v.mensagens.length - 1 && m.papel === "assistente";
       if (v.etapa === "confirmacao" && ultima) return;
       // a pergunta aparece no cartão logo abaixo
       if (v.pergunta && ultima && !estado.ocupado) return;
-      var texto = m.papel === "usuario" && /^[123]$/.test(m.texto.trim()) ? "É a " + m.texto.trim() + "ª candidata" : m.texto;
+      var texto = m.papel === "usuario" && /^[1-9]$/.test(m.texto.trim()) ? "É a " + m.texto.trim() + "ª candidata" : m.texto;
       corpo.appendChild(el("div", { class: "balao " + m.papel, texto: texto }));
     });
     if (estado.ocupado) corpo.appendChild(espera());
@@ -727,7 +727,7 @@
         corpo.appendChild(campoMensagem("Ou responda com suas palavras"));
       } else if (v.etapa === "confirmacao") {
         var lista = el("div", { class: "candidatas" },
-          el("p", { class: "intro", texto: "Encontrei 3 aves que combinam com a sua descrição. Toque em “É essa” na que você viu." }),
+          el("p", { class: "intro", texto: (v.candidatas.length === 1 ? "Encontrei 1 ave que combina" : "Encontrei " + v.candidatas.length + " aves que combinam") + " com a sua descrição. Toque em “É essa” na que você viu." }),
           v.candidatas.length ? cartaoPrincipal(v.candidatas[0]) : null,
           v.candidatas.length > 1 ? el("div", { class: "outras" }, v.candidatas.slice(1).map(cartaoOutra)) : null,
           el("div", { class: "nenhuma" },

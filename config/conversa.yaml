@@ -43,6 +43,7 @@ perguntas:
     olho: dos olhos
 
 apresentacao:
+  candidatas: 5            # quantas a conversa apresenta (A5.6, 03/12; eram 3)
   minimo_visuais: 2        # atributos visuais informados para mostrar as candidatas
   visuais: [tamanho, cores, cores_por_parte, marcas, bico, cauda]
 

@@ -7,9 +7,9 @@ a pergunta (`c02`). O fluxo:
   a mensagem é a resposta (entra só como atributos); senão, é descrição: entra
   no texto da busca, e as sugestões do LLM são refeitas. Depois, a busca roda e,
   se ainda couber uma pergunta na rodada e alguma separar as candidatas, ela é
-  feita; senão, as 3 primeiras são apresentadas. Sem o mínimo de atributos
+  feita; senão, as primeiras (`apresentacao.candidatas`, 5) são apresentadas. Sem o mínimo de atributos
   visuais, a apresentação usa o modo degradado (palavras-chave).
-- **confirmacao:** "1", "2" ou "3" confirma; "não" recusa as 3 e começa outra
+- **confirmacao:** o número de uma delas confirma; "não" recusa todas e começa outra
   rodada (perguntas de novo, sem as recusadas), até `confirmacao.rodadas`.
 - **fim:** a conversa acabou.
 
@@ -39,7 +39,7 @@ from avesrag_assistant.llm.cache import ErroLLM
 from avesrag_assistant.llm.extrator import Extracao
 from avesrag_assistant.llm.pergunta import reserva
 
-APRESENTADAS = 3
+APRESENTADAS = 5  # o padrão de `apresentacao.candidatas` (A5.6: eram 3 até 03/12)
 DEGRADADO = "degradado"
 ROTULOS = {
     "tamanho": "tamanho",
@@ -84,7 +84,7 @@ NENHUMA = (
     "registre no WikiAves ou no eBird: lá, outras pessoas ajudam a identificar."
 )
 ENCERRADA = "Esta conversa já terminou. Para identificar outra ave, comece uma nova."
-PEDIR_ESCOLHA = 'É alguma delas? Responda com o número (1, 2 ou 3) ou com "não".'
+PEDIR_ESCOLHA = 'É alguma delas? Responda com o número dela ou com "não".'
 SEM_MAIS_RODADAS = (
     "Não consegui encontrar a ave desta vez. Se puder, fotografe a ave e registre "
     "no WikiAves ou no eBird: lá, outras pessoas ajudam a identificar."
@@ -143,14 +143,22 @@ ORDINAIS = {
     "terceiro": 3,
     "3a": 3,
     "3o": 3,
+    "quarta": 4,
+    "quarto": 4,
+    "4a": 4,
+    "4o": 4,
+    "quinta": 5,
+    "quinto": 5,
+    "5a": 5,
+    "5o": 5,
 }
 
 
-def ler_confirmacao(texto: str) -> int | str | None:
-    """1, 2 ou 3 (a candidata), "nao", "sim" (sem dizer qual) ou None (não entendi).
+def ler_confirmacao(texto: str, apresentadas: int = APRESENTADAS) -> int | str | None:
+    """O número da candidata (de 1 a `apresentadas`), "nao", "sim" (sem dizer qual) ou None.
 
     A negação vem antes do número (plano_ciclo0.md §3.2): "nenhuma" em qualquer
-    posição recusa as 3, mesmo em "nenhuma das 3"; "não" junto com um número ("não
+    posição recusa todas, mesmo em "nenhuma das 5"; "não" junto com um número ("não
     é a 1") não diz qual é nem que não é nenhuma, então pede de novo.
     """
     palavras = _normalizar(texto).split()
@@ -166,7 +174,7 @@ def ler_confirmacao(texto: str) -> int | str | None:
         return None if numeros else "nao"
     if len(numeros) == 1:
         (numero,) = numeros
-        return numero if 1 <= numero <= APRESENTADAS else None
+        return numero if 1 <= numero <= apresentadas else None
     if not numeros and palavras[0] in ("sim", "s", "e", "isso"):
         return "sim"
     return None
@@ -265,7 +273,7 @@ class Orquestrador:
         return sum(1 for n in nomes if getattr(self.atributos, n) is not None)
 
     def _avancar(self) -> str:
-        """Depois da busca: a próxima pergunta, ou as 3 primeiras."""
+        """Depois da busca: a próxima pergunta, ou as primeiras candidatas."""
         cfg = self.s.conversa.perguntas
         e = self.estado
         candidatas = self._buscar(cfg.candidatas)
@@ -299,15 +307,16 @@ class Orquestrador:
 
     def _apresentar(self, candidatas: Sequence[Candidata]) -> str:
         e = self.estado
+        quantas = self.s.conversa.apresentacao.candidatas
         if self.visuais() < self.s.conversa.apresentacao.minimo_visuais:
             candidatas = buscar_degradado(
-                self.s.db, self._consulta(), self.s.ranking, self.s.regras_bico, APRESENTADAS
+                self.s.db, self._consulta(), self.s.ranking, self.s.regras_bico, quantas
             )
             e.modo_busca = DEGRADADO
             e.buscas.append([c.species_id for c in candidatas])
         else:
             e.modo_busca = self.s.conversa.busca.modo
-        primeiras = list(candidatas)[:APRESENTADAS]
+        primeiras = list(candidatas)[:quantas]
         if not primeiras:
             return self._encerrar("sem_candidatas", NENHUMA)
         e.candidatas = [
@@ -328,7 +337,7 @@ class Orquestrador:
 
     def _confirmar(self, texto: str) -> str:
         e = self.estado
-        leitura = ler_confirmacao(texto)
+        leitura = ler_confirmacao(texto, len(e.candidatas))
         if isinstance(leitura, int) and leitura <= len(e.candidatas):
             escolhida = e.candidatas[leitura - 1]
             e.confirmada = escolhida.species_id
@@ -345,7 +354,7 @@ class Orquestrador:
             e.perguntas_na_rodada = 0
             return "Tudo bem, vou procurar de novo sem essas. " + self._avancar()
         if leitura == "sim":
-            return "Qual delas? Responda com o número (1, 2 ou 3)."
+            return f"Qual delas? Responda com o número (de 1 a {len(e.candidatas)})."
         return PEDIR_ESCOLHA
 
     def _encerrar(self, motivo: str, texto: str) -> str:

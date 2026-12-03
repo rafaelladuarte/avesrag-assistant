@@ -26,7 +26,7 @@ def texto_para_tela(texto: str) -> str:
     """A lista das candidatas feita para o terminal vira um resumo (V1, plano_telas.md §10.2).
 
     Na página, as candidatas aparecem em cartões; depois da escolha, o texto do terminal ("Responda
-    com o número (1, 2 ou 3)") ficava no histórico."""
+    com o número dela") ficava no histórico."""
     if not texto.rstrip().endswith(PEDIR_ESCOLHA):
         return texto
     nomes = [m.group(1) for linha in texto.splitlines() if (m := _LINHA_CANDIDATA.match(linha))]
