@@ -397,7 +397,9 @@
     var parte = sugerida && sugerida.indexOf("parte:") === 0 ? sugerida.slice(6) : null;
     var tela = el("div", { class: "tela-boneco" });
     tela.style.aspectRatio = m.w + " / " + m.h;
-    tela.style.maxWidth = Math.round(m.w >= m.h ? 460 : 430 * m.w / m.h) + "px";
+    // até 560 px, e baixo o bastante para a coluna fixa (com a dica e as partes) caber na tela
+    var largura = Math.round(m.w >= m.h ? 560 : 540 * m.w / m.h);
+    tela.style.maxWidth = "min(" + largura + "px, calc((100vh - 300px) * " + (m.w / m.h).toFixed(3) + "))";
     var pintura = compor(sil, r.partes, 1);
     pintura.className = "pintura";
     pintura.setAttribute("role", "img");

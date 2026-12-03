@@ -10,10 +10,14 @@
 .rt-contador { font-weight: 600; background: var(--verde-claro); color: var(--verde-escuro);
   padding: 4px 12px; border-radius: 999px; white-space: nowrap; }
 
+/* O retrato é uma ferramenta em três colunas, não uma página de leitura: passa do limite de
+   1180 px do `main` (tokens.css) até 1500 px. As outras páginas e o cabeçalho ficam como estão. */
+body.tela-retrato main { max-width: 1500px; }
+
 /* três colunas: as opções, o desenho e as candidatas; o desenho e as candidatas ficam à vista
    enquanto a pessoa rola as opções */
 .retrato .layout { display: grid; gap: 18px; align-items: start;
-  grid-template-columns: minmax(260px, 1fr) minmax(320px, 1.2fr) minmax(260px, .9fr);
+  grid-template-columns: minmax(260px, 1fr) minmax(320px, 1.45fr) minmax(280px, .95fr);
   grid-template-areas: "opcoes imagem candidatas"; }
 .retrato .coluna-opcoes { grid-area: opcoes; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .retrato .coluna-imagem { grid-area: imagem; position: sticky; top: 12px; min-width: 0; }

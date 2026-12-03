@@ -1464,6 +1464,7 @@
     raiz.replaceChildren(conteudo);
     marcarNavegacao();
     document.body.classList.toggle("com-chat-aberto", estado.tela === "detalhe" && estado.chatAberto);
+    document.body.classList.toggle("tela-retrato", estado.tela === "retrato"); // mais largo (retrato.css)
     if (estado.focoChat) {
       id = estado.focoChat; pos = null; estado.focoChat = null;
     }
