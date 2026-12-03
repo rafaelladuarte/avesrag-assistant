@@ -42,6 +42,7 @@
     focoChat: null, // o id que recebe o foco depois de abrir ou fechar o painel
     chat: null, // A5.7: { species_id, trocas: [{ pergunta, tipo, texto, fontes }], rascunho, ocupado, erro }
     retratoLigado: false, // NA3: a API oferece o "Monte o retrato da ave" (retrato.js)
+    modoTexto: false, // com o retrato ligado, o formulário de texto só aparece em #descrever
   };
   // A5.7: o chat da espécie manda as últimas perguntas da pessoa, nunca as respostas (plano §3.3)
   var HISTORICO_CHAT = 2;
@@ -312,6 +313,7 @@
     estado.tela = "inicio";
     estado.rascunho = "";
     estado.erro = null;
+    estado.modoTexto = false;
     if (location.hash) history.replaceState(null, "", location.pathname);
     desenhar();
     window.scrollTo(0, 0);
@@ -449,6 +451,14 @@
         .catch(function (e) { estado.erro = { texto: e.message, repetir: null }; })
         .then(function () { desenhar(); window.scrollTo(0, 0); });
       desenhar();
+    } else if (h === "descrever") {
+      estado.modoTexto = true;
+      estado.tela = telaDaConversa();
+      estado.erro = null;
+      desenhar();
+      window.scrollTo(0, 0);
+      var campo = document.getElementById("descricao");
+      if (campo) campo.focus();
     } else if (h === "retrato") {
       estado.tela = "retrato";
       estado.erro = null;
@@ -457,6 +467,7 @@
     } else if (h.indexOf("especie/") === 0) {
       carregarDetalhe(h.slice(8));
     } else {
+      estado.modoTexto = false;
       estado.tela = telaDaConversa();
       estado.erro = null;
       desenhar();
@@ -541,7 +552,29 @@
 
   // -- telas --------------------------------------------------------------------
 
+  // NA3: com o retrato ligado, o início é só a escolha entre as duas entradas; cada uma abre a
+  // própria tela (#retrato ou #descrever), e o voltar do navegador traz a escolha de novo
+  function telaEscolha() {
+    var entrada = function (href, id, titulo, texto, principal) {
+      return el("a", { class: "entrada" + (principal ? " principal" : ""), href: href, id: id },
+        el("span", { class: "titulo-entrada" }, titulo, icone(SETA, 22)),
+        el("span", { class: "texto-entrada", texto: texto }));
+    };
+    return el(
+      "div", {},
+      aviso(), blocoErro(),
+      el("div", { class: "escolha" },
+        el("div", {}, el("h1", { texto: "Que ave você viu?" }),
+          el("p", { class: "sub", texto: "Escolha como contar o que você viu. Não precisa de foto nem de gravação." })),
+        el("div", { class: "entradas" },
+          entrada("#retrato", "entrar-retrato", "Montar o retrato da ave",
+            "Toque nas cores e nas formas que você lembra. As candidatas aparecem enquanto você monta.", true),
+          entrada("#descrever", "entrar-texto", "Prefiro descrever em texto",
+            "Escreva com suas palavras. Se faltar algo, o AvesRAG faz até 3 perguntas."))));
+  }
+
   function telaInicio() {
+    if (estado.retratoLigado && !estado.modoTexto) return telaEscolha();
     var area = el("textarea", {
       id: "descricao", rows: "4", maxlength: String(LIMITE), "data-foco": "1",
       placeholder: "Pequena, barriga amarela, uma faixa branca na cabeça. Estava num fio gritando alto.",
@@ -600,14 +633,11 @@
       el("div", { class: "inicio" },
         el("div", { class: "inicio-form" },
           el("div", {}, el("h1", { texto: "Que ave você viu?" }),
-            el("p", { class: "sub", texto: estado.retratoLigado
-              ? "Monte o retrato tocando nas cores e nas formas, ou descreva com suas palavras. Não precisa de foto nem de gravação."
-              : "Descreva com suas palavras: cores, tamanho, o que ela fazia e onde estava. Não precisa de foto nem de gravação." })),
-          estado.retratoLigado
-            ? el("div", { class: "entradas" },
-                el("a", { class: "botao", href: "#retrato", id: "entrar-retrato" }, "Montar o retrato da ave", icone(SETA, 20)),
-                el("button", { class: "botao-contorno botao-alto", type: "button", onclick: function () { area.focus(); area.scrollIntoView({ block: "center" }); } }, "Prefiro descrever em texto"))
-            : null,
+            el("p", { class: "sub", texto: "Descreva com suas palavras: cores, tamanho, o que ela fazia e onde estava. Não precisa de foto nem de gravação." }),
+            estado.retratoLigado
+              ? el("p", { class: "trocar-entrada" }, "Lembra mais das cores do que das palavras? ",
+                  el("a", { href: "#retrato" }, "Monte o retrato da ave"), ".")
+              : null),
           form),
         como)
     );
@@ -1409,7 +1439,7 @@
       el: el,
       nomeProprio: nomeProprio,
       abrirEspecie: function (id) { abrirDetalhe(id, "retrato"); },
-      irParaTexto: function () { location.hash = ""; },
+      irParaTexto: function () { location.hash = "descrever"; },
       redesenhar: function () { if (estado.tela === "retrato") desenhar(); },
     });
   }
