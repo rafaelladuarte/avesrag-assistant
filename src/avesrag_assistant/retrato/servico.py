@@ -74,6 +74,8 @@ class ServicoRetrato:
                 {"id": v, "rotulo": self.silhueta.rotulo(v)} for v in self.silhueta.valores()
             ],
             "partes": [{"id": p, "rotulo": r.partes[p]} for p in voc.partes()],
+            # a cor concordando com a parte, para os botões das partes ("Cabeça: preta")
+            "concordancia": self.config.concordancia.model_dump(),
             "cores": list(voc.valores(voc.arquivo.cores_por_parte.cor)),
             "marcas": [
                 {
@@ -182,7 +184,8 @@ class ServicoRetrato:
         detalhe, _, v = valor.partition(":")
         nome = d.atributo
         if nome == "cores_por_parte":
-            return f"{r.partes.get(detalhe, detalhe).lower()} {v}"
+            cor = self.config.concordancia.cor(detalhe, v)
+            return f"{r.partes.get(detalhe, detalhe).lower()} {cor}"
         if nome == "bico":
             return f"bico {r.bico.get(detalhe, {}).get(v, v)}"
         if nome == "forma":

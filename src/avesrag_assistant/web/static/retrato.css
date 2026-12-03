@@ -1,25 +1,27 @@
 /* Retrato da ave (plano_retrato.md §3.3): os estilos do protótipo aprovado, presos à tela
    (.retrato) e à folha da paleta (.rt-folha), com os tokens do tokens.css. */
-.retrato h1 { font-size: clamp(28px, 4.4vw, 40px); line-height: 1.05; }
+.retrato h1 { font-size: clamp(24px, 2.6vw, 32px); line-height: 1.05; }
 .retrato h2 { font-size: 1.05rem; margin: 0 0 8px; }
 .retrato p { margin: 0; }
-.retrato .sub { color: var(--texto-2); margin-top: 6px; }
+.retrato .sub { color: var(--texto-2); margin-top: 4px; font-size: .92rem; }
 .retrato .topo { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
-  flex-wrap: wrap; margin-bottom: 16px; }
+  flex-wrap: wrap; margin-bottom: 12px; }
 .retrato .topo-acoes { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .rt-contador { font-weight: 600; background: var(--verde-claro); color: var(--verde-escuro);
   padding: 4px 12px; border-radius: 999px; white-space: nowrap; }
 
 /* O retrato é uma ferramenta em três colunas, não uma página de leitura: passa do limite de
    1180 px do `main` (tokens.css) até 1500 px. As outras páginas e o cabeçalho ficam como estão. */
-body.tela-retrato main { max-width: 1500px; }
+body.tela-retrato main { max-width: 1500px; padding-top: 16px; padding-bottom: 24px; }
 
 /* três colunas: as opções, o desenho e as candidatas; o desenho e as candidatas ficam à vista
    enquanto a pessoa rola as opções */
 .retrato .layout { display: grid; gap: 18px; align-items: start;
   grid-template-columns: minmax(260px, 1fr) minmax(320px, 1.45fr) minmax(280px, .95fr);
   grid-template-areas: "opcoes imagem candidatas"; }
-.retrato .coluna-opcoes { grid-area: opcoes; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.retrato .coluna-opcoes { grid-area: opcoes; display: flex; flex-direction: column; gap: 14px; min-width: 0;
+  position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; scrollbar-width: thin;
+  padding: 3px; margin: -3px; /* o realce da sugerida (3 px) não é cortado pela rolagem */ }
 .retrato .coluna-imagem { grid-area: imagem; position: sticky; top: 12px; min-width: 0; }
 .retrato .coluna-imagem .dica { margin-bottom: 6px; }
 .retrato .coluna-candidatas { grid-area: candidatas; position: sticky; top: 12px; background: var(--papel);
@@ -30,19 +32,35 @@ body.tela-retrato main { max-width: 1500px; }
 .retrato .rotulo-linha { font-size: .85rem; color: var(--texto-2); margin: 6px 0 4px; }
 .retrato .nota, .rt-folha .nota { font-size: .85rem; color: var(--texto-2); margin-top: 6px; }
 .retrato .opcoes { display: flex; flex-wrap: wrap; gap: 6px; }
-.retrato .grupo { margin-bottom: 8px; }
-.retrato .grupo > p { font-size: .85rem; color: var(--texto-2); margin-bottom: 4px; }
+.retrato .grupo { margin-bottom: 6px; }
+.retrato .grupo { align-items: center; }
+.retrato .rotulo-grupo { font-size: .8rem; color: var(--texto-2); margin-right: 2px; }
 
-.rt-chip { font: inherit; font-size: .92rem; cursor: pointer; border: 1px solid var(--campo);
-  background: var(--papel-2); color: var(--texto); padding: 6px 12px; border-radius: 999px;
-  min-height: 36px; display: inline-flex; align-items: center; gap: 6px; }
-.rt-chip:hover { border-color: var(--verde); }
-.rt-chip[aria-pressed="true"] { background: var(--verde); border-color: var(--verde); color: #fff; }
-.rt-chip .bolinha { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(0,0,0,.25); }
-.retrato .silhuetas .rt-chip { border-radius: 12px; }
+/* as opções usam o botão de alternar da plataforma (.chip-filtro, tokens.css); aqui só a
+   bolinha da cor das partes */
+.rt-opcao { display: inline-flex; align-items: center; gap: 6px; }
+.rt-opcao:hover { border-color: var(--verde); }
+.rt-opcao .bolinha { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(0,0,0,.25); }
 
 .retrato .sugerida { animation: rt-pulso 1.4s ease-in-out infinite; border-radius: 12px; }
-.retrato .rt-chip.sugerida, .retrato .bloco.sugerida { box-shadow: 0 0 0 3px var(--amarelo); }
+.retrato .rt-opcao.sugerida, .retrato .bloco.sugerida, .retrato .cab-secao.sugerida { box-shadow: 0 0 0 3px var(--amarelo); }
+
+/* as seções de opções encolhem (uma aberta por vez): a coluna cabe numa tela */
+.retrato .coluna-opcoes { gap: 8px; }
+.retrato .secao { padding: 0; }
+.retrato .cab-secao { font: inherit; width: 100%; display: flex; align-items: center; gap: 10px; cursor: pointer;
+  background: none; border: 0; border-radius: 16px; padding: 10px 16px; text-align: left; color: var(--texto); }
+.retrato .cab-secao:hover { background: var(--papel-2); }
+.retrato .titulo-secao { font: 700 1.05rem/1.2 var(--titulo); flex: none; }
+.retrato .resumo-secao { flex: 1; min-width: 0; font-size: .88rem; color: var(--verde); text-align: right;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.retrato .resumo-secao.vazio-secao { color: var(--texto-2); }
+.retrato .seta-secao { flex: none; width: 9px; height: 9px; border-right: 2px solid var(--texto-2);
+  border-bottom: 2px solid var(--texto-2); transform: rotate(45deg); margin: -4px 4px 0 0; transition: transform .15s; }
+.retrato .secao.aberta .seta-secao { transform: rotate(-135deg); margin-top: 4px; }
+.retrato .corpo-secao { padding: 0 16px 14px; }
+.retrato .corpo-secao > .rotulo-linha:first-child { margin-top: 0; }
+.retrato .corpo-secao label.rotulo-linha { display: block; }
 @keyframes rt-pulso { 50% { box-shadow: 0 0 0 6px rgba(232, 185, 49, .35); } }
 
 .retrato .dica { color: var(--texto-2); font-size: .9rem; }
@@ -59,20 +77,17 @@ body.tela-retrato main { max-width: 1500px; }
   padding: 8px 10px; background: var(--papel-2); resize: vertical; }
 .retrato .linha-texto { margin-top: 8px; }
 
-.rt-botao, .rt-botao-sec { font: inherit; font-weight: 600; cursor: pointer; border-radius: 999px;
-  padding: 8px 16px; min-height: 40px; display: inline-flex; align-items: center; justify-content: center;
-  text-decoration: none; }
-.rt-botao { background: var(--verde); color: #fff; border: 1px solid var(--verde); }
-.rt-botao:hover { background: var(--verde-escuro); }
-.rt-botao[disabled] { opacity: .55; cursor: not-allowed; }
-.rt-botao-sec { background: var(--papel); color: var(--verde-escuro); border: 1px solid var(--campo); }
-.rt-botao-sec:hover { border-color: var(--verde); }
-
-.retrato .vazio { color: var(--texto-2); font-size: .95rem; }
-.rt-erro { background: var(--erro-fundo); color: var(--terra-escuro); border-radius: 10px; padding: 8px 12px;
-  margin-bottom: 10px; }
-.retrato .confirmada { background: var(--verde-claro); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px;
-  display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+/* botões, erro, confirmação e voto: os da plataforma (.botao, .botao-contorno, .botao-compacto,
+   .erro, .confirmada, .feedback); aqui só o encaixe na coluna estreita das candidatas */
+.rt-vazio { color: var(--texto-2); font-size: .95rem; }
+.retrato .erro { margin-bottom: 12px; }
+.rt-fim { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+.rt-fim .confirmada { font-size: 15px; padding: 12px 14px; }
+.rt-fim .feedback { padding: 10px 12px; font-size: 14px; }
+.rt-cab-painel { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.rt-buscando { opacity: .55; transition: opacity .2s; }
+/* o aviso das aves da base, numa linha mais baixa que no início */
+.retrato .escopo { margin-bottom: 10px; padding: 8px 12px; font-size: 13px; }
 .retrato .cand { border-top: 1px solid var(--linha); padding: 12px 0; display: grid;
   grid-template-columns: 92px 1fr; gap: 10px; }
 .retrato .cand:first-of-type { border-top: 0; }
@@ -81,13 +96,13 @@ body.tela-retrato main { max-width: 1500px; }
 .retrato .cand img.mini { object-fit: contain; background: none; border-radius: 0; }
 .retrato .cand h3 { font-size: 1rem; margin: 0; }
 .retrato .cand .cient { font-style: italic; color: var(--texto-2); font-size: .85rem; }
-.retrato .cand .por { font-size: .82rem; margin-top: 4px; }
+.retrato .cand .por { font-size: .82rem; margin-top: 4px; display: flex; flex-direction: column; gap: 2px; }
+.retrato .cand .por b { font-weight: 600; }
 .retrato .cand .bate { color: var(--verde); }
-.retrato .cand .conflita { color: var(--terra); }
+.retrato .cand .conflita { color: var(--terra-escuro); }
 .retrato .cand .credito { font-size: .7rem; color: var(--texto-2); }
 .retrato .cand .figuras { display: flex; flex-direction: column; gap: 4px; }
 .retrato .cand .acoes-cand { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
-.retrato .cand .acoes-cand button { padding: 4px 12px; min-height: 32px; font-size: .88rem; }
 .retrato .cand.compacta { grid-template-columns: 1fr; padding: 8px 0; }
 
 .rt-folha { position: fixed; inset: 0; background: rgba(31, 42, 36, .35); display: flex;
@@ -115,12 +130,12 @@ body.tela-retrato main { max-width: 1500px; }
   border: 1px solid var(--linha); background: var(--papel); color: var(--texto); text-decoration: none;
   min-height: 150px; }
 .entrada:hover { border-color: var(--verde); }
-.entrada.principal { background: var(--verde); border-color: var(--verde); color: #fff; }
-.entrada.principal:hover { background: var(--verde-escuro); }
+.entrada-destaque { background: var(--verde); border-color: var(--verde); color: #fff; }
+.entrada-destaque:hover { background: var(--verde-escuro); color: #fff; }
 .entrada .titulo-entrada { display: flex; align-items: center; justify-content: space-between; gap: 12px;
   font: 700 22px/1.2 var(--titulo); }
 .entrada .texto-entrada { font-size: 16px; line-height: 1.5; color: var(--texto-2); }
-.entrada.principal .texto-entrada { color: var(--verde-claro); }
+.entrada-destaque .texto-entrada { color: var(--verde-claro); }
 .trocar-entrada { margin-top: 10px; color: var(--texto-2); }
 
 /* tela média: o desenho e as opções à esquerda, as candidatas à direita */
@@ -128,6 +143,7 @@ body.tela-retrato main { max-width: 1500px; }
   .retrato .layout { grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
     grid-template-areas: "imagem candidatas" "opcoes candidatas"; }
   .retrato .coluna-imagem { position: static; }
+  .retrato .coluna-opcoes { position: static; max-height: none; overflow: visible; }
 }
 /* celular: uma coluna, com o desenho primeiro (é onde se toca para escolher as cores) */
 @media (max-width: 820px) {
@@ -136,7 +152,7 @@ body.tela-retrato main { max-width: 1500px; }
   .retrato .coluna-candidatas { position: static; max-height: none; }
   /* as silhuetas numa faixa que rola para o lado: o desenho sobe na tela */
   .retrato .silhuetas { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; }
-  .retrato .silhuetas .rt-chip { flex: 0 0 auto; }
+  .retrato .silhuetas .rt-opcao { flex: 0 0 auto; }
   .rt-folha { align-items: flex-end; }
   .rt-folha .folha-caixa { width: 100%; border-radius: 18px 18px 0 0; }
   .retrato .resumo-movel:not([hidden]) { display: block; position: fixed; left: 12px; right: 12px; bottom: 12px;

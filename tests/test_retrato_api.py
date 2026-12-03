@@ -215,7 +215,7 @@ def test_servico_ordena_pelo_retrato_e_pinta_as_primeiras(cfg, vocab_regras, sil
     assert r.candidatas[0]["species_id"] == "sp_btv"
     assert r.top[0] == "sp_btv" and len(r.top) == len(r.candidatas)
     primeira = r.candidatas[0]
-    assert {"peito amarelo", "cabeça preto", "sobrancelha", "parece passarinho",
+    assert {"peito amarelo", "cabeça preta", "sobrancelha", "parece passarinho",
             "tamanho médio"} <= set(primeira["bate"])  # fmt: skip
     assert primeira["foto"] == FOTO
     # o mini-retrato: até 2 cores por parte, na ordem da ficha, e a silhueta
@@ -258,7 +258,12 @@ def test_chave_e_rotulos(cfg, vocab_regras, silhueta):
     def d(atributo):
         return DetalheAtributo(atributo=atributo, resultado="bate", pontos=0.0)
 
-    assert s.rotulo(d("cores_por_parte"), "dorso:verde") == "costas verde"
+    # a cor concorda com a parte: "costas" é feminino plural, "cabeça" feminino, "olho" masculino
+    assert s.rotulo(d("cores_por_parte"), "dorso:verde") == "costas verdes"
+    assert s.rotulo(d("cores_por_parte"), "cabeca:preto") == "cabeça preta"
+    assert s.rotulo(d("cores_por_parte"), "asas:azul") == "asas azuis"
+    assert s.rotulo(d("cores_por_parte"), "olho:vermelho") == "olho vermelho"
+    assert s.rotulo(d("cores_por_parte"), "barriga:cinza") == "barriga cinza"  # não muda
     assert s.rotulo(d("bico"), "espessura:intermediario") == "bico médio"
     assert s.rotulo(d("forma"), "cauda:longa") == "cauda longa"
     assert s.rotulo(d("tamanho"), "pequeno/medio") == "tamanho pequeno ou tamanho médio"
@@ -634,3 +639,26 @@ def test_relatorio_do_retrato_no_beta(tmp_path):
     assert "todos: 1/4" in texto
     assert "retratos confirmados 2/20" in texto
     assert beta.linhas_retrato([]) == ["retrato: nenhum retrato (sem os excluídos)"]
+
+
+def test_concordancia_falha_com_o_caminho(tmp_path, vocab_regras, silhueta):
+    dados = yaml.safe_load((ROOT_DIR / "config" / "retrato.yaml").read_text(encoding="utf-8"))
+    del dados["concordancia"]["partes"]["asas"]
+    dados["concordancia"]["partes"]["cauda"] = "neutro"
+    dados["concordancia"]["cores"]["dourado"] = {"f": "dourada"}
+    dados["concordancia"]["cores"]["preto"]["plural"] = "pretos"
+    destino = tmp_path / "retrato.yaml"
+    destino.write_text(yaml.safe_dump(dados, allow_unicode=True), encoding="utf-8")
+    with pytest.raises(RetratoInvalido) as e:
+        carregar_retrato(destino, *vocab_regras, silhueta)
+    texto = str(e.value)
+    assert "concordancia.partes: falta o rótulo de 'asas'" in texto
+    assert "concordancia.partes.cauda: 'neutro' não é uma forma" in texto
+    assert "concordancia.cores: 'dourado' não está no vocabulário" in texto
+    assert "concordancia.cores.preto: 'plural' não é uma forma" in texto
+
+
+def test_opcoes_levam_a_concordancia(cfg, vocab_regras, silhueta):
+    o = _servico(_banco(), cfg, vocab_regras, silhueta).opcoes()
+    assert o["concordancia"]["partes"]["dorso"] == "fp"
+    assert o["concordancia"]["cores"]["preto"]["f"] == "preta"

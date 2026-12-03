@@ -81,6 +81,21 @@ class Rotulos(_Base):
     dimensoes_bico: dict[str, str]
 
 
+FORMAS = ("m", "f", "mp", "fp")  # gênero e número: masculino, feminino, e os plurais
+
+
+class Concordancia(_Base):
+    """O gênero e o número de cada parte e as formas das cores ("cabeça preta", "asas pretas")."""
+
+    partes: dict[str, str]
+    cores: dict[str, dict[str, str]] = Field(default_factory=dict)
+
+    def cor(self, parte: str, cor: str) -> str:
+        """A cor concordando com a parte; sem a forma, a do vocabulário (masculino singular)."""
+        forma = self.partes.get(parte, "m")
+        return self.cores.get(cor, {}).get(forma, cor)
+
+
 class ConfigRetrato(_Base):
     versao: str = Field(min_length=1)
     ranking: str = Field(min_length=1)
@@ -93,6 +108,7 @@ class ConfigRetrato(_Base):
     limites: ConfigLimites
     textos: Textos
     rotulos: Rotulos
+    concordancia: Concordancia
 
     def perguntas(self) -> ConfigPerguntas:
         """A sugestão no formato da escolha de pergunta da conversa (`perguntas.escolher`)."""
@@ -149,6 +165,23 @@ def _conferir(
     for dim in DIMENSOES_BICO:
         erros += _faltam(f"rotulos.bico.{dim}", list(dims[dim]), r.bico.get(dim, {}))
     erros += [f"rotulos.bico: {d!r} não é uma dimensão" for d in r.bico if d not in DIMENSOES_BICO]
+    c = cfg.concordancia
+    erros += _faltam("concordancia.partes", partes, c.partes)
+    erros += [
+        f"concordancia.partes.{p}: {f!r} não é uma forma ({', '.join(FORMAS)})"
+        for p, f in c.partes.items()
+        if f not in FORMAS
+    ]
+    cores = voc.valores(voc.arquivo.cores_por_parte.cor)
+    erros += [
+        f"concordancia.cores: {v!r} não está no vocabulário" for v in c.cores if v not in cores
+    ]
+    erros += [
+        f"concordancia.cores.{v}: {f!r} não é uma forma ({', '.join(FORMAS)})"
+        for v, formas in c.cores.items()
+        for f in formas
+        if f not in FORMAS
+    ]
     return erros
 
 

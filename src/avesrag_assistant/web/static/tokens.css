@@ -113,6 +113,8 @@ main { flex: 1; width: 100%; max-width: 1180px; margin: 0 auto; padding: 32px 5%
   background: transparent; color: var(--verde); font-weight: 500; }
 .botao-contorno:hover { background: var(--verde-claro); }
 .botao-pequeno { height: 44px; padding: 0 20px; font-size: 16px; border-radius: 10px; }
+/* para colunas estreitas (as candidatas do retrato), com .botao ou .botao-contorno */
+.botao-compacto { height: 40px; padding: 0 14px; font-size: 15px; border-radius: 10px; white-space: nowrap; }
 .chip { height: 36px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--verde-claro);
   color: var(--verde-escuro); font-size: 14px; }
 .opcao { min-height: 44px; padding: 8px 18px; border-radius: 999px; border: 1px solid transparent;

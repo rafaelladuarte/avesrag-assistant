@@ -2,7 +2,7 @@
 # silhueta, a cor de cada parte, marcas, cauda e bico) e a API devolve as candidatas e a próxima
 # parte que mais separa as primeiras. Validado ao carregar, contra o vocabulário do builder e o
 # `regras_silhueta.yaml`. Sem este arquivo, as rotas do retrato não existem.
-versao: "1.0"
+versao: "1.1"
 
 ranking: ranking_retrato.yaml   # relativo a config/; a escolha da fase A (plano_retrato.md §10.1)
 modo: hibrido                   # o modo do retriever, como no chat
@@ -108,3 +108,28 @@ rotulos:
     comprimento: Comprimento
     espessura: Espessura
     curvatura: Curvatura
+
+# Concordância dos motivos e dos botões das partes ("cabeça preta", "asas pretas"): o gênero e o
+# número do nome da parte como a tela o mostra (m, f, mp, fp) e as formas de cada cor. A cor que
+# não muda (cinza, bege, laranja, rosa) e a forma que faltar ficam como no vocabulário.
+concordancia:
+  partes:
+    cabeca: f
+    olho: m
+    garganta: f
+    peito: m
+    barriga: f
+    dorso: fp      # "Costas"
+    asas: fp
+    cauda: f
+    bico: m
+    pernas: fp
+  cores:
+    preto: {f: preta, mp: pretos, fp: pretas}
+    branco: {f: branca, mp: brancos, fp: brancas}
+    amarelo: {f: amarela, mp: amarelos, fp: amarelas}
+    vermelho: {f: vermelha, mp: vermelhos, fp: vermelhas}
+    roxo: {f: roxa, mp: roxos, fp: roxas}
+    marrom: {mp: marrons, fp: marrons}
+    verde: {mp: verdes, fp: verdes}
+    azul: {mp: azuis, fp: azuis}

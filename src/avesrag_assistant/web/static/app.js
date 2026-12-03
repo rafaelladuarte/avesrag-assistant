@@ -556,7 +556,7 @@
   // própria tela (#retrato ou #descrever), e o voltar do navegador traz a escolha de novo
   function telaEscolha() {
     var entrada = function (href, id, titulo, texto, principal) {
-      return el("a", { class: "entrada" + (principal ? " principal" : ""), href: href, id: id },
+      return el("a", { class: "entrada" + (principal ? " entrada-destaque" : ""), href: href, id: id },
         el("span", { class: "titulo-entrada" }, titulo, icone(SETA, 22)),
         el("span", { class: "texto-entrada", texto: texto }));
     };
@@ -1236,6 +1236,12 @@
       ? el("div", { class: "botoes" },
           el("button", { class: "botao", type: "button", onclick: escolher }, "É essa"),
           el("button", { class: "botao-contorno botao-alto", type: "button", onclick: function () { location.hash = ""; } }, "Ver as outras candidatas"))
+      : deRetrato && window.AvesRetrato && window.AvesRetrato.naLista(d.species_id)
+        ? el("div", { class: "botoes" },
+            el("button", { class: "botao", type: "button", onclick: function () {
+              window.AvesRetrato.confirmar(d.species_id).then(function () { location.hash = "retrato"; });
+            } }, "É essa"),
+            el("button", { class: "botao-contorno botao-alto", type: "button", onclick: function () { location.hash = "retrato"; } }, "Ver as outras candidatas"))
       : deExplorar && !deRetrato ? el("button", { class: "botao-contorno botao-alto", type: "button", onclick: novaConversa }, "Identificar uma ave") : null;
     // V3: a ordem do template (Descrição, Como reconhecer, Comportamento, Voz, Pode ser confundido)
     var texto = function (x) {
@@ -1437,7 +1443,10 @@
     return window.AvesRetrato.tela({
       api: api,
       el: el,
+      icone: icone,
+      aviso: aviso,
       nomeProprio: nomeProprio,
+      irParaInicio: novaConversa,
       abrirEspecie: function (id) { abrirDetalhe(id, "retrato"); },
       irParaTexto: function () { location.hash = "descrever"; },
       redesenhar: function () { if (estado.tela === "retrato") desenhar(); },
