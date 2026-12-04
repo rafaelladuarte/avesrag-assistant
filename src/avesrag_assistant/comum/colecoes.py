@@ -37,7 +37,7 @@ INDICE_TEXTO = "texto_especies"
 
 # Atributos da ficha que não viram filtro: o número, a lista de pares (parte, cor), os objetos
 # medidos (bico, forma) e a silhueta do retrato, que o índice não filtra como valor simples.
-FORA_DOS_FILTROS = ("comprimento_cm", "cores_por_parte", "bico", "forma", "silhueta")
+FORA_DOS_FILTROS = ("comprimento_cm", "cores_por_parte", "bico", "forma", "silhueta", "femea")
 CHAVES_FILTRO = (
     *(nome for nome in Atributos.model_fields if nome not in FORA_DOS_FILTROS),
     "familia",
@@ -49,9 +49,15 @@ CAMPOS_WIKIAVES = ("caracteristicas", "alimentacao", "habitos", "reproducao")
 
 
 def filtros(ficha: dict[str, Any]) -> dict[str, Any]:
-    """Os `filtros` de um documento de busca, a partir da ficha (o mesmo cálculo do builder)."""
+    """Os `filtros` de um documento de busca, a partir da ficha (o mesmo cálculo do builder).
+
+    As cores e as marcas são a união das duas plumagens (B19)."""
     atributos = ficha.get("atributos") or {}
     out = {k: atributos[k] for k in CHAVES_FILTRO if atributos.get(k)}
+    femea = atributos.get("femea") or {}
+    for nome in ("cores", "marcas"):
+        if femea.get(nome):
+            out[nome] = list(dict.fromkeys([*(out.get(nome) or []), *femea[nome]]))
     familia = (ficha.get("taxonomia") or {}).get("familia")
     if familia:
         out["familia"] = familia

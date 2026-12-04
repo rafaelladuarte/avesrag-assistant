@@ -45,7 +45,7 @@ from avesrag_assistant.busca.modelos import (
     DetalheAtributo,
     Forma,
 )
-from avesrag_assistant.comum.modelos import Atributos
+from avesrag_assistant.comum.modelos import ATRIBUTOS_DE_PLUMAGEM, Atributos
 
 # Privados no builder: reaproveitados para não copiar o leitor que recusa chave duplicada.
 from avesrag_assistant.comum.vocabulario import (
@@ -360,14 +360,23 @@ def _agregar(nome: str, itens: list[Item], peso: float, penalidade: float) -> De
     )
 
 
-def pontuar(
-    atributos: AtributosObservados,
-    ficha: Atributos,
-    ranking: Ranking,
-    regras_bico: RegrasBico,
+def plumagens(ficha: Atributos) -> list[Atributos]:
+    """A ficha como está (a plumagem de referência) e, se houver `femea`, a ficha com as cores,
+    as cores por parte e as marcas da fêmea no lugar (B19). O que a fêmea não traz fica o da
+    referência: o texto pode dizer só em que ela difere."""
+    if ficha.femea is None:
+        return [ficha]
+    troca = {
+        nome: getattr(ficha.femea, nome)
+        for nome in ATRIBUTOS_DE_PLUMAGEM
+        if getattr(ficha.femea, nome) is not None
+    }
+    return [ficha, ficha.model_copy(update=troca)]
+
+
+def _pontuar_uma(
+    atributos: AtributosObservados, ficha: Atributos, ranking: Ranking, regras_bico: RegrasBico
 ) -> list[DetalheAtributo]:
-    """Um detalhe por atributo informado, na ordem dos campos (o do retrato sem peso no
-    ranking fica de fora)."""
     return [
         _agregar(
             nome,
@@ -378,6 +387,25 @@ def pontuar(
         for nome in atributos.informados()
         if nome in ranking.pesos
     ]
+
+
+def pontuar(
+    atributos: AtributosObservados,
+    ficha: Atributos,
+    ranking: Ranking,
+    regras_bico: RegrasBico,
+) -> list[DetalheAtributo]:
+    """Um detalhe por atributo informado, na ordem dos campos (o do retrato sem peso no
+    ranking fica de fora).
+
+    Com a plumagem da fêmea na ficha (B19), a descrição é comparada com cada plumagem e vale
+    a que soma mais pontos; no empate, a de referência."""
+    melhor: list[DetalheAtributo] | None = None
+    for plumagem in plumagens(ficha):
+        detalhes = _pontuar_uma(atributos, plumagem, ranking, regras_bico)
+        if melhor is None or sum(d.pontos for d in detalhes) > sum(d.pontos for d in melhor):
+            melhor = detalhes
+    return melhor or []
 
 
 def melhores_por_atributos(

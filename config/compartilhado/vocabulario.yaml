@@ -84,7 +84,7 @@ atributos:
       mascara:
         grupo: cabeca
         descricao: Faixa escura que passa pelos olhos.
-        sinonimos: [mascarado, mascarada, faixa no olho, faixa nos olhos, faixa preta no olho]
+        sinonimos: [mascarado, mascarada, faixa no olho, faixa nos olhos, faixa preta no olho, linha atras do olho, risco no olho]
       sobrancelha:
         grupo: cabeca
         descricao: Listra clara ou colorida acima do olho.
@@ -92,7 +92,7 @@ atributos:
       topete:
         grupo: cabeca
         descricao: Penas eretas no alto da cabeça.
-        sinonimos: [penacho, crista, topetinho]
+        sinonimos: [penacho, crista, topetinho, orelhas, orelhinhas, tufos, chifres]
       capuz:
         grupo: cabeca
         descricao: Cabeça inteira de uma cor que contrasta com o corpo.

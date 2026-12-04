@@ -121,6 +121,24 @@ def test_valores_da_ficha(vocab_regras):
     assert valores_da_ficha(Pergunta("bico", "comprimento"), ficha, regras) == []  # sem bico_tipo
 
 
+def test_valores_da_ficha_unem_as_plumagens(vocab_regras):
+    from avesrag_assistant.comum.modelos import Plumagem
+
+    regras = vocab_regras[1]
+    ficha = Atributos(
+        cores=["preto"],
+        cores_por_parte=[CorPorParte(parte="cabeca", cor="preto")],
+        femea=Plumagem(
+            cores=["marrom"], cores_por_parte=[CorPorParte(parte="cabeca", cor="marrom")]
+        ),
+    )
+    assert valores_da_ficha(Pergunta("cores_por_parte", "cabeca"), ficha, regras) == [
+        "preto",
+        "marrom",
+    ]
+    assert valores_da_ficha(Pergunta("cores"), ficha, regras) == ["preto", "marrom"]
+
+
 def test_pesos_softmax():
     assert pesos([1.0, 1.0], 1.0) == pytest.approx([0.5, 0.5])
     w = pesos([2.0, 0.0], 1.0)

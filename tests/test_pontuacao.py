@@ -435,3 +435,42 @@ def test_hibrido_atributos_padrao_e_invalido(tmp_path):
     assert r.hibrido.atributos == 0
     with pytest.raises(RankingInvalido, match="atributos"):
         carregar_ranking(_gravar(tmp_path, {**RANKING, "hibrido": {**HIBRIDO, "atributos": -1}}))
+
+
+# ---------------------------------------------------------------------------
+# Plumagem da fêmea (B19)
+# ---------------------------------------------------------------------------
+
+
+def _tiziu():
+    from avesrag_assistant.comum.modelos import Plumagem
+
+    return Atributos(cores=["preto"], marcas=["mascara"], femea=Plumagem(cores=["marrom"]))
+
+
+def test_femea_bate_quando_a_descricao_e_dela(obs, pontua):
+    d = pontua(obs(cores=["marrom"]), _tiziu())
+    assert (d.resultado, d.bateram) == ("bate", ["marrom"])
+
+
+def test_macho_continua_batendo(obs, pontua):
+    d = pontua(obs(cores=["preto"]), _tiziu())
+    assert d.resultado == "bate"
+
+
+def test_o_que_a_femea_nao_traz_fica_o_da_referencia(obs, pontua):
+    d = pontua(obs(marcas=["mascara"]), _tiziu())  # a fêmea não tem `marcas`: vale a do macho
+    assert d.resultado == "bate"
+
+
+def test_sem_femea_nada_muda(obs, pontua):
+    d = pontua(obs(cores=["marrom"]), Atributos(cores=["preto"]))
+    assert d.resultado == "conflita"
+
+
+def test_plumagens():
+    from avesrag_assistant.busca.pontuacao import plumagens
+
+    macho, femea = plumagens(_tiziu())
+    assert (macho.cores, femea.cores, femea.marcas) == (["preto"], ["marrom"], ["mascara"])
+    assert plumagens(Atributos(cores=["preto"])) == [Atributos(cores=["preto"])]

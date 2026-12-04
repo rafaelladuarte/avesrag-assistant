@@ -27,8 +27,8 @@ from avesrag_assistant.busca.modelos import (
     AtributosObservados,
     validar_atributos,
 )
-from avesrag_assistant.busca.pontuacao import aceitos_do_bico
-from avesrag_assistant.comum.modelos import Atributos
+from avesrag_assistant.busca.pontuacao import aceitos_do_bico, plumagens
+from avesrag_assistant.comum.modelos import ATRIBUTOS_DE_PLUMAGEM, Atributos
 from avesrag_assistant.comum.regras_silhueta import RegrasSilhueta
 from avesrag_assistant.comum.vocabulario import RegrasBico, Vocabulario
 from avesrag_assistant.conversa.config import ConfigPerguntas
@@ -79,9 +79,19 @@ def opcoes(
 
 
 def valores_da_ficha(pergunta: Pergunta, ficha: Atributos, regras_bico: RegrasBico) -> list[str]:
-    """As respostas que a ficha dá para a pergunta, na ordem da ficha; vazia = sem dado."""
+    """As respostas que a ficha dá para a pergunta, na ordem da ficha; vazia = sem dado.
+
+    Nas cores e nas marcas, vale a união das duas plumagens (B19): a resposta só descarta a
+    espécie se nem o macho nem a fêmea combinam com ela."""
     if pergunta.atributo == "cores_por_parte":
-        valores = [c.cor for c in ficha.cores_por_parte or [] if c.parte == pergunta.parte]
+        valores = [
+            c.cor
+            for f in plumagens(ficha)
+            for c in f.cores_por_parte or []
+            if c.parte == pergunta.parte
+        ]
+    elif pergunta.atributo in ATRIBUTOS_DE_PLUMAGEM:
+        valores = [v for f in plumagens(ficha) for v in getattr(f, pergunta.atributo) or []]
     elif pergunta.atributo == "bico":
         valores = aceitos_do_bico(ficha, regras_bico, pergunta.parte) or []
     elif pergunta.atributo == "forma":

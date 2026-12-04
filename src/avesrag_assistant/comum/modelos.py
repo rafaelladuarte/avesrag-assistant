@@ -56,12 +56,28 @@ class Forma(MongoModel):
     cauda: list[str] | None = None
 
 
-class Atributos(MongoModel):
-    tamanho: list[str] | None = None
-    comprimento_cm: float | None = Field(default=None, gt=0)
+class Plumagem(MongoModel):
+    """A plumagem da fêmea quando o texto diz que ela difere do macho (B19, plano_ciclo3b.md §3.1).
+
+    Os campos de cor de `Atributos` são a plumagem de referência: o macho adulto, ou a única
+    quando os sexos são iguais. Toda cor de `cores_por_parte` também está em `cores`."""
+
     cores: list[str] | None = None
     cores_por_parte: list[CorPorParte] | None = None
     marcas: list[str] | None = None
+
+
+# Os atributos que mudam entre as plumagens (os de `Plumagem`).
+ATRIBUTOS_DE_PLUMAGEM = ("cores", "cores_por_parte", "marcas")
+
+
+class Atributos(MongoModel):
+    tamanho: list[str] | None = None
+    comprimento_cm: float | None = Field(default=None, gt=0)
+    cores: list[str] | None = None  # plumagem de referência (macho adulto ou única)
+    cores_por_parte: list[CorPorParte] | None = None
+    marcas: list[str] | None = None
+    femea: Plumagem | None = None  # só quando o texto diz que a fêmea difere
     bico_tipo: str | None = None
     bico: Bico | None = None
     forma: Forma | None = None

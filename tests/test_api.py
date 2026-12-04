@@ -1416,3 +1416,22 @@ def test_guardrail_barra_campo_a_mais_ou_faixa_fora_da_legenda_no_mapa():
         conferir_especie({"species_id": "sp_a", "ocorrencia": {**base, "meses": []}})
     with pytest.raises(SaidaInvalida, match="legenda"):
         conferir_especie({"species_id": "sp_a", "ocorrencia": {**base, "regioes": {"1": "x"}}})
+
+
+def test_como_reconhecer_mostra_a_femea():
+    from avesrag_assistant.api.especies import _como_reconhecer
+
+    itens = _como_reconhecer(
+        {
+            "cores": ["preto"],
+            "femea": {
+                "cores": ["marrom", "bege"],
+                "cores_por_parte": [{"parte": "barriga", "cor": "bege"}],
+                "marcas": ["listrado"],
+            },
+        }
+    )
+    assert itens[0] == {"rotulo": "Cores do macho", "valor": "preto"}
+    assert itens[-1]["rotulo"] == "Fêmea"
+    assert itens[-1]["valor"].startswith("Marrom, bege; barriga bege; listrado")
+    assert _como_reconhecer({"cores": ["preto"]}) == [{"rotulo": "Cores", "valor": "preto"}]

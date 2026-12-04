@@ -54,10 +54,26 @@ def fotos(db: Database, species_ids: Sequence[str]) -> dict[str, dict[str, str]]
     return saida
 
 
+def _femea(femea: dict[str, Any]) -> str:
+    """A plumagem da fêmea numa linha: as cores, as cores por parte e as marcas (B19)."""
+    partes = []
+    if femea.get("cores"):
+        partes.append(_lista(femea["cores"]))
+    pares = [f"{_texto(p['parte'])} {_texto(p['cor'])}" for p in femea.get("cores_por_parte") or []]
+    if pares:
+        partes.append(", ".join(pares))
+    if femea.get("marcas"):
+        partes.append(_lista(femea["marcas"]))
+    return "; ".join(partes).capitalize()
+
+
 def _como_reconhecer(atributos: dict[str, Any]) -> list[dict[str, str]]:
+    """Os campos de cor são a plumagem de referência; com `femea`, ela é a do macho (B19)."""
     itens = []
+    femea = atributos.get("femea")
     if atributos.get("cores"):
-        itens.append({"rotulo": "Cores", "valor": _lista(atributos["cores"])})
+        rotulo = "Cores do macho" if femea else "Cores"
+        itens.append({"rotulo": rotulo, "valor": _lista(atributos["cores"])})
     for p in atributos.get("cores_por_parte") or []:
         itens.append({"rotulo": _texto(p["parte"]).capitalize(), "valor": _texto(p["cor"])})
     if atributos.get("marcas"):
@@ -65,6 +81,8 @@ def _como_reconhecer(atributos: dict[str, Any]) -> list[dict[str, str]]:
     if atributos.get("cauda"):
         # o formato; a cor da cauda, quando há, já vem de cores_por_parte com o rótulo "Cauda"
         itens.append({"rotulo": "Formato da cauda", "valor": _lista(atributos["cauda"])})
+    if femea and (texto := _femea(femea)):
+        itens.append({"rotulo": "Fêmea", "valor": texto})
     return itens
 
 
