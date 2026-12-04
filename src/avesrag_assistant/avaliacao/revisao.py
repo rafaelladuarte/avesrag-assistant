@@ -513,7 +513,13 @@ def reunir_fichas(db: Any, regras: RegrasFusao) -> dict[str, Ficha]:
     textos = textos_b03(db, ids)
     evidencias: dict[str, list[tuple[str, str, str]]] = defaultdict(list)
     for e in db[SPECIES_EXTRACTIONS].find(
-        {"species_id": {"$in": ids}, "prompt": "b01_aparencia", "validacao.ok": True}
+        # só o WikiAves: a extração da Wikipedia (ciclo 3b) tem `fonte` e evidência em inglês
+        {
+            "species_id": {"$in": ids},
+            "prompt": "b01_aparencia",
+            "fonte": {"$in": [None, "wikiaves"]},
+            "validacao.ok": True,
+        }
     ):
         saida = e.get("saida") or {}
         for item in saida.get("cores") or []:
