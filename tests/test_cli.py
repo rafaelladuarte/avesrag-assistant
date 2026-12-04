@@ -159,7 +159,10 @@ def test_avaliar(avaliacao_falsa):
     )
     assert linhas[1].split()[:3] == ["modo", "grupo", "n"]
     intervalos = [linha for linha in linhas if "IC 95%" in linha]
-    assert intervalos and all("top3" in linha for linha in intervalos)
+    assert intervalos and all("top5" in linha or "top3" in linha for linha in intervalos)
+    assert any("top5" in linha for linha in intervalos) and any(
+        "top3" in linha for linha in intervalos
+    )
     assert len(linhas) - len(intervalos) == 2 + 5 * 4 + 2  # 5 modos × 4 grupos
     assert "inalcançáveis (sem documento de busca): c003 sp_incompleta" in resultado.output
     assert (tmp_path / "reports" / "avaliacao" / "avaliacao.tsv").exists()

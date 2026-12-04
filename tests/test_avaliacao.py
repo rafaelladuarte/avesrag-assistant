@@ -62,7 +62,7 @@ def casos(vocab_regras):
 def test_metricas():
     m = metricas([1, 2, 5, None])
     assert m.n == 4
-    assert m.tops == {1: 0.25, 3: 0.5, 10: 0.75}
+    assert m.tops == {1: 0.25, 3: 0.5, 5: 0.75, 10: 0.75}
     assert m.mediana == 3.5
 
 
@@ -155,12 +155,12 @@ def avaliacao(tmp_path, casos, ranking, vocab_regras):
 
 def test_tabela(avaliacao):
     linhas = tabela(avaliacao)
-    assert linhas[0].split() == ["modo", "grupo", "n", "top1", "top3", "top10", "mediana"]
+    assert linhas[0].split() == ["modo", "grupo", "n", "top1", "top3", "top5", "top10", "mediana"]
     por_chave = {tuple(linha.split()[:2]): linha.split()[2:] for linha in linhas[1:]}
     assert len(por_chave) == 2 * 4
-    assert por_chave[("reordenado", "calibracao")] == ["1", "100%", "100%", "100%", "1"]
-    assert por_chave[("vetor", "alcancaveis")] == ["2", "0%", "100%", "100%", "2.5"]
-    assert por_chave[("vetor", "sem_llm")] == ["1", "0%", "100%", "100%", "2"]
+    assert por_chave[("reordenado", "calibracao")] == ["1", "100%", "100%", "100%", "100%", "1"]
+    assert por_chave[("vetor", "alcancaveis")] == ["2", "0%", "100%", "100%", "100%", "2.5"]
+    assert por_chave[("vetor", "sem_llm")] == ["1", "0%", "100%", "100%", "100%", "2"]
     assert por_chave[("vetor", "teste")][0] == "1"  # o inalcançável fica de fora
 
 

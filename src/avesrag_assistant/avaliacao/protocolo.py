@@ -32,6 +32,10 @@ from avesrag_assistant.avaliacao.casos import Caso
 REAMOSTRAGENS = 2000
 SEMENTE_BOOTSTRAP = 20261128
 NIVEL = 0.95
+# A meta do piloto: a espécie certa entre as 5 candidatas apresentadas (Visão, 03/12; era o top 3).
+# O top 3 continua relatado ao lado, para comparar com o histórico.
+TOP_META = 5
+TOP_HISTORICO = 3
 
 
 # ---------------------------------------------------------------------------
@@ -124,7 +128,7 @@ def intervalo_por_especie(
     return Intervalo(valor, baixo, alto, len(valores), len(grupos))
 
 
-def acerto(posicao: int | None, k: int = 3) -> float:
+def acerto(posicao: int | None, k: int = TOP_META) -> float:
     return 1.0 if posicao is not None and posicao <= k else 0.0
 
 
@@ -209,7 +213,7 @@ def coluna_padrao(cabecalho: Sequence[str]) -> str:
 def ler_acertos(
     path: Path,
     coluna: str | None = None,
-    k: int = 3,
+    k: int = TOP_META,
     filtro: Callable[[Mapping[str, str]], bool] | None = None,
 ) -> tuple[dict[str, tuple[str, float]], str]:
     """caso → (espécie esperada, acerto médio entre as linhas do caso) e a coluna usada.

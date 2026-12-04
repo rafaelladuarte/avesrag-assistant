@@ -230,15 +230,17 @@ def test_relatorio_da_simulacao():
         Simulado(C("g1", "llm"), [None, None, 12, 3], [Passo("marcas", 0.2, [])]),
     ]
     linhas = tabela(sims)
-    assert linhas[1].split() == ["pessoas", "1", "0", "0%", "0%", "100%"]
-    assert linhas[3].split() == ["pessoas", "1", "2", "100%", "100%", "100%"]
+    assert linhas[1].split() == ["pessoas", "1", "0", "0%", "0%", "100%", "100%"]
+    assert linhas[3].split() == ["pessoas", "1", "2", "100%", "100%", "100%", "100%"]
     assert resumo_perguntas(sims) == [
         "cores_por_parte: 1 pergunta(s), 0 não sei, 0 conflitando; ajudou 1, atrapalhou 0",
         "marcas: 1 pergunta(s), 1 não sei, 0 conflitando; ajudou 0, atrapalhou 0",
     ]
-    assert entradas_e_saidas(sims) == (2, 0)
+    assert entradas_e_saidas(sims, k=3) == (2, 0)
+    assert entradas_e_saidas(sims) == (1, 0)  # top 5: o p1 já estava na 5ª
     piorou = Simulado(C("p2", "foto"), [1, 1, 5, 5], [])
-    assert entradas_e_saidas([piorou]) == (0, 1)
+    assert entradas_e_saidas([piorou], k=3) == (0, 1)
+    assert entradas_e_saidas([piorou]) == (0, 0)
     tsv = linhas_tsv(sims)
     assert tsv[0] == ["caso", "esperada", "origem", "pos_0", "pos_1", "pos_2", "pos_3", "perguntas"]
     assert tsv[2][3:] == ["", "", "12", "3", "marcas=não sei"]

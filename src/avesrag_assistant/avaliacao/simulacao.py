@@ -39,7 +39,7 @@ from dataclasses import dataclass, field
 from pymongo.database import Database
 
 from avesrag_assistant.avaliacao.casos import Caso
-from avesrag_assistant.avaliacao.protocolo import acerto, intervalo_por_especie
+from avesrag_assistant.avaliacao.protocolo import TOP_META, acerto, intervalo_por_especie
 from avesrag_assistant.avaliacao.rodar import posicao
 from avesrag_assistant.busca.cache import CacheEmbeddings
 from avesrag_assistant.busca.modelos import Consulta
@@ -364,7 +364,7 @@ GRUPOS = {
     "outros": lambda s: s.caso.origem != "foto",
     "todos": lambda s: True,
 }
-TOPS = (1, 3, 10)
+TOPS = (1, 3, 5, 10)
 
 
 def tabela(simulados: Sequence[Simulado]) -> list[str]:
@@ -415,7 +415,7 @@ def resumo_perguntas(simulados: Sequence[Simulado]) -> list[str]:
     ]
 
 
-def entradas_e_saidas(simulados: Sequence[Simulado], k: int = 3) -> tuple[int, int]:
+def entradas_e_saidas(simulados: Sequence[Simulado], k: int = TOP_META) -> tuple[int, int]:
     """Quantos casos entraram no top k com as perguntas e quantos saíram dele."""
     entraram = saiu = 0
     for s in simulados:
@@ -439,7 +439,7 @@ def linhas_tsv(simulados: Sequence[Simulado]) -> list[list[str]]:
     return linhas
 
 
-def tabela_sementes(por_semente: Mapping[int, Sequence[Simulado]], k: int = 3) -> list[str]:
+def tabela_sementes(por_semente: Mapping[int, Sequence[Simulado]], k: int = TOP_META) -> list[str]:
     """Top k por grupo e número de perguntas com várias sementes (plano_ciclo1.md §3.4).
 
     Mostra a média das sementes, a pior e a melhor, e o intervalo de 95% por bootstrap

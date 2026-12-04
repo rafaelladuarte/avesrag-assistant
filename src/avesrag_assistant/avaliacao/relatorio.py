@@ -1,4 +1,4 @@
-"""Métricas e relatório da avaliação: top 1, top 3, top 10 e posição mediana.
+"""Métricas e relatório da avaliação: top 1, top 3, top 5, top 10 e posição mediana.
 
 Os grupos do relatório são os casos alcançáveis de calibração, de teste, todos
 os alcançáveis e os alcançáveis sem os gerados por LLM (`origem: llm`). Os
@@ -14,10 +14,10 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from avesrag_assistant.avaliacao.protocolo import acerto, intervalo_por_especie
+from avesrag_assistant.avaliacao.protocolo import TOP_META, acerto, intervalo_por_especie
 from avesrag_assistant.avaliacao.rodar import Avaliacao, ResultadoCaso
 
-TOPS = (1, 3, 10)
+TOPS = (1, 3, 5, 10)
 
 
 @dataclass(frozen=True)
@@ -71,7 +71,7 @@ GRUPOS_INTERVALO: dict[str, Callable[[ResultadoCaso], bool]] = {
 }
 
 
-def linhas_intervalo(av: Avaliacao, k: int = 3) -> list[str]:
+def linhas_intervalo(av: Avaliacao, k: int = TOP_META) -> list[str]:
     """O top k de cada modo e grupo com o intervalo de 95% por bootstrap por espécie."""
     linhas = []
     for modo in av.modos:

@@ -55,6 +55,8 @@ from avesrag_assistant.avaliacao.guardrails import (
     trechos_dos_prompts,
 )
 from avesrag_assistant.avaliacao.protocolo import (
+    TOP_HISTORICO,
+    TOP_META,
     atributos_do_extrator,
     decidir,
     diferenca_pareada,
@@ -452,7 +454,7 @@ def avaliar(
         "grava reports/guardrails/escopo.tsv e ignora as outras opções.",
     ),
 ) -> None:
-    """Roda o conjunto de avaliação nos modos de busca e mostra top 1, top 3 e top 10."""
+    """Roda o conjunto de avaliação nos modos de busca e mostra top 1, 3, 5 e 10 (a meta é o top 5)."""
     if escopo:
         _avaliar_escopo(tsv, prompt_c01, pago)
         return
@@ -520,8 +522,9 @@ def avaliar(
     )
     for linha in tabela(av):
         typer.echo(linha)
-    for linha in linhas_intervalo(av):
-        typer.echo(linha)
+    for k in (TOP_META, TOP_HISTORICO):  # a meta e, ao lado, o histórico
+        for linha in linhas_intervalo(av, k):
+            typer.echo(linha)
     if fora := relatorio_inalcancaveis(av):
         typer.echo(f"inalcançáveis (sem documento de busca): {', '.join(fora)}")
     caminho = gravar_tsv(av, tsv or settings.REPORTS_DIR / "avaliacao" / "avaliacao.tsv")
@@ -841,8 +844,9 @@ def simular_perguntas(
         f"posições até {ranking.vetor.especies}"
     )
     if len(lista_sementes) > 1:
-        for linha in tabela_sementes(por_semente):
-            typer.echo(linha)
+        for k in (TOP_META, TOP_HISTORICO):
+            for linha in tabela_sementes(por_semente, k):
+                typer.echo(linha)
         typer.echo(f"detalhe da semente {lista_sementes[0]}:")
     for linha in tabela_simulacao(sims):
         typer.echo(linha)
@@ -855,7 +859,7 @@ def simular_perguntas(
             f"{llm.tokens_entrada} + {llm.tokens_saida} tokens"
         )
     entraram, sairam = entradas_e_saidas(sims)
-    typer.echo(f"com as perguntas: {entraram} caso(s) entraram no top 3 e {sairam} saíram")
+    typer.echo(f"com as perguntas: {entraram} caso(s) entraram no top {TOP_META} e {sairam} saíram")
     caminho = tsv or settings.REPORTS_DIR / "simulacao" / "simulacao.tsv"
     caminho.parent.mkdir(parents=True, exist_ok=True)
     with caminho.open("w", encoding="utf-8", newline="") as fh:
@@ -1079,7 +1083,9 @@ def comparar(
         "--coluna",
         help="Coluna da posição (padrão: pos_hibrido no avaliar, a última pos_<n> no simular).",
     ),
-    k: int = typer.Option(3, "--k", min=1, help="Acerto = a esperada até a posição k."),
+    k: int = typer.Option(
+        TOP_META, "--k", min=1, help="Acerto = a esperada até a posição k (3: o histórico)."
+    ),
     origem: list[str] = typer.Option([], "--origem", help="Só os casos desta origem."),
 ) -> None:
     """Diferença pareada do top k entre dois relatórios, com o intervalo por espécie.

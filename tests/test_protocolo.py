@@ -87,7 +87,8 @@ def test_agrupar_por_especie_alarga_o_intervalo():
 
 
 def test_acerto():
-    assert acerto(3) == 1.0 and acerto(4) == 0.0 and acerto(None) == 0.0
+    assert acerto(5) == 1.0 and acerto(6) == 0.0 and acerto(None) == 0.0  # a meta: top 5
+    assert acerto(3, k=3) == 1.0 and acerto(4, k=3) == 0.0  # o histórico
     assert acerto(10, k=10) == 1.0
 
 
