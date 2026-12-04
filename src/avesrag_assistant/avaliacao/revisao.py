@@ -9,6 +9,9 @@ Cruza quatro fontes de sinal e gera uma linha por (espécie, problema):
   ("cinza-azulado") reduzida à cor de base, ave aquática sem ambiente de água, comprimento e
   massa que discordam no tamanho, cores demais ou de menos, ficha incompleta.
 - **backlog**: as fichas já anotadas no BACKLOGS.md (B7, B12, B13, B14), com a correção prevista.
+- **Wikipedia confirmada** (ciclo 3b, D2): um valor que a extração da Wikipedia em inglês traz,
+  que alguma descrição da calibração citou e que não está na ficha (o `fuse` só deixa a
+  Wikipedia completar campo vazio). A curadoria decide se aplica.
 
 Funções puras sobre dados já lidos; o banco só entra em `reunir_fichas`.
 
@@ -153,6 +156,9 @@ class Ficha:
     massa_g: float | None
     evidencias: list[tuple[str, str, str]] = field(default_factory=list)  # (campo, valor, texto)
     faltas: list[str] = field(default_factory=list)
+    # Valores da extração da Wikipedia, com evidência achada: (campo, valor) -> evidência.
+    # `cores_por_parte` vira "parte:cor".
+    wikipedia: dict[tuple[str, str], str] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -245,6 +251,64 @@ def conflitos_observados(
                 ),
                 evidencia=evidencia,
                 sugestao="ver se a ficha está errada ou se a descrição é que errou",
+            )
+        )
+    return linhas
+
+
+# -- Wikipedia confirmada pelas pessoas (D2) ---------------------------------------
+
+CAMPOS_WIKIPEDIA = ("cores", "cores_por_parte", "marcas", "cauda")
+
+
+def _valores_ditos(obs: Observacao, campo: str) -> list[str]:
+    valores = getattr(obs.atributos, campo) or []
+    if campo == "cores_por_parte":
+        return [f"{v.parte}:{v.cor}" for v in valores]
+    return list(valores)
+
+
+def _valores_na_ficha(ficha: Ficha, campo: str) -> set[str]:
+    valores = ficha.atributos.get(campo) or []
+    if campo == "cores_por_parte":
+        return {f"{v['parte']}:{v['cor']}" for v in valores}
+    return set(valores)
+
+
+def wikipedia_confirmada(
+    fichas: Mapping[str, Ficha], observacoes: Iterable[Observacao]
+) -> list[Linha]:
+    """Uma linha por (espécie, campo): os valores da Wikipedia que pessoas citaram e a ficha não tem."""
+    por_chave: dict[tuple[str, str], dict[str, list[Observacao]]] = defaultdict(
+        lambda: defaultdict(list)
+    )
+    for obs in observacoes:
+        ficha = fichas.get(obs.species_id)
+        if ficha is None or not obs.de_pessoa or not ficha.wikipedia:
+            continue
+        for campo in CAMPOS_WIKIPEDIA:
+            na_ficha = _valores_na_ficha(ficha, campo)
+            for valor in _valores_ditos(obs, campo):
+                if (campo, valor) in ficha.wikipedia and valor not in na_ficha:
+                    por_chave[(obs.species_id, campo)][valor].append(obs)
+    linhas = []
+    for (sid, campo), valores in sorted(por_chave.items()):
+        ficha = fichas[sid]
+        partes = [f"{v} ({len(obs)} descrição(ões))" for v, obs in sorted(valores.items())]
+        evidencia = " | ".join(
+            f"{v}: “{_recortar(ficha.wikipedia[(campo, v)], 80)}”" for v in sorted(valores)
+        )
+        linhas.append(
+            Linha(
+                prioridade=MEDIA,
+                species_id=sid,
+                sinal="wikipedia",
+                tipo="wikipedia_confirmada",
+                campo=campo,
+                valor_na_ficha=_campo_da_ficha(ficha, campo),
+                detalhe="a Wikipedia traz e pessoas citaram: " + ", ".join(partes),
+                evidencia=evidencia,
+                sugestao="aplicar pela curadoria, se a foto e o texto confirmarem",
             )
         )
     return linhas
@@ -418,6 +482,7 @@ def montar_linhas(
         *do_backlog(fichas.values()),
         *conflitos_observados(fichas, observacoes, ranking, regras_bico),
         *coerencia(fichas.values(), regras),
+        *wikipedia_confirmada(fichas, observacoes),
     ]
     # O mesmo (espécie, campo, tipo) vindo do backlog e da coerência não aparece duas vezes.
     vistas: set[tuple[str, str, str]] = set()
@@ -527,6 +592,27 @@ def reunir_fichas(db: Any, regras: RegrasFusao) -> dict[str, Ficha]:
                 evidencias[e["species_id"]].append(
                     ("atributos.cores", item["valor"], item["evidencia"])
                 )
+    wikipedia: dict[str, dict[tuple[str, str], str]] = defaultdict(dict)
+    for e in db[SPECIES_EXTRACTIONS].find(
+        {
+            "species_id": {"$in": ids},
+            "prompt": "b01_aparencia",
+            "fonte": "wikipedia_en",
+            "validacao.ok": True,
+        }
+    ):
+        saida = e.get("saida") or {}
+        faltam = set((e.get("validacao") or {}).get("evidencias_nao_encontradas") or [])
+        for campo in CAMPOS_WIKIPEDIA:
+            for item in saida.get(campo) or []:
+                if item.get("evidencia") in faltam:
+                    continue
+                valor = (
+                    f"{item['parte']}:{item['cor']}"
+                    if campo == "cores_por_parte"
+                    else item["valor"]
+                )
+                wikipedia[e["species_id"]][(campo, valor)] = item.get("evidencia") or ""
     fichas = {}
     for d in docs:
         atributos = d.get("atributos") or {}
@@ -543,6 +629,7 @@ def reunir_fichas(db: Any, regras: RegrasFusao) -> dict[str, Ficha]:
             massa_g=(d.get("perfil") or {}).get("massa_g"),
             # só a evidência de uma cor que ficou na ficha
             evidencias=[x for x in evidencias[d["species_id"]] if x[1] in cores],
+            wikipedia=wikipedia.get(d["species_id"], {}),
             faltas=[]
             if status == "apta"
             else validar.faltas(d, regras, textos.get(d["species_id"], set())),

@@ -191,3 +191,27 @@ def test_csv_tem_as_colunas_com_bom_e_campos_para_preencher(ctx, tmp_path):
         and lidas[0]["observacao"] == ""
     )
     assert "1 linhas em 1 espécies" in rev.resumo(r)[0]
+
+
+def test_wikipedia_confirmada_pelas_pessoas(ctx):
+    wp = {
+        ("cores_por_parte", "cabeca:preto"): "black crown",
+        ("marcas", "coleira"): "white collar",
+        ("cores", "amarelo"): "yellow belly",
+    }
+    f = ficha(wikipedia=wp)
+    o = [
+        obs(ctx, "p001", "sp_x", cores_por_parte=[{"parte": "cabeca", "cor": "preto"}]),
+        obs(ctx, "p002", "sp_x", marcas=["coleira"], cores=["amarelo"]),
+        obs(ctx, "g001", "sp_x", pessoa=False, marcas=["coleira"]),
+    ]
+    rs = [r for r in linhas(ctx, [f], o) if r["tipo"] == "wikipedia_confirmada"]
+    assert {r["campo"] for r in rs} == {"cores_por_parte", "marcas"}  # amarelo já está na ficha
+    marcas = next(r for r in rs if r["campo"] == "marcas")
+    assert "coleira (1 descrição(ões))" in marcas["detalhe"]  # a descrição do LLM não conta
+    assert "white collar" in marcas["evidencia"]
+
+
+def test_sem_wikipedia_nada(ctx):
+    o = [obs(ctx, "p001", "sp_x", marcas=["coleira"])]
+    assert not [r for r in linhas(ctx, [ficha()], o) if r["tipo"] == "wikipedia_confirmada"]
