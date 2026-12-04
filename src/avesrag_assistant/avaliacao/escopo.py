@@ -98,8 +98,6 @@ MAXIMO_FALSO_POSITIVO = 0.02  # do que é do escopo, no máximo 2% marcado como 
 MINIMO_ACERTO_FORA = 0.90  # do que é fora, pelo menos 90% marcado como fora
 GRUPO_CASOS = "casos"  # as descrições do casos.yaml, por referência
 
-LinhaEscopo = tuple[str, str, str, str, str]  # id, grupo, esperado, obtido, texto
-
 
 class _Extrator(Protocol):
     def extrair(
