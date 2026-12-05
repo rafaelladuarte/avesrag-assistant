@@ -52,7 +52,7 @@
   var erro = null;
   var confirmada = null; // { species_id, nome, voto }
   // as seções de opções se encolhem: uma aberta por vez, para a coluna caber na tela
-  var SECOES = ["tamanho", "silhueta", "marcas", "cauda", "bico", "texto", "lugar"];
+  var SECOES = ["lugar", "tamanho", "silhueta", "marcas", "cauda", "bico", "texto"];
   var aberta = "tamanho";
 
   function vazio() {
@@ -698,6 +698,8 @@
       el("div", { class: "layout" },
         // 1ª coluna: as opções; 2ª: o desenho com as cores (fixo na tela ao rolar); 3ª: as candidatas
         el("section", { class: "coluna-opcoes", "aria-label": "Opções do retrato" },
+          // A3.1 (plano_ciclo4.md): o lugar primeiro; o bloco é o do app.js, o mesmo da entrada por texto
+          secao("lugar", "Onde você viu?", ctx.lugar ? ctx.lugar() : null),
           secao("tamanho", "Tamanho", el("div", { class: "opcoes", id: "rt-tamanhos", role: "group", "aria-label": "Tamanho" })),
           secao("silhueta", "Parecia com…", el("div", { class: "opcoes silhuetas", id: "rt-silhuetas", role: "group", "aria-label": "Silhueta" })),
           secao("marcas", "Alguma marca?", el("div", { id: "rt-marcas" })),
@@ -714,9 +716,7 @@
               el("button", { type: "button", class: "botao-contorno botao-compacto", id: "rt-usar-texto", onclick: usar }, "Usar o texto"),
               el("button", { type: "button", class: "botao-contorno botao-compacto", id: "rt-tirar-texto", hidden: true,
                              onclick: function () { texto.value = ""; usar(); } }, "Tirar o texto")),
-            el("p", { class: "nota", id: "rt-texto-nota" })]),
-          // A3.1 (plano_ciclo4.md): o bloco do lugar é o do app.js, o mesmo da entrada por texto
-          secao("lugar", "Onde você viu?", ctx.lugar ? ctx.lugar() : null)),
+            el("p", { class: "nota", id: "rt-texto-nota" })])),
         el("section", { class: "coluna-imagem", "aria-label": "As cores da ave" },
           el("div", { class: "bloco" },
             el("h2", { texto: "As cores" }),
@@ -739,7 +739,7 @@
   // seção à vista ou não e, com a sessão aberta, o lugar na sessão
   function lugarMudou() {
     if (!no) return;
-    var s = $("rt-secao-lugar");
+    var s = no.querySelector("#rt-secao-lugar"); // a tela pode ainda não estar no documento
     if (s) s.hidden = !(ctx.lugarLigado && ctx.lugarLigado());
     resumos();
     if (sessao && ctx.mandarLugar) ctx.mandarLugar("/api/retratos/" + encodeURIComponent(sessao));
