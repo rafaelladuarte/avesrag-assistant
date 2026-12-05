@@ -1793,18 +1793,20 @@
       if (!estado.escopo || !estado.escopo.lugar) return null; // o servidor sem a tabela dos municípios
       var ui = estado.ondeUI;
       var titulo = el("h2", { class: "lateral-titulo onde-titulo", texto: "Onde" }); // aparece também no celular
-      if (estado.onde) {
-        return el("div", { class: "onde" }, titulo,
-          el("div", { class: "onde-atual" },
+      // o formulário fica sempre à vista (05/12: escolhido o estado, não dava para digitar a cidade);
+      // o estado escolhido limita a busca da cidade
+      var ufAtual = estado.onde ? estado.onde.lugar.uf : "";
+      var atual = estado.onde
+        ? el("div", { class: "onde-atual" },
             el("span", { texto: rotuloOnde(estado.onde) }),
-            el("button", { class: "link-botao", type: "button", onclick: function () { escolherOnde(null); } }, "Tirar")));
-      }
+            el("button", { class: "link-botao", type: "button", "aria-label": "Tirar o filtro de lugar", onclick: function () { escolherOnde(null); } }, "Tirar"))
+        : null;
       var uf = el("select", { id: "onde-uf", "aria-label": "Estado",
-          onchange: function () { if (uf.value) escolherOnde({ uf: uf.value }); } }, // o estado vale na hora
+          onchange: function () { escolherOnde(uf.value ? { uf: uf.value } : null); } }, // o estado vale na hora
         el("option", { value: "" }, "Todo o Brasil"),
         Object.keys(NOMES_UF).sort(function (a, b) { return NOMES_UF[a].localeCompare(NOMES_UF[b], "pt-BR"); })
-          .map(function (k) { return el("option", { value: k }, NOMES_UF[k]); }));
-      var campo = el("input", { id: "onde-cidade", type: "text", placeholder: "Cidade", autocomplete: "off", maxlength: "80",
+          .map(function (k) { return el("option", { value: k, selected: k === ufAtual ? "" : null }, NOMES_UF[k]); }));
+      var campo = el("input", { id: "onde-cidade", type: "text", placeholder: ufAtual ? "Cidade (" + ufAtual + ")" : "Cidade", autocomplete: "off", maxlength: "80",
         "aria-label": "Cidade", oninput: function () { ui.cidade = campo.value; },
         onkeydown: function (ev) { if (ev.key === "Enter") { ev.preventDefault(); buscarCidade(); } } });
       campo.value = ui.cidade;
@@ -1812,7 +1814,7 @@
         var texto = campo.value.trim();
         if (!texto) return;
         ui.ocupado = true; ui.aviso = null;
-        api("POST", "/api/lugar", { cidade: texto }) // homônimos viram opções ("Santa Rita (PB)")
+        api("POST", "/api/lugar", { cidade: texto, uf: ufAtual || null }) // sem estado, homônimos viram opções
           .then(function (r) {
             ui.ocupado = false;
             if (r.municipio) return escolherOnde({ cidade: r.municipio.geocodigo });
@@ -1826,7 +1828,7 @@
       };
       var escolhas = ui.opcoes.length ? ui.opcoes : ui.sugestoes;
       return el("div", { class: "onde" }, titulo,
-        el("p", { class: "onde-ajuda", texto: "As aves com listas do eBird no estado ou na região da cidade." }),
+        atual || el("p", { class: "onde-ajuda", texto: "As aves com listas do eBird no estado ou na região da cidade." }),
         uf,
         el("div", { class: "onde-cidade" }, campo,
           el("button", { class: "botao-contorno botao-compacto", type: "button", disabled: ui.ocupado ? "" : null, onclick: buscarCidade }, "Ver")),
