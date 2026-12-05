@@ -579,7 +579,7 @@ def criar_app(
         with catalogo_trava:
             if "especies" not in catalogo_pronto:
                 catalogo_pronto["especies"] = especies.quantas_na_busca(servicos.db)
-            return {"especies": catalogo_pronto["especies"], "regiao": "Uberlândia (MG)"}
+            return {"especies": catalogo_pronto["especies"], "regiao": config.regiao}
 
     @app.get("/api/especies/{species_id}/edicao")
     def campos_da_ficha(species_id: str, _: str = Depends(curador_atual)) -> dict[str, Any]:

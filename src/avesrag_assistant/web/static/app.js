@@ -493,7 +493,7 @@
     var e = estado.escopo;
     return (e
       ? "Este teste conhece as " + e.especies + " aves registradas em " + e.regiao + "."
-      : "Este teste conhece as aves registradas em Uberlândia (MG).") +
+      : "Este teste conhece as aves registradas no Triângulo Mineiro (MG).") +
       " Se você viu a ave em outro lugar, ela pode não estar entre elas.";
   }
 
@@ -693,7 +693,7 @@
     var v = estado.visao;
     var partes = [aviso()];
     var topo = el("div", { class: "faixa" },
-      el("span", { texto: "Uberlândia, MG" }),
+      el("span", { texto: estado.escopo ? estado.escopo.regiao : "Triângulo Mineiro (MG)" }),
       el("button", { class: "link-botao", type: "button", onclick: novaConversa }, "Identificar outra ave"));
     partes.push(topo);
     var corpo = el("div", { class: "conversa" });
@@ -1381,7 +1381,7 @@
       blocoErro(),
       el("div", { class: "explorar-topo" },
         el("div", {}, el("h1", { texto: "Explorar aves" }),
-          el("p", { class: "sub", texto: "Busque pelo nome ou filtre por família e escolha uma espécie para ver a ficha. São as " + todas.length + " aves de Uberlândia (MG) que o AvesRAG conhece." })),
+          el("p", { class: "sub", texto: "Busque pelo nome ou filtre por família e escolha uma espécie para ver a ficha. São as " + todas.length + " aves de " + (estado.escopo ? estado.escopo.regiao : "Triângulo Mineiro (MG)") + " que o AvesRAG conhece." })),
         el("div", { class: "campo" }, el("label", { for: "busca", texto: "Buscar espécie" }), campo),
         estado.papel === "curadoria"
           ? el("button", { class: "botao-contorno", type: "button", onclick: function () { location.hash = "revisao"; } }, "Fila de revisão das fichas")

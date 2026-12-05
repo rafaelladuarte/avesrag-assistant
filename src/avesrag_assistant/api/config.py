@@ -128,6 +128,7 @@ class ConfigApi(_Base):
     pausa: ConfigPausa = Field(default_factory=ConfigPausa)
     exibir_textos_gerados: bool = True
     exibir_confusoes: bool = False
+    regiao: str = Field(default="Triângulo Mineiro (MG)", min_length=1)  # P15, ciclo 3b
     tempo_limite_segundos: float = Field(gt=0)
     chat_especie: ConfigChatEspecie | None = None  # sem a seção, o chat da espécie não existe
     textos: Textos

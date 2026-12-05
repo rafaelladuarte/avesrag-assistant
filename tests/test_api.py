@@ -1232,7 +1232,7 @@ def test_escopo_diz_quantas_aves_a_busca_conhece(montar):
     r = m.cliente.get("/api/escopo")
     assert r.status_code == 200
     esperadas = len(m.banco["species_retrieval_docs"].distinct("species_id", {}))
-    assert r.json() == {"especies": esperadas, "regiao": "Uberlândia (MG)"}
+    assert r.json() == {"especies": esperadas, "regiao": "Triângulo Mineiro (MG)"}
 
 
 def test_pagina_nao_tem_o_numero_de_aves_fixo():
