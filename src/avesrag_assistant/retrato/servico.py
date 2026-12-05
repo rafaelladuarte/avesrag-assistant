@@ -67,6 +67,7 @@ class ServicoRetrato:
         return {
             "versao": self.config.versao,
             "minimo_visuais": self.config.minimo_visuais,
+            "apresentadas": self.config.apresentadas,
             "maximo_cores": 2,
             "caracteres_texto": self.config.texto.caracteres,
             "tamanhos": [{"id": v, "rotulo": r.tamanho[v]} for v in voc.valores("tamanho")],

@@ -101,6 +101,7 @@ class ConfigRetrato(_Base):
     ranking: str = Field(min_length=1)
     modo: Modo
     candidatas: PositiveInt
+    apresentadas: PositiveInt = 5  # as que a tela mostra antes do "Ver mais"
     mini_retratos: int = Field(ge=0)
     minimo_visuais: int = Field(ge=0)
     sugestao: ConfigSugestao
@@ -134,6 +135,8 @@ def _conferir(
         erros.append(f"modo: {cfg.modo!r} não é um dos modos ({', '.join(MODOS)})")
     if cfg.mini_retratos > cfg.candidatas:
         erros.append("mini_retratos: maior que candidatas")
+    if cfg.apresentadas > cfg.candidatas:
+        erros.append("apresentadas: maior que candidatas")
     partes = voc.partes()
     erros += [
         f"sugestao.perguntaveis: {p!r} não é uma pergunta do retrato ({', '.join(PERGUNTAVEIS)})"

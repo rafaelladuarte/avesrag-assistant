@@ -2,12 +2,13 @@
 # silhueta, a cor de cada parte, marcas, cauda e bico) e a API devolve as candidatas e a próxima
 # parte que mais separa as primeiras. Validado ao carregar, contra o vocabulário do builder e o
 # `regras_silhueta.yaml`. Sem este arquivo, as rotas do retrato não existem.
-versao: "1.1"
+versao: "1.2"
 
 ranking: ranking_retrato.yaml   # relativo a config/; a escolha da fase A (plano_retrato.md §10.1)
 modo: hibrido                   # o modo do retriever, como no chat
 candidatas: 10                  # quantas a API devolve ("Ver mais" mostra até estas)
-mini_retratos: 3                # as primeiras que levam a pintura da ficha no desenho
+apresentadas: 5                 # quantas a tela mostra antes do "Ver mais" (5 como na conversa, A5.6, 05/12)
+mini_retratos: 5                # as primeiras que levam a pintura da ficha no desenho (= apresentadas)
 minimo_visuais: 2               # itens preenchidos, sem contar a silhueta, para mostrar candidatas
 
 # A parte que pulsa: a pergunta de maior ganho sobre as primeiras candidatas

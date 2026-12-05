@@ -111,6 +111,8 @@ BTV = {
 
 def test_config_de_producao_carrega(cfg):
     assert cfg.ranking == "ranking_retrato.yaml" and cfg.minimo_visuais == 2
+    # 5 na tela, como na conversa (A5.6), todas com o mini-retrato
+    assert cfg.apresentadas == 5 and cfg.mini_retratos == cfg.apresentadas
     assert "olho" not in cfg.sugestao.partes and "pernas" not in cfg.sugestao.partes
 
 

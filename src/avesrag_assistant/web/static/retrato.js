@@ -477,7 +477,7 @@
 
   function cartao(c, i) {
     c = Object.assign({}, c, { nome: ctx.nomeProprio(c.nome) });
-    var compacta = i >= 3;
+    var compacta = i >= apresentadas(); // as do "Ver mais" vêm sem foto, para a lista não crescer demais
     var figuras = compacta ? null : el("div", { class: "figuras" },
       c.foto ? el("img", { src: c.foto.url, alt: "Foto de " + c.nome, loading: "lazy" }) : null,
       c.mini && PIX.passarinho ? el("img", { class: "mini", src: miniatura(c.mini), alt: "Retrato de " + c.nome + " pela ficha", title: "Retrato pela ficha" }) : null);
@@ -518,6 +518,9 @@
       voto);
   }
 
+  // quantas a tela mostra antes do "Ver mais" (config/retrato.yaml, 5 como na conversa)
+  function apresentadas() { return (O && O.apresentadas) || 5; }
+
   function atualizarCandidatas() {
     if (!no || !no.isConnected) return; // a pessoa está numa ficha: desenha ao voltar
     var caixa = $("rt-candidatas");
@@ -538,13 +541,13 @@
     } else if (!lista.length) {
       filhos.push(el("p", { class: "rt-vazio", texto: buscando ? "Procurando a sua ave…" : "Nenhuma candidata ainda." }));
     } else {
-      lista.slice(0, mostrarTodas ? lista.length : 3).forEach(function (c, i) { filhos.push(cartao(c, i)); });
+      lista.slice(0, mostrarTodas ? lista.length : apresentadas()).forEach(function (c, i) { filhos.push(cartao(c, i)); });
     }
     caixa.replaceChildren.apply(caixa, filhos.filter(Boolean));
     caixa.setAttribute("aria-busy", buscando ? "true" : "false");
     caixa.classList.toggle("rt-buscando", buscando && lista.length > 0); // as de antes, apagadas, até chegar a resposta
     $("rt-girando").hidden = !buscando;
-    mais.hidden = lista.length <= 3;
+    mais.hidden = lista.length <= apresentadas();
     mais.textContent = mostrarTodas ? "Ver menos" : "Ver mais";
     resumo.hidden = !lista.length;
     resumo.textContent = "Pode ser: " + lista.slice(0, 3).map(function (c) { return c.nome; }).join(", ");
