@@ -52,7 +52,7 @@
   var erro = null;
   var confirmada = null; // { species_id, nome, voto }
   // as seções de opções se encolhem: uma aberta por vez, para a coluna caber na tela
-  var SECOES = ["tamanho", "silhueta", "marcas", "cauda", "bico", "texto"];
+  var SECOES = ["tamanho", "silhueta", "marcas", "cauda", "bico", "texto", "lugar"];
   var aberta = "tamanho";
 
   function vazio() {
@@ -270,7 +270,12 @@
 
   function abrirSessao() {
     if (sessao) return Promise.resolve(sessao);
-    return ctx.api("POST", "/api/retratos").then(function (s) { guardar(s.id); return s.id; });
+    return ctx.api("POST", "/api/retratos").then(function (s) {
+      guardar(s.id);
+      // A3.1: o lugar já confirmado vai junto com a sessão nova
+      return (ctx.mandarLugar ? ctx.mandarLugar("/api/retratos/" + encodeURIComponent(s.id)) : Promise.resolve())
+        .then(function () { return s.id; });
+    });
   }
 
   function buscar() {
@@ -663,6 +668,7 @@
       cauda: cauda.join(", "),
       bico: bico.join(", "),
       texto: textoEnviado ? "em uso" : "",
+      lugar: ctx.resumoLugar ? ctx.resumoLugar() : "",
     };
     SECOES.forEach(function (s) {
       var n = $("rt-resumo-" + s);
@@ -702,13 +708,15 @@
             el("div", { class: "opcoes", id: "rt-cauda-formato", role: "group", "aria-label": "Formato da cauda" })]),
           secao("bico", "O bico", el("div", { id: "rt-bico" })),
           secao("texto", "Algo mais?", [
-            el("label", { class: "rotulo-linha", for: "rt-texto", texto: "O que mais chamou atenção: o som, o que ela fazia, o lugar (opcional)" }),
+            el("label", { class: "rotulo-linha", for: "rt-texto", texto: "O que mais chamou atenção: o som, o que ela fazia (opcional)" }),
             texto,
             el("div", { class: "opcoes linha-texto" },
               el("button", { type: "button", class: "botao-contorno botao-compacto", id: "rt-usar-texto", onclick: usar }, "Usar o texto"),
               el("button", { type: "button", class: "botao-contorno botao-compacto", id: "rt-tirar-texto", hidden: true,
                              onclick: function () { texto.value = ""; usar(); } }, "Tirar o texto")),
-            el("p", { class: "nota", id: "rt-texto-nota" })])),
+            el("p", { class: "nota", id: "rt-texto-nota" })]),
+          // A3.1 (plano_ciclo4.md): o bloco do lugar é o do app.js, o mesmo da entrada por texto
+          secao("lugar", "Onde você viu?", ctx.lugar ? ctx.lugar() : null)),
         el("section", { class: "coluna-imagem", "aria-label": "As cores da ave" },
           el("div", { class: "bloco" },
             el("h2", { texto: "As cores" }),
@@ -727,6 +735,16 @@
     criarFolha();
   }
 
+  // A3.1: o lugar mudou (no bloco ou porque a API passou a oferecê-lo): o resumo da seção, a
+  // seção à vista ou não e, com a sessão aberta, o lugar na sessão
+  function lugarMudou() {
+    if (!no) return;
+    var s = $("rt-secao-lugar");
+    if (s) s.hidden = !(ctx.lugarLigado && ctx.lugarLigado());
+    resumos();
+    if (sessao && ctx.mandarLugar) ctx.mandarLugar("/api/retratos/" + encodeURIComponent(sessao));
+  }
+
   function carregar() {
     if (carga) return carga;
     carga = Promise.all([
@@ -736,12 +754,15 @@
       O = res[0];
       O.partes.forEach(function (p) { ROTULO_PARTE[p.id] = p.rotulo; });
       criarTela();
+      if (ctx.ouvirLugar) ctx.ouvirLugar(lugarMudou);
+      lugarMudou();
     });
     carga.catch(function () { carga = null; }); // tenta de novo na próxima vez
     return carga;
   }
 
   window.AvesRetrato = {
+    lugarMudou: lugarMudou,
     // para a ferramenta que gera os quadros da animação do início (scripts/gerar_animacao_retrato.py):
     // o desenho pintado pela mesma regra da tela, uma imagem por pintura, e o centro de cada parte
     // (em fração da largura e da altura), para o "dedo" da animação tocar no lugar certo

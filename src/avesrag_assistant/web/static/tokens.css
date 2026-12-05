@@ -433,7 +433,7 @@ input[type="number"] { font: inherit; font-size: 16px; height: 48px; padding: 0 
 .seta-galeria.anterior { left: 12px; }
 .seta-galeria.proxima { right: 12px; }
 .seta-galeria:disabled { opacity: 0; pointer-events: none; }
-.contador { position: absolute; right: 12px; bottom: 12px; background: rgba(0, 0, 0, .6); color: #fff;
+.contador-galeria { position: absolute; right: 12px; bottom: 12px; background: rgba(0, 0, 0, .6); color: #fff;
   font-size: 13px; padding: 3px 10px; border-radius: 99px; }
 .credito-galeria { margin: 0; font-size: 13px; color: var(--texto-2); }
 .credito-galeria a { color: inherit; }
@@ -454,3 +454,21 @@ input[type="number"] { font: inherit; font-size: 16px; height: 48px; padding: 0 
   .painel-chat { inset: 0; width: auto; border-radius: 0; border: 0; z-index: 100; }
   body.com-chat-aberto { overflow: hidden; }
 }
+
+/* A3.1: onde a pessoa viu a ave (o mesmo bloco no texto e no retrato) */
+.lugar { display: flex; flex-direction: column; gap: 10px; }
+.lugar:empty { display: none; }
+.lugar-titulo { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; font-size: 15px; }
+.lugar-titulo svg { color: var(--verde); }
+.lugar-linha { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.lugar-linha .lugar-cidade { flex: 1 1 200px; min-width: 0; }
+.lugar-dia { font: inherit; font-size: 16px; height: 44px; padding: 0 12px; border: 1px solid var(--campo);
+  border-radius: 10px; background: var(--papel); color: var(--texto); }
+.lugar-opcoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.lugar-nota { font-size: 13px; line-height: 1.5; color: var(--texto-2); display: flex; align-items: center; gap: 8px; }
+.lugar-aviso { font-size: 14px; color: var(--terra-escuro); }
+.lugar-pergunta { font-size: 15px; line-height: 1.5; }
+.lugar-confirmado { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 10px 14px;
+  border-radius: 12px; background: var(--verde-claro); color: var(--verde-escuro); }
+.lugar-confirmado .link-botao { min-height: 32px; }
+.lugar-escolhido { flex: 1 1 auto; }

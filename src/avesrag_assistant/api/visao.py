@@ -13,6 +13,7 @@ from typing import Any
 
 from avesrag_assistant.api.exibicao import exibir
 from avesrag_assistant.api.guardrails import conferir_visao
+from avesrag_assistant.api.lugar import para_tela
 from avesrag_assistant.comum.vocabulario import RegrasBico, Vocabulario
 from avesrag_assistant.conversa.estado import EstadoConversa
 from avesrag_assistant.conversa.orquestrador import PEDIR_ESCOLHA, ROTULOS
@@ -116,5 +117,6 @@ def montar_visao(
         "confirmada": confirmada,
         "voto": e.voto,
         "mensagens_restantes": max(mensagens_por_sessao - enviadas, 0),
+        "lugar": para_tela(e.lugar),  # A3.1: só o município, a UF e o dia
     }
     return conferir_visao(visao)

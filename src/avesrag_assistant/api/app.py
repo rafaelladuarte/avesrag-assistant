@@ -27,6 +27,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from avesrag_assistant.api import especies, fila
+from avesrag_assistant.api import lugar as lugares
 from avesrag_assistant.api.config import ConfigApi
 from avesrag_assistant.api.convites import Convites
 from avesrag_assistant.api.curadoria_erro import ErroCuradoria
@@ -60,6 +61,7 @@ from avesrag_assistant.uso import CONTADOR, Contador
 if TYPE_CHECKING:
     from avesrag_assistant.api.curadoria import Curadoria
     from avesrag_assistant.chat.respondedor import RespondedorEspecie
+    from avesrag_assistant.regiao.municipios import Municipios
     from avesrag_assistant.retrato.servico import ServicoRetrato
     from avesrag_assistant.retrato.sessao import RepositorioRetratos
 
@@ -152,6 +154,7 @@ def criar_app(
     retrato: ServicoRetrato | None = None,
     retratos: RepositorioRetratos | None = None,
     proxies_confiaveis: Sequence[str] = (),
+    municipios: Municipios | None = None,
 ) -> FastAPI:
     """`metricas`: onde gravar a métrica de cada mensagem (DE3); sem ele, só a linha no log.
     `confusoes`: o "Pode ser confundido com" de cada espécie (A5.1); sem ele, a seção some.
@@ -160,7 +163,9 @@ def criar_app(
     seção `chat_especie` no api.yaml, o chat some.
     `retrato` e `retratos`: o serviço e as sessões do retrato da ave (plano_retrato.md §3.4);
     sem eles, as rotas do retrato não existem.
-    `proxies_confiaveis`: redes (CIDR) de onde o X-Forwarded-For vale, além da própria máquina."""
+    `proxies_confiaveis`: redes (CIDR) de onde o X-Forwarded-For vale, além da própria máquina.
+    `municipios`: a tabela do IBGE para o lugar onde a pessoa viu a ave (A3.1, plano_ciclo4.md);
+    sem ela, as rotas do lugar não existem e a página não oferece a localização."""
     app = FastAPI(title="AvesRAG", docs_url=None, redoc_url=None, openapi_url=None)
     confiaveis = redes(proxies_confiaveis)
     textos = config.textos
@@ -569,6 +574,40 @@ def criar_app(
             log.exception("falha no chat da espécie %s", species_id)
             raise ErroApi(500, textos.erro) from None
 
+    if municipios is not None:
+
+        @app.post("/api/lugar")
+        def buscar_lugar(
+            corpo: lugares.CorpoBuscarLugar, _: str = Depends(convite_atual)
+        ) -> dict[str, Any]:
+            """A posição ou a cidade -> o município. Não grava nem registra a coordenada (L3)."""
+            try:
+                return lugares.buscar(municipios, corpo)
+            except lugares.LugarInvalido:
+                raise ErroApi(400, textos.lugar_invalido) from None
+
+        @app.post("/api/sessoes/{sessao}/lugar")
+        def guardar_lugar(
+            sessao: str, corpo: lugares.CorpoLugar, convite: str = Depends(convite_atual)
+        ) -> dict[str, Any]:
+            try:
+                lugar = lugares.confirmar(municipios, corpo)
+            except lugares.LugarInvalido:
+                raise ErroApi(400, textos.lugar_invalido) from None
+            with trava_da(sessao):
+                e = _sessao_do_convite(sessao, convite)
+                e.lugar = lugar
+                repositorio.salvar(e)
+                return _visao(e)
+
+        @app.delete("/api/sessoes/{sessao}/lugar")
+        def tirar_lugar(sessao: str, convite: str = Depends(convite_atual)) -> dict[str, Any]:
+            with trava_da(sessao):
+                e = _sessao_do_convite(sessao, convite)
+                e.lugar = None
+                repositorio.salvar(e)
+                return _visao(e)
+
     @app.get("/api/eu")
     def quem_sou(convite: str = Depends(convite_atual)) -> dict[str, str]:
         return {"papel": convites.papel_de(convite)}
@@ -579,7 +618,11 @@ def criar_app(
         with catalogo_trava:
             if "especies" not in catalogo_pronto:
                 catalogo_pronto["especies"] = especies.quantas_na_busca(servicos.db)
-            return {"especies": catalogo_pronto["especies"], "regiao": config.regiao}
+            return {
+                "especies": catalogo_pronto["especies"],
+                "regiao": config.regiao,
+                "lugar": municipios is not None,  # A3.1: a página oferece a localização
+            }
 
     @app.get("/api/especies/{species_id}/edicao")
     def campos_da_ficha(species_id: str, _: str = Depends(curador_atual)) -> dict[str, Any]:
@@ -653,6 +696,7 @@ def criar_app(
                 sugestor=servicos.sugestor,
                 indice=servicos.indice,
                 uso_diario=uso_diario,
+                municipios=municipios,
             )
         )
 

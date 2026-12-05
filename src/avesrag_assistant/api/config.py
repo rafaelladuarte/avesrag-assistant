@@ -57,6 +57,7 @@ class Textos(_Base):
     especie_nao_encontrada: str
     sem_permissao: str
     correcao_falhou: str
+    lugar_invalido: str = "Não deu para usar esse lugar. Confira a cidade e tente de novo."
 
 
 class ConfigSaida(_Base):

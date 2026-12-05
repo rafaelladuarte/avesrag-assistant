@@ -121,6 +121,16 @@ def criar_retrato(settings: Settings, servicos, voc, regras):
     )
 
 
+def criar_municipios(settings: Settings):
+    """A tabela do IBGE para o lugar (A3.1), ou None sem `config/regiao/municipios.json.gz`."""
+    caminho = settings.CONFIG_DIR / "regiao" / "municipios.json.gz"
+    if not caminho.exists():
+        return None
+    from avesrag_assistant.regiao.municipios import carregar_municipios
+
+    return carregar_municipios(caminho)
+
+
 def criar_app_do_ambiente(
     settings: Settings | None = None,
     sessoes_em: Literal["mongo", "arquivo"] | None = None,
@@ -182,4 +192,5 @@ def criar_app_do_ambiente(
         retrato=criar_retrato(settings, servicos, voc, regras),
         retratos=retratos,
         proxies_confiaveis=settings.PROXIES_CONFIAVEIS.split(","),
+        municipios=criar_municipios(settings),
     )

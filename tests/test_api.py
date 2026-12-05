@@ -95,6 +95,7 @@ def montar(tmp_path, vocab_regras):
         confusoes=None,
         legenda_ocorrencia=(),
         chat_especie=None,
+        municipios=None,
         **limites,
     ):
         banco = _banco()
@@ -148,6 +149,7 @@ def montar(tmp_path, vocab_regras):
             confusoes=confusoes,
             legenda_ocorrencia=legenda_ocorrencia,
             chat_especie=chat_especie,
+            municipios=municipios,
             curadoria=Curadoria(
                 banco,
                 vocab_regras[0],
@@ -1232,7 +1234,8 @@ def test_escopo_diz_quantas_aves_a_busca_conhece(montar):
     r = m.cliente.get("/api/escopo")
     assert r.status_code == 200
     esperadas = len(m.banco["species_retrieval_docs"].distinct("species_id", {}))
-    assert r.json() == {"especies": esperadas, "regiao": "Triângulo Mineiro (MG)"}
+    # sem a tabela dos municípios, a página não oferece a localização (A3.1)
+    assert r.json() == {"especies": esperadas, "regiao": "Triângulo Mineiro (MG)", "lugar": False}
 
 
 def test_pagina_nao_tem_o_numero_de_aves_fixo():

@@ -25,6 +25,7 @@ from typing import Any
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
+from avesrag_assistant.api import lugar as lugares
 from avesrag_assistant.api.guardrails import (
     EntradaRecusada,
     ModeracaoIndisponivel,
@@ -37,6 +38,7 @@ from avesrag_assistant.api.limites import Limitador
 from avesrag_assistant.api.uso_diario import UsoDiario
 from avesrag_assistant.conversa.orquestrador import Sugestor
 from avesrag_assistant.llm.cache import ErroLLM
+from avesrag_assistant.regiao.municipios import Municipios
 from avesrag_assistant.retrato.modelos import Retrato, RetratoRecusado, mudou, validar_retrato
 from avesrag_assistant.retrato.servico import ServicoRetrato
 from avesrag_assistant.retrato.sessao import RepositorioRetratos, SessaoRetrato, Toque
@@ -77,6 +79,7 @@ def rotas_retrato(
     sugestor: Sugestor | None = None,
     indice: Mapping[str, str] | None = None,
     uso_diario: UsoDiario | None = None,
+    municipios: Municipios | None = None,
 ) -> APIRouter:
     rotas = APIRouter()
     cfg = servico.config
@@ -249,5 +252,29 @@ def rotas_retrato(
             s.voto = corpo.voto
             repositorio.salvar(s)
             return {"voto": s.voto}
+
+    if municipios is not None:  # A3.1: o lugar e o dia confirmados na página
+
+        @rotas.post("/api/retratos/{sessao}/lugar")
+        def guardar_lugar(
+            sessao: str, corpo: lugares.CorpoLugar, convite: str = Depends(convite_atual)
+        ) -> dict[str, Any]:
+            try:
+                lugar = lugares.confirmar(municipios, corpo)
+            except lugares.LugarInvalido:
+                raise erro(400, textos_api.lugar_invalido) from None
+            with trava_da(f"retrato:{sessao}"):
+                s = _sessao(sessao, convite)
+                s.lugar = lugar
+                repositorio.salvar(s)
+                return {"lugar": lugares.para_tela(s.lugar)}
+
+        @rotas.delete("/api/retratos/{sessao}/lugar")
+        def tirar_lugar(sessao: str, convite: str = Depends(convite_atual)) -> dict[str, Any]:
+            with trava_da(f"retrato:{sessao}"):
+                s = _sessao(sessao, convite)
+                s.lugar = None
+                repositorio.salvar(s)
+                return {"lugar": None}
 
     return rotas

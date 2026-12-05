@@ -31,7 +31,10 @@
     novaFoto: { url: "", autor: "", licenca: "", link: "" },
     todasFamilias: false, // o filtro mostra só as maiores até pedirem todas
     rascunho: "",
-    local: "",
+    // A3.1 (plano_ciclo4.md §3.1): onde e quando a pessoa viu a ave, o mesmo nas duas entradas.
+    // { geocodigo, nome, uf, origem, data } depois de confirmado; a coordenada nunca fica aqui
+    lugar: null,
+    lugarUI: { modo: "inicio", aviso: "", opcoes: [], achado: null, cidade: "" },
     ocupado: false,
     etapa: 0, // etapa do indicador de espera
     erro: null, // { texto, repetir: { texto, id } da mensagem a reenviar, ou null }
@@ -79,6 +82,9 @@
     return n ? n.charAt(0).toUpperCase() + n.slice(1) : n;
   }
   function ajustarVisao(v) {
+    if (v && v.lugar && !estado.lugar) {
+      estado.lugar = { geocodigo: null, nome: v.lugar.nome, uf: v.lugar.uf, origem: null, data: v.lugar.data };
+    }
     if (v) {
       (v.candidatas || []).forEach(function (c) { c.nome = nomeProprio(c.nome); });
       if (v.confirmada) v.confirmada.nome = nomeProprio(v.confirmada.nome);
@@ -174,6 +180,7 @@
   }
 
   var SETA = ["M5 12h14", "m13 6 6 6-6 6"];
+  var PINO = ["M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z", "M12 12.2a2.6 2.6 0 1 0 0-5.2 2.6 2.6 0 0 0 0 5.2z"];
   var VOLTAR = ["M19 12H5", "m11 18-6-6 6-6"];
 
   function guardar(id) {
@@ -261,7 +268,7 @@
       : api("POST", "/api/sessoes").then(function (v) {
           estado.visao = ajustarVisao(v);
           guardar(v.id);
-          return v.id;
+          return mandarLugar("/api/sessoes/" + encodeURIComponent(v.id)).then(function () { return v.id; });
         });
     passo
       .then(function (sessaoId) {
@@ -551,6 +558,200 @@
     return el("div", { class: "espera", "aria-live": "polite" }, el("span", { class: "titulo", texto: "Procurando a sua ave" }), linhas);
   }
 
+  // -- o lugar (A3.1, plano_ciclo4.md §3.1) -------------------------------------
+  // "Usar minha localização" ou a cidade digitada -> o município (POST /api/lugar), que a pessoa
+  // confirma com o dia. A posição sai daqui arredondada a 2 casas (~1 km) e o servidor a descarta
+  // depois de achar o município. O bloco é o mesmo no texto e no retrato; o estado fica em
+  // estado.lugar e estado.lugarUI, e cada desenho do bloco se refaz a partir dele.
+  var LUGAR_JANELA = 30; // dias para trás (o limite das observações recentes do eBird)
+  var blocosLugar = []; // os nós do bloco na tela, para redesenhar só eles
+  var ouvintesLugar = []; // quem manda o lugar à própria sessão quando ele muda (o retrato)
+
+  function lugarLigado() { return !!(estado.escopo && estado.escopo.lugar); }
+
+  function hojeBrasil() {
+    // o dia de Brasília, não o do aparelho (en-CA dá AAAA-MM-DD)
+    return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
+  }
+
+  function somarDias(iso, n) {
+    var d = new Date(iso + "T12:00:00Z");
+    d.setUTCDate(d.getUTCDate() + n);
+    return d.toISOString().slice(0, 10);
+  }
+
+  function textoDoDia(iso) {
+    var hoje = hojeBrasil();
+    if (iso === hoje) return "hoje";
+    if (iso === somarDias(hoje, -1)) return "ontem";
+    return "em " + iso.slice(8, 10) + "/" + iso.slice(5, 7);
+  }
+
+  function nomeDoLugar(m) { return m.nome + " (" + m.uf + ")"; }
+
+  // o resumo do lugar confirmado, para o cabeçalho da seção do retrato
+  function resumoLugar() {
+    var l = estado.lugar;
+    return l ? nomeDoLugar(l) + ", " + textoDoDia(l.data) : "";
+  }
+
+  // manda o lugar confirmado (ou a falta dele) a uma sessão; uma falha não atrapalha a busca
+  function mandarLugar(base) {
+    var l = estado.lugar;
+    if (!lugarLigado()) return Promise.resolve();
+    var pedido = l && l.geocodigo
+      ? api("POST", base + "/lugar", { geocodigo: l.geocodigo, origem: l.origem, data: l.data })
+      : l ? Promise.resolve() : api("DELETE", base + "/lugar");
+    return pedido.catch(function () {});
+  }
+
+  function mudouLugar() {
+    if (estado.visao && estado.visao.id && estado.visao.etapa !== "fim") {
+      mandarLugar("/api/sessoes/" + encodeURIComponent(estado.visao.id));
+    }
+    ouvintesLugar.forEach(function (f) { f(); });
+    redesenharLugar();
+  }
+
+  function redesenharLugar() {
+    // o do retrato fica (a tela dele é o mesmo nó entre as visitas); os outros, só os que estão na tela
+    blocosLugar = blocosLugar.filter(function (no) { return no.persistente || document.body.contains(no); });
+    blocosLugar.forEach(function (no) { no.replaceChildren.apply(no, conteudoLugar()); });
+  }
+
+  function lugarModo(modo, extra) {
+    var ui = estado.lugarUI;
+    ui.modo = modo;
+    ui.aviso = (extra && extra.aviso) || "";
+    if (extra && extra.opcoes) ui.opcoes = extra.opcoes;
+    if (extra && extra.achado) ui.achado = extra.achado;
+    redesenharLugar();
+  }
+
+  function respostaLugar(r, origem) {
+    if (r.municipio) {
+      lugarModo("confirmar", { achado: { geocodigo: r.municipio.geocodigo, nome: r.municipio.nome, uf: r.municipio.uf, origem: origem, data: hojeBrasil() } });
+    } else if (r.opcoes) {
+      lugarModo("opcoes", { opcoes: r.opcoes });
+    } else if (r.fora_do_brasil) {
+      lugarModo("inicio", { aviso: "Essa posição fica fora do Brasil. Digite a cidade onde você viu a ave." });
+    } else {
+      lugarModo("sugestoes", { opcoes: r.sugestoes || [] });
+    }
+  }
+
+  function usarLocalizacao() {
+    if (!navigator.geolocation) {
+      lugarModo("inicio", { aviso: "Este navegador não dá a localização. Digite a cidade." });
+      return;
+    }
+    lugarModo("buscando");
+    navigator.geolocation.getCurrentPosition(
+      function (p) {
+        var lat = Math.round(p.coords.latitude * 100) / 100, lon = Math.round(p.coords.longitude * 100) / 100;
+        api("POST", "/api/lugar", { lat: lat, lon: lon })
+          .then(function (r) { respostaLugar(r, "navegador"); })
+          .catch(function (e) { lugarModo("inicio", { aviso: e.message }); });
+      },
+      function (e) {
+        lugarModo("inicio", { aviso: e && e.code === 1
+          ? "Sem permissão para a localização. Digite a cidade."
+          : "Não consegui pegar a localização. Digite a cidade." });
+      },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 }
+    );
+  }
+
+  function buscarCidade(cidade) {
+    cidade = (cidade || "").trim();
+    if (!cidade) return;
+    estado.lugarUI.cidade = cidade;
+    lugarModo("buscando");
+    api("POST", "/api/lugar", { cidade: cidade })
+      .then(function (r) { respostaLugar(r, "digitado"); })
+      .catch(function (e) { lugarModo("inicio", { aviso: e.message }); });
+  }
+
+  function confirmarLugar(achado) {
+    estado.lugar = achado;
+    estado.lugarUI = { modo: "inicio", aviso: "", opcoes: [], achado: null, cidade: "" };
+    mudouLugar();
+  }
+
+  function campoCidade() {
+    var entrada = el("input", { type: "text", maxlength: "80", class: "lugar-cidade", "aria-label": "Cidade onde você viu a ave",
+      placeholder: "ou digite a cidade",
+      onkeydown: function (ev) { if (ev.key === "Enter") { ev.preventDefault(); buscarCidade(entrada.value); } },
+      oninput: function () { estado.lugarUI.cidade = entrada.value; } });
+    entrada.value = estado.lugarUI.cidade;
+    return el("div", { class: "lugar-linha" }, entrada,
+      el("button", { type: "button", class: "botao-contorno botao-compacto", onclick: function () { buscarCidade(entrada.value); } }, "Buscar"));
+  }
+
+  // replaceChildren põe "null" como texto: os nós vazios saem antes
+  function conteudoLugar() {
+    return montarLugar().filter(function (n) { return n; });
+  }
+
+  function montarLugar() {
+    if (!lugarLigado()) return [];
+    var ui = estado.lugarUI, l = estado.lugar;
+    var titulo = el("span", { class: "lugar-titulo" }, icone(PINO, 18), "Onde você viu? (opcional)");
+    var aviso = ui.aviso ? el("p", { class: "lugar-aviso", role: "status", texto: ui.aviso }) : null;
+    var nota = el("p", { class: "lugar-nota", texto: "Por enquanto o lugar ainda não muda as candidatas. Guardamos só a cidade e o dia, nunca a sua posição exata." });
+    if (l) {
+      return [titulo, el("div", { class: "lugar-confirmado" },
+        el("span", { class: "lugar-escolhido" }, el("b", { texto: nomeDoLugar(l) }), ", " + textoDoDia(l.data)),
+        el("button", { type: "button", class: "link-botao", onclick: function () { estado.lugar = null; mudouLugar(); } }, "Tirar"),
+        el("button", { type: "button", class: "link-botao", onclick: function () { estado.lugar = null; estado.lugarUI.modo = "inicio"; mudouLugar(); } }, "Trocar"))];
+    }
+    if (ui.modo === "buscando") {
+      return [titulo, el("p", { class: "lugar-nota", role: "status" }, el("span", { class: "girar", "aria-hidden": "true" }), " Procurando…")];
+    }
+    if (ui.modo === "confirmar" || ui.modo === "outro_dia") {
+      var a = ui.achado;
+      var pergunta = el("p", { class: "lugar-pergunta" }, "Você viu a ave perto de ", el("b", { texto: nomeDoLugar(a) }), ", ", el("b", { texto: textoDoDia(a.data) }), "?");
+      if (ui.modo === "outro_dia") {
+        var hoje = hojeBrasil();
+        var dia = el("input", { type: "date", class: "lugar-dia", "aria-label": "Dia em que viu a ave", min: somarDias(hoje, -LUGAR_JANELA), max: hoje });
+        dia.value = a.data;
+        return [titulo, pergunta, el("div", { class: "lugar-linha" }, dia,
+          el("button", { type: "button", class: "botao botao-compacto", onclick: function () {
+            if (dia.value && dia.value >= dia.min && dia.value <= dia.max) { a.data = dia.value; lugarModo("confirmar"); }
+          } }, "Usar este dia"),
+          el("button", { type: "button", class: "link-botao", onclick: function () { lugarModo("confirmar"); } }, "Voltar")),
+          el("p", { class: "lugar-nota", texto: "Até " + LUGAR_JANELA + " dias atrás." })];
+      }
+      return [titulo, pergunta, el("div", { class: "lugar-linha" },
+        el("button", { type: "button", class: "botao botao-compacto", onclick: function () { confirmarLugar(a); } }, "Sim"),
+        el("button", { type: "button", class: "botao-contorno botao-compacto", onclick: function () { lugarModo("inicio"); } }, "Outra cidade"),
+        el("button", { type: "button", class: "botao-contorno botao-compacto", onclick: function () { lugarModo("outro_dia"); } }, "Outro dia"))];
+    }
+    if (ui.modo === "opcoes" || ui.modo === "sugestoes") {
+      var escolher = function (m) {
+        return el("button", { type: "button", class: "chip", onclick: function () {
+          lugarModo("confirmar", { achado: { geocodigo: m.geocodigo, nome: m.nome, uf: m.uf, origem: "digitado", data: hojeBrasil() } });
+        } }, nomeDoLugar(m));
+      };
+      var cab = ui.modo === "opcoes" ? "Há mais de uma cidade com esse nome. Qual delas?"
+        : ui.opcoes.length ? "Não achei essa cidade. Você quis dizer:" : "Não achei essa cidade. Confira o nome.";
+      return [titulo, el("p", { class: "lugar-pergunta", texto: cab }),
+        ui.opcoes.length ? el("div", { class: "lugar-opcoes" }, ui.opcoes.map(escolher)) : null, campoCidade()];
+    }
+    return [titulo, aviso,
+      el("div", { class: "lugar-linha" },
+        el("button", { type: "button", class: "botao-contorno botao-compacto", onclick: usarLocalizacao }, icone(PINO, 18), "Usar minha localização")),
+      campoCidade(), nota];
+  }
+
+  function blocoLugar(persistente) {
+    var no = el("div", { class: "lugar", role: "group", "aria-label": "Onde você viu a ave" });
+    no.persistente = persistente === true;
+    no.replaceChildren.apply(no, conteudoLugar());
+    blocosLugar.push(no);
+    return no;
+  }
+
   // -- telas --------------------------------------------------------------------
 
   // NA3: com o retrato ligado, o início é só a escolha entre as duas entradas; cada uma abre a
@@ -634,11 +835,6 @@
     });
     area.value = estado.rascunho;
     var contagem = el("div", { class: "contador", texto: area.value.length + " / " + LIMITE });
-    var local = el("input", {
-      id: "local", type: "text", maxlength: "80", placeholder: "Cidade, bairro ou parque",
-      oninput: function () { estado.local = local.value; },
-    });
-    local.value = estado.local;
     var botao = el("button", { class: "botao", type: "submit", disabled: estado.ocupado }, "Identificar ave", icone(SETA, 20));
     var form = el(
       "form",
@@ -648,7 +844,6 @@
           ev.preventDefault();
           var texto = area.value.trim();
           if (!texto) { area.focus(); return; }
-          if (estado.local.trim()) texto += " Vi em " + estado.local.trim() + ".";
           enviar(texto);
         },
       },
@@ -663,7 +858,7 @@
           })
         )
       ),
-      el("div", { class: "campo" }, el("label", { for: "local" }, "Onde você viu (opcional)"), local),
+      blocoLugar(),
       el("div", { class: "acoes" }, botao, el("span", { class: "nota", texto: "Quanto mais detalhes, melhor: cores, tamanho, bico e o que a ave fazia." }))
     );
     var como = el(
@@ -1206,7 +1401,7 @@
           el("img", { src: im.url, alt: im.alt, loading: i ? "lazy" : "eager", referrerpolicy: "no-referrer" }),
           im.ilustracao ? el("span", { class: "selo-ilustracao", texto: "Ilustração (IA)" }) : null);
       }));
-    var contador = el("span", { class: "contador", "aria-live": "polite" });
+    var contador = el("span", { class: "contador-galeria", "aria-live": "polite" });
     var credito = el("p", { class: "credito-galeria" });
     var anterior = el("button", { class: "seta-galeria anterior", type: "button", "aria-label": "Imagem anterior", onclick: function () { ir(atual - 1); } }, icone(VOLTAR, 22));
     var proxima = el("button", { class: "seta-galeria proxima", type: "button", "aria-label": "Próxima imagem", onclick: function () { ir(atual + 1); } }, icone(SETA, 22));
@@ -1502,6 +1697,12 @@
       abrirEspecie: function (id) { abrirDetalhe(id, "retrato"); },
       irParaTexto: function () { location.hash = "descrever"; },
       redesenhar: function () { if (estado.tela === "retrato") desenhar(); },
+      // A3.1: o mesmo bloco do lugar; o retrato manda o lugar à própria sessão
+      lugar: function () { return blocoLugar(true); },
+      lugarLigado: lugarLigado,
+      resumoLugar: resumoLugar,
+      mandarLugar: mandarLugar,
+      ouvirLugar: function (f) { if (ouvintesLugar.indexOf(f) < 0) ouvintesLugar.push(f); },
     });
   }
 
@@ -1561,6 +1762,8 @@
   api("GET", "/api/escopo").then(function (e) {
     estado.escopo = e;
     Array.prototype.forEach.call(document.querySelectorAll(".texto-escopo"), function (n) { n.textContent = textoDoEscopo(); });
+    redesenharLugar();
+    if (window.AvesRetrato && window.AvesRetrato.lugarMudou) window.AvesRetrato.lugarMudou();
   }).catch(function () {});
   api("GET", "/api/retrato/ligado").then(function (r) {
     estado.retratoLigado = !!r.ligado;

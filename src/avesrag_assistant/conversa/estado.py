@@ -17,6 +17,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from avesrag_assistant.regiao.modelos import Lugar
+
 Etapa = Literal["coleta", "confirmacao", "fim"]
 
 
@@ -55,8 +57,11 @@ class EstadoConversa(_Base):
     descricoes: list[str] = Field(default_factory=list)  # o que vira embedding e sugestões
     atributos: dict[str, Any] = Field(default_factory=dict)  # AtributosObservados
     descricao_para_busca: str | None = None  # do c01; guardada, mas não vai para a busca
-    local: str | None = None
+    local: str | None = None  # o texto que o c01 extraiu da mensagem; nada o usa ainda
     data_observacao: str | None = None
+    # onde e quando a pessoa viu, confirmado na página (A3.1, plano_ciclo4.md §3.1): só o
+    # município e o dia, nunca a coordenada
+    lugar: Lugar | None = None
     pergunta: str | None = None  # chave da pergunta à espera de resposta
     pergunta_texto: str | None = None
     perguntas_feitas: list[str] = Field(default_factory=list)  # chaves, na conversa toda

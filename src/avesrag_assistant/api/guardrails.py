@@ -210,6 +210,7 @@ CAMPOS_VISAO = {
     "confirmada",
     "voto",
     "mensagens_restantes",
+    "lugar",
 }
 CAMPOS_MENSAGEM = {"papel", "texto"}
 CAMPOS_PERGUNTA = {"texto", "opcoes", "numero", "de"}
@@ -224,6 +225,7 @@ CAMPOS_CANDIDATA = {
 }
 CAMPOS_FOTO = {"url", "credito", "link"}
 CAMPOS_CONFIRMADA = {"species_id", "nome", "nome_cientifico"}
+CAMPOS_LUGAR = {"nome", "uf", "data"}  # A3.1: nunca o geocódigo nem a coordenada
 CAMPOS_ESPECIE = {
     "species_id",
     "nome",
@@ -290,6 +292,8 @@ def conferir_visao(v: dict[str, Any]) -> dict[str, Any]:
             _conferir(c["foto"], CAMPOS_FOTO, "foto")
     if v.get("confirmada"):
         _conferir(v["confirmada"], CAMPOS_CONFIRMADA, "confirmada")
+    if v.get("lugar"):
+        _conferir(v["lugar"], CAMPOS_LUGAR, "lugar")
     return v
 
 

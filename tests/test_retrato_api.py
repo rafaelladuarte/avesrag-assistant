@@ -18,6 +18,7 @@ from avesrag_assistant.busca.pontuacao import carregar_ranking
 from avesrag_assistant.comum.colecoes import SPECIES
 from avesrag_assistant.conversa.config import carregar_conversa
 from avesrag_assistant.conversa.orquestrador import Servicos
+from avesrag_assistant.regiao.municipios import Municipios
 from avesrag_assistant.retrato.config import RetratoInvalido, carregar_retrato
 from avesrag_assistant.retrato.modelos import (
     RetratoRecusado,
@@ -31,6 +32,7 @@ from avesrag_assistant.settings import ROOT_DIR
 from avesrag_assistant.uso import Contador
 from conftest import BancoFalso
 from test_api import ModeradorFalso, _config, _entrar
+from test_lugar import dados_de_teste
 from test_orquestrador import ExtratorFalso, RedatorFalso, SugestorFalso
 
 FOTO = {"url": "https://exemplo/a.jpg", "credito": "Foto: Fulano", "link": "https://exemplo/a"}
@@ -329,7 +331,7 @@ class SugestorContado(SugestorFalso):
 
 @pytest.fixture
 def montar(tmp_path, vocab_regras, silhueta, cfg):
-    def _montar(moderador=None, sugeridas=(), com_retrato=True, **limites):
+    def _montar(moderador=None, sugeridas=(), com_retrato=True, municipios=None, **limites):
         banco = _banco()
         contador = Contador()
         sugestor = SugestorContado(contador, sugeridas)
@@ -356,7 +358,7 @@ def montar(tmp_path, vocab_regras, silhueta, cfg):
             servicos, config, RepositorioArquivo(tmp_path / "sessoes"), convites, limitador,
             moderador, contador, dia=lambda: "2026-12-03",
             retrato=_servico(banco, cfg, vocab_regras, silhueta) if com_retrato else None,
-            retratos=retratos if com_retrato else None,
+            retratos=retratos if com_retrato else None, municipios=municipios,
         )  # fmt: skip
         cliente = TestClient(app, base_url="http://testserver", client=("127.0.0.1", 50000))
         return Montagem(cliente, convites, contador, sugestor, moderador, retratos, limitador)
@@ -666,3 +668,16 @@ def test_opcoes_levam_a_concordancia(cfg, vocab_regras, silhueta):
     o = _servico(_banco(), cfg, vocab_regras, silhueta).opcoes()
     assert o["concordancia"]["partes"]["dorso"] == "fp"
     assert o["concordancia"]["cores"]["preto"]["f"] == "preta"
+
+
+def test_retrato_guarda_o_lugar(montar):
+    # A3.1 (plano_ciclo4.md): o município e o dia confirmados na página
+    m = montar(municipios=Municipios.de_dados(dados_de_teste()))
+    _entrar(m)
+    sessao = _abrir(m)
+    corpo = {"geocodigo": "2513703", "origem": "digitado"}
+    r = m.cliente.post(f"/api/retratos/{sessao}/lugar", json=corpo)
+    assert r.status_code == 200 and r.json()["lugar"]["nome"] == "Santa Rita"
+    assert m.retratos.carregar(sessao).lugar.uf == "PB"
+    assert m.cliente.delete(f"/api/retratos/{sessao}/lugar").json() == {"lugar": None}
+    assert m.retratos.carregar(sessao).lugar is None

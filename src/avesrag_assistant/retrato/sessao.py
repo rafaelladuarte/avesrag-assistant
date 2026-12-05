@@ -18,6 +18,7 @@ from pymongo.database import Database
 
 from avesrag_assistant.api.sessoes import CONVERSATIONS
 from avesrag_assistant.conversa.estado import agora
+from avesrag_assistant.regiao.modelos import Lugar
 
 TIPO = "retrato"
 
@@ -47,6 +48,7 @@ class SessaoRetrato(_Base):
     sugeridas: list[str] = Field(default_factory=list)  # do c04, para o texto de agora
     textos: int = 0  # textos novos mandados ao c04
     toques: list[Toque] = Field(default_factory=list)
+    lugar: Lugar | None = None  # A3.1: o município e o dia confirmados na página
     confirmada: str | None = None
     posicao_confirmada: int | None = None  # 1 = a primeira do último retrato; None = fora
     itens_na_confirmacao: int | None = None
