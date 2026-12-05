@@ -240,3 +240,57 @@ def test_lugar_grava_no_mongo_sem_tipo_que_o_bson_recusa(municipios):
         SessaoRetrato(id="b2", convite="x", lugar=lugar),
     ):
         bson.encode(sessao.model_dump())  # levanta InvalidDocument se houver um tipo estranho
+
+
+# -- o filtro "Onde" do Explorar (05/12) --------------------------------------------------------
+
+
+def _dados_com_regiao():
+    d = dados_de_teste()
+    d["municipios"] = [m + (["317001", "Uberlândia"] if m[2] == "MG" else ["250001", "João Pessoa"])
+                       for m in d["municipios"]]  # fmt: skip
+    return d
+
+
+class _Fichas:
+    def __init__(self, docs):
+        self.docs = docs
+
+    def find(self, filtro, projecao):
+        return [dict(d) for d in self.docs]
+
+
+def test_onde_cidade_conta_pela_regiao_e_uf_soma_as_regioes():
+    from avesrag_assistant.api.onde import LugarDesconhecido, Onde
+
+    fichas = [
+        {"species_id": "sp_a", "ocorrencia": {"regioes": {"317001": {"listas": 50, "total": 100}}}},
+        {"species_id": "sp_b", "ocorrencia": {"regioes": {"317001": {"listas": 0, "total": 100}}}},
+        {"species_id": "sp_c", "ocorrencia": {"regioes": {"250001": {"listas": 5, "total": 10}}}},
+    ]
+
+    class Projetadas(_Fichas):  # a projeção do Mongo: só as regiões pedidas
+        def find(self, filtro, projecao):
+            pedidas = {k.rsplit(".", 1)[1] for k in projecao if k.startswith("ocorrencia.")}
+            return [
+                {"species_id": d["species_id"], "ocorrencia": {"regioes": {
+                    c: r for c, r in d["ocorrencia"]["regioes"].items() if c in pedidas}}}
+                for d in self.docs
+            ]  # fmt: skip
+
+    banco = {"species": Projetadas(fichas)}
+    onde = Onde(banco, Municipios.de_dados(_dados_com_regiao()), ["317001"])
+    r = onde.buscar(geocodigo="3170206")
+    assert r["lugar"]["regiao"] == "Uberlândia" and r["no_escopo"] is True
+    assert r["frequencias"] == {"sp_a": 0.5}  # sp_b sem lista fica de fora
+    r = onde.buscar(uf="pb")
+    assert r["frequencias"] == {"sp_c": 0.5} and r["no_escopo"] is False
+    for ruim in ({"geocodigo": "9999999"}, {"uf": "XX"}, {}):
+        with pytest.raises(LugarDesconhecido):
+            onde.buscar(**ruim)
+
+
+def test_tabela_real_tem_a_regiao_imediata():
+    m = carregar_municipios(ROOT_DIR / "config" / "regiao" / "municipios.json.gz")
+    araguari = m.por_geocodigo["3103504"]
+    assert (araguari.regiao, araguari.regiao_nome) == ("310059", "Uberlândia")

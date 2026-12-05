@@ -10,7 +10,9 @@ UFs, da API de localidades. Só a biblioteca padrão.
     poetry run python scripts/preparar_municipios.py
     poetry run python scripts/preparar_municipios.py --malha m.json --nomes n.json   # já baixados
 
-Saída: {fonte, gerado_em, municipios: [[geocódigo, nome, UF], ...], malha: TopoJSON}.
+Saída: {fonte, gerado_em, municipios: [[geocódigo, nome, UF, região imediata, nome dela], ...],
+malha: TopoJSON}. A região imediata (05/12) é a do filtro "Onde" do "Explorar aves": a cidade conta
+pelas listas do eBird da região dela, como no mapa da ficha.
 """
 
 from __future__ import annotations
@@ -40,7 +42,16 @@ def baixar(url: str) -> object:
 
 
 def montar(malha: dict, nomes: list[dict]) -> dict:
-    municipios = sorted([str(m["municipio-id"]), m["municipio-nome"], m["UF-sigla"]] for m in nomes)
+    municipios = sorted(
+        [
+            str(m["municipio-id"]),
+            m["municipio-nome"],
+            m["UF-sigla"],
+            str(m["regiao-imediata-id"]),
+            m["regiao-imediata-nome"],
+        ]
+        for m in nomes
+    )
     geometrias = next(iter(malha["objects"].values()))["geometries"]
     com_malha = {g["properties"]["codarea"] for g in geometrias}
     sem_malha = [m for m in municipios if m[0] not in com_malha]

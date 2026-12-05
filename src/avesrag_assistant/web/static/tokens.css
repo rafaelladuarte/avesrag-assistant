@@ -329,6 +329,21 @@ dl.reconhecer dd { margin: 0; font-size: 15px; line-height: 1.5; }
   border: 1px solid var(--linha); border-radius: 16px; padding: 16px 12px; }
 .lateral > summary { display: none; }
 .lateral-titulo { font-size: 15px; font-weight: 700; color: var(--texto-2); padding: 0 8px 8px; }
+.onde { display: flex; flex-direction: column; gap: 8px; padding: 0 8px 16px; margin-bottom: 12px; border-bottom: 1px solid var(--linha); }
+.onde .lateral-titulo { padding: 0 0 2px; }
+.onde-ajuda { font-size: 13px; color: var(--texto-2); line-height: 1.4; }
+.onde select, .onde input { font: inherit; font-size: 15px; min-height: 40px; padding: 0 10px; border: 1px solid var(--campo);
+  border-radius: 10px; background: #fff; color: var(--texto); width: 100%; }
+.onde-cidade { display: flex; gap: 6px; }
+.onde-cidade input { flex: 1; min-width: 0; }
+.onde-aviso { font-size: 13px; color: var(--terra-escuro); }
+.onde-opcoes { display: flex; flex-wrap: wrap; gap: 6px; }
+.onde-opcoes .chip-filtro { min-height: 34px; font-size: 13px; padding: 0 10px; }
+.onde-atual { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 10px;
+  background: var(--verde); color: #fff; border-radius: 10px; font-weight: 500; font-size: 15px; }
+.onde-atual .link-botao { color: #fff; }
+.aviso-onde { font-size: 14px; line-height: 1.5; color: var(--texto-2); background: var(--papel-2); border: 1px solid var(--linha);
+  border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; }
 .arvore, .arvore ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
 .arvore .familias { margin: 2px 0 6px 14px; padding-left: 8px; border-left: 2px solid var(--linha); }
 .linha-ordem { display: flex; align-items: stretch; gap: 2px; }
@@ -359,7 +374,8 @@ dl.reconhecer dd { margin: 0; font-size: 15px; line-height: 1.5; }
     min-height: 48px; padding: 8px 16px; cursor: pointer; font-weight: 500; }
   .lateral > summary .atual { color: var(--verde-escuro); font-weight: 400; font-size: 14px; text-align: right; }
   .lateral[open] > summary { border-bottom: 1px solid var(--linha); }
-  .lateral-titulo { display: none; }
+  .lateral-titulo:not(.onde-titulo) { display: none; }
+  .lateral .onde { padding: 12px 16px 16px; margin-bottom: 0; }
   .lateral .arvore { padding: 8px; }
 }
 .lista-topo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 16px; margin-bottom: 14px; }

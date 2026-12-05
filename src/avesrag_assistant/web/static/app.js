@@ -21,6 +21,8 @@
     escopo: null, // { especies, regiao }: quantas aves a busca conhece (P15)
     busca: "",
     familia: null,
+    onde: null, // o filtro "Onde" do Explorar: { param: {uf} | {cidade}, lugar, no_escopo, frequencias }
+    ondeUI: { cidade: "", opcoes: [], sugestoes: [], aviso: null, ocupado: false },
     ordenar: "nome", // a ordem das aves no Explorar: "nome" ou "vistas" (eBird da região)
     rolarParaLista: false, // no celular, depois de escolher um grupo, a página desce até a lista
     ordem: null, // o filtro da lateral do "Explorar aves": uma ordem ou uma família (nomes populares)
@@ -459,21 +461,22 @@
         .catch(function (e) { estado.erro = { texto: e.message, repetir: null }; })
         .then(function () { desenhar(); window.scrollTo(0, 0); });
       desenhar();
-    } else if (h === "explorar" || h.indexOf("explorar/") === 0) {
+    } else if (/^explorar(\/|\?|$)/.test(h)) { // #explorar[/ordem[/família]][?uf=..|?cidade=..]
       estado.tela = "explorar";
       estado.erro = null;
       var rolagem = estado.rolagemExplorar || 0; // voltando de uma ficha aberta daqui
       var paraLista = estado.rolarParaLista;
       estado.rolagemExplorar = null; estado.rolarParaLista = false;
-      carregarCatalogo()
+      var caminho = h.split("?")[0], param = ondeDaConsulta(h.split("?")[1]);
+      Promise.all([carregarCatalogo(), carregarOnde(param)])
         .catch(function (e) { estado.erro = { texto: e.message, repetir: null }; })
         .then(function () {
-          filtroDoHash(h.split("/").slice(1));
+          filtroDoHash(caminho.split("/").slice(1));
           desenhar();
           var alvo = document.getElementById("explorar-lista");
           if (paraLista && alvo) alvo.scrollIntoView({ block: "start" }); else window.scrollTo(0, rolagem);
         });
-      if (estado.catalogo) filtroDoHash(h.split("/").slice(1));
+      if (estado.catalogo) filtroDoHash(caminho.split("/").slice(1));
       desenhar();
     } else if (h === "descrever") {
       estado.modoTexto = true;
@@ -1592,14 +1595,56 @@
     return semAcento(s || "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
   }
 
-  function hashDoFiltro(ordem, familia) {
+  var NOMES_UF = {
+    AC: "Acre", AL: "Alagoas", AM: "Amazonas", AP: "Amapá", BA: "Bahia", CE: "Ceará", DF: "Distrito Federal",
+    ES: "Espírito Santo", GO: "Goiás", MA: "Maranhão", MG: "Minas Gerais", MS: "Mato Grosso do Sul",
+    MT: "Mato Grosso", PA: "Pará", PB: "Paraíba", PE: "Pernambuco", PI: "Piauí", PR: "Paraná",
+    RJ: "Rio de Janeiro", RN: "Rio Grande do Norte", RO: "Rondônia", RR: "Roraima", RS: "Rio Grande do Sul",
+    SC: "Santa Catarina", SE: "Sergipe", SP: "São Paulo", TO: "Tocantins",
+  };
+
+  // O "Onde" no endereço: ?uf=MG ou ?cidade=<geocódigo>; a cidade conta pela região imediata dela
+  function consultaOnde(param) {
+    if (!param) return "";
+    return param.uf ? "?uf=" + param.uf : "?cidade=" + param.cidade;
+  }
+
+  function ondeDaConsulta(consulta) {
+    var m = /^uf=([A-Za-z]{2})$/.exec(consulta || "") || null;
+    if (m) return { uf: m[1].toUpperCase() };
+    m = /^cidade=(\d{7})$/.exec(consulta || "");
+    return m ? { cidade: m[1] } : null;
+  }
+
+  function rotuloOnde(onde) {
+    if (!onde) return "";
+    var l = onde.lugar;
+    return l.tipo === "uf" ? NOMES_UF[l.uf] || l.uf : l.nome + " (" + l.uf + ") e região";
+  }
+
+  function carregarOnde(param) {
+    if (!param) { estado.onde = null; return Promise.resolve(); }
+    if (estado.onde && consultaOnde(estado.onde.param) === consultaOnde(param)) return Promise.resolve();
+    var q = param.uf ? "uf=" + encodeURIComponent(param.uf) : "geocodigo=" + encodeURIComponent(param.cidade);
+    return api("GET", "/api/onde?" + q).then(function (r) {
+      r.param = param;
+      estado.onde = r;
+    }).catch(function (e) {
+      estado.onde = null;
+      estado.ondeUI.aviso = e.message;
+    });
+  }
+
+  function hashDoFiltro(ordem, familia, onde) {
+    var sufixo = consultaOnde(onde === undefined ? estado.onde && estado.onde.param : onde);
+
     var cat = estado.catalogo || [];
     var achar = function (campo, valor, popular) {
       for (var i = 0; i < cat.length; i++) if (cat[i][campo] === valor) return slug(cat[i][popular] || valor);
       return slug(valor);
     };
-    if (!ordem) return "explorar";
-    return "explorar/" + achar("ordem", ordem, "ordem_popular") + (familia ? "/" + achar("familia", familia, "familia_popular") : "");
+    if (!ordem) return "explorar" + sufixo;
+    return "explorar/" + achar("ordem", ordem, "ordem_popular") + (familia ? "/" + achar("familia", familia, "familia_popular") : "") + sufixo;
   }
 
   function filtroDoHash(partes) {
@@ -1661,7 +1706,8 @@
       return !termo || semAcento(e.nome).indexOf(termo) !== -1 || semAcento(e.nome_cientifico).indexOf(termo) !== -1
         || (compacto.length >= 3 && semAcento(e.nome).replace(/[^a-z0-9]/g, "").indexOf(compacto) !== -1);
     };
-    var base = todas.filter(passaBusca); // os totais da lateral respeitam a busca
+    var freqOnde = estado.onde ? estado.onde.frequencias : null;
+    var base = todas.filter(function (e) { return passaBusca(e) && (!freqOnde || freqOnde[e.species_id] !== undefined); }); // os totais da lateral respeitam a busca e o lugar
     // A lateral (05/12): ordem > família, pelos nomes populares (config/familias.yaml), da maior
     // para a menor. Uma ordem com uma família só não abre: a família repetiria a ordem.
     var porOrdem = {};
@@ -1681,12 +1727,13 @@
       return (!estado.ordem || e.ordem === estado.ordem) && (!estado.familia || e.familia === estado.familia);
     });
     // "Mais vistas": a fração das listas do eBird da região que registram a ave; sem dado, no fim
-    var temFrequencia = todas.some(function (e) { return e.frequencia !== null && e.frequencia !== undefined; });
+    var temFrequencia = !!freqOnde || todas.some(function (e) { return e.frequencia !== null && e.frequencia !== undefined; });
     var porVistas = temFrequencia && estado.ordenar === "vistas";
+    var frequenciaDe = function (e) { var f = freqOnde ? freqOnde[e.species_id] : e.frequencia; return f === undefined ? null : f; };
     if (porVistas) {
       lista = lista.slice().sort(function (a, b) {
-        var fa = a.frequencia === null || a.frequencia === undefined ? -1 : a.frequencia;
-        var fb = b.frequencia === null || b.frequencia === undefined ? -1 : b.frequencia;
+        var fa = frequenciaDe(a) === null ? -1 : frequenciaDe(a);
+        var fb = frequenciaDe(b) === null ? -1 : frequenciaDe(b);
         return fb - fa || a.nome.localeCompare(b.nome, "pt-BR");
       });
     }
@@ -1734,16 +1781,74 @@
               }))
             : null);
       }));
+    // "Onde" (05/12): o estado ou a cidade (pela região imediata dela, como o mapa da ficha)
+    var escolherOnde = function (param) {
+      estado.ondeUI = { cidade: "", opcoes: [], sugestoes: [], aviso: null, ocupado: false };
+      if (param) estado.ordenar = "vistas"; // num lugar, as mais vistas ali primeiro
+      estado.lateralAberta = false;
+      estado.rolarParaLista = celular();
+      location.hash = hashDoFiltro(estado.ordem, estado.familia, param);
+    };
+    var blocoOnde = function () {
+      if (!estado.escopo || !estado.escopo.lugar) return null; // o servidor sem a tabela dos municípios
+      var ui = estado.ondeUI;
+      var titulo = el("h2", { class: "lateral-titulo onde-titulo", texto: "Onde" }); // aparece também no celular
+      if (estado.onde) {
+        return el("div", { class: "onde" }, titulo,
+          el("div", { class: "onde-atual" },
+            el("span", { texto: rotuloOnde(estado.onde) }),
+            el("button", { class: "link-botao", type: "button", onclick: function () { escolherOnde(null); } }, "Tirar")));
+      }
+      var uf = el("select", { id: "onde-uf", "aria-label": "Estado",
+          onchange: function () { if (uf.value) escolherOnde({ uf: uf.value }); } }, // o estado vale na hora
+        el("option", { value: "" }, "Todo o Brasil"),
+        Object.keys(NOMES_UF).sort(function (a, b) { return NOMES_UF[a].localeCompare(NOMES_UF[b], "pt-BR"); })
+          .map(function (k) { return el("option", { value: k }, NOMES_UF[k]); }));
+      var campo = el("input", { id: "onde-cidade", type: "text", placeholder: "Cidade", autocomplete: "off", maxlength: "80",
+        "aria-label": "Cidade", oninput: function () { ui.cidade = campo.value; },
+        onkeydown: function (ev) { if (ev.key === "Enter") { ev.preventDefault(); buscarCidade(); } } });
+      campo.value = ui.cidade;
+      var buscarCidade = function () {
+        var texto = campo.value.trim();
+        if (!texto) return;
+        ui.ocupado = true; ui.aviso = null;
+        api("POST", "/api/lugar", { cidade: texto }) // homônimos viram opções ("Santa Rita (PB)")
+          .then(function (r) {
+            ui.ocupado = false;
+            if (r.municipio) return escolherOnde({ cidade: r.municipio.geocodigo });
+            ui.opcoes = r.opcoes || [];
+            ui.sugestoes = r.sugestoes || [];
+            ui.aviso = ui.opcoes.length ? "Há mais de uma cidade com esse nome. Qual delas?"
+              : ui.sugestoes.length ? "Não achei essa cidade. Você quis dizer:" : "Não achei essa cidade. Confira o nome.";
+            desenhar();
+          })
+          .catch(function (e) { ui.ocupado = false; ui.aviso = e.message; desenhar(); });
+      };
+      var escolhas = ui.opcoes.length ? ui.opcoes : ui.sugestoes;
+      return el("div", { class: "onde" }, titulo,
+        el("p", { class: "onde-ajuda", texto: "As aves com listas do eBird no estado ou na região da cidade." }),
+        uf,
+        el("div", { class: "onde-cidade" }, campo,
+          el("button", { class: "botao-contorno botao-compacto", type: "button", disabled: ui.ocupado ? "" : null, onclick: buscarCidade }, "Ver")),
+        ui.aviso ? el("p", { class: "onde-aviso", role: "status", texto: ui.aviso }) : null,
+        escolhas.length
+          ? el("div", { class: "onde-opcoes" }, escolhas.map(function (m) {
+              return el("button", { class: "chip-filtro", type: "button", onclick: function () { escolherOnde({ cidade: m.geocodigo }); } }, m.nome + " (" + m.uf + ")");
+            }))
+          : null);
+    };
     // no computador a lateral está sempre aberta; no celular, um <details> recolhido mostra o filtro atual
     var lateral = el("details", { class: "lateral", open: !celular() || estado.lateralAberta ? "" : null,
         ontoggle: function () { if (celular()) estado.lateralAberta = lateral.open; } },
-      el("summary", {}, el("span", { texto: "Filtrar por grupo" }), el("span", { class: "atual", texto: titulo || "Todas as aves" })),
+      el("summary", {}, el("span", { texto: "Filtrar por lugar e grupo" }), el("span", { class: "atual", texto: [estado.onde ? rotuloOnde(estado.onde) : null, titulo].filter(Boolean).join(" · ") || "Todas as aves" })),
+      blocoOnde(),
       el("h2", { class: "lateral-titulo", texto: "Grupos de aves" }),
       arvore);
     var textoVistas = function (f) {
+      var onde = estado.onde ? " em " + rotuloOnde(estado.onde) : "";
       if (f === null || f === undefined) return "Sem listas do eBird na região";
       var pct = f * 100;
-      return "Em " + (pct >= 1 ? Math.round(pct) + "%" : "menos de 1%") + " das listas do eBird"; // as da região, como diz o botão
+      return "Em " + (pct >= 1 ? Math.round(pct) + "%" : "menos de 1%") + " das listas do eBird" + onde; // sem lugar: as da região da base
     };
     var cartoes = lista.map(function (e) {
       return el("button", { class: "cartao-especie", type: "button", onclick: function () { abrirDetalhe(e.species_id, "explorar"); } },
@@ -1752,7 +1857,7 @@
           el("span", { class: "nome-comum", texto: e.nome }),
           el("span", { class: "cient", texto: e.nome_cientifico }),
           estado.familia ? null : el("span", { class: "familia", texto: e.familia_popular }), // com a família no filtro, ela se repetiria em todos
-          porVistas ? el("span", { class: "vistas", texto: textoVistas(e.frequencia) }) : null));
+          porVistas ? el("span", { class: "vistas", texto: textoVistas(frequenciaDe(e)) }) : null));
     });
     var termoVisivel = estado.busca.trim();
     var limparBusca = function () { estado.busca = ""; desenhar(); var c = document.getElementById("busca"); if (c) c.focus(); };
@@ -1762,19 +1867,19 @@
           el("div", {},
             el("b", { texto: termoVisivel
               ? "Nenhuma ave com “" + termoVisivel + "”" + (titulo ? " em " + titulo : "") + "."
-              : "Nenhuma ave neste grupo." }),
+              : estado.onde ? "Nenhuma ave deste grupo tem listas do eBird em " + rotuloOnde(estado.onde) + "." : "Nenhuma ave neste grupo." }),
             sugestoes.length
               ? el("div", { class: "sugestoes" }, el("span", { texto: "Você quis dizer:" }),
                   sugestoes.map(function (e) {
                     return el("button", { class: "chip-filtro", type: "button", onclick: function () {
                       estado.busca = e.nome;
-                      if (estado.ordem && e.ordem !== estado.ordem) location.hash = "explorar"; else desenhar();
+                      if (estado.ordem && e.ordem !== estado.ordem) location.hash = hashDoFiltro(null, null); else desenhar();
                     } }, e.nome);
                   }))
               : el("p", { texto: "Confira o nome, ou descreva a ave e o AvesRAG sugere quais podem ser." })),
           el("div", { class: "botoes" },
             titulo && termoVisivel
-              ? el("button", { class: "botao-contorno", type: "button", onclick: function () { location.hash = "explorar"; } }, "Buscar em todas as aves")
+              ? el("button", { class: "botao-contorno", type: "button", onclick: function () { location.hash = hashDoFiltro(null, null); } }, "Buscar em todas as aves")
               : termoVisivel ? el("button", { class: "botao-contorno", type: "button", onclick: limparBusca }, "Limpar a busca") : null,
             el("button", { class: "botao-contorno", type: "button", onclick: novaConversa }, "Identificar por descrição")))
       : null;
@@ -1783,7 +1888,7 @@
           ["nome", "vistas"].map(function (modo) {
             return el("button", { class: "chip-filtro", type: "button", "aria-pressed": (estado.ordenar || "nome") === modo ? "true" : "false",
               onclick: function () { estado.ordenar = modo; desenhar(); } },
-              modo === "nome" ? "A a Z" : "Mais vistas na região");
+              modo === "nome" ? "A a Z" : estado.onde ? "Mais vistas ali" : "Mais vistas na região");
           }))
       : null;
     return el("div", { class: "explorar" },
@@ -1805,7 +1910,10 @@
             el("div", { class: "lista-acoes" },
               ordenacao,
               el("span", { class: "restantes", texto: (lista.length === 1 ? "1 espécie" : lista.length + " espécies") + (titulo && estado.busca.trim() ? " com “" + estado.busca.trim() + "”" : "") }),
-              estado.ordem || estado.busca ? el("button", { class: "link-botao", type: "button", onclick: function () { estado.busca = ""; if (estado.ordem) location.hash = "explorar"; else desenhar(); } }, "Limpar filtros") : null)),
+              estado.ordem || estado.busca || estado.onde ? el("button", { class: "link-botao", type: "button", onclick: function () { estado.busca = ""; if (estado.ordem || estado.onde) location.hash = "explorar"; else desenhar(); } }, "Limpar filtros") : null)),
+          estado.onde && !estado.onde.no_escopo
+            ? el("p", { class: "aviso-onde", role: "note", texto: "O AvesRAG conhece as " + todas.length + " aves de " + (estado.escopo ? estado.escopo.regiao : "Triângulo Mineiro (MG)") + ". Aqui aparecem as que também têm listas do eBird em " + rotuloOnde(estado.onde) + "; outras aves de lá ainda não estão na base." })
+            : null,
           vazio,
           el("div", { class: "grade" }, cartoes))),
       estado.catalogo ? null : el("p", { class: "restantes", texto: "Carregando as espécies..." })

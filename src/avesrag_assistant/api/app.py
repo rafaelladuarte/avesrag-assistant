@@ -51,6 +51,7 @@ from avesrag_assistant.api.metricas import (
     tokens_agora,
 )
 from avesrag_assistant.api.motivos import rotulador
+from avesrag_assistant.api.onde import LugarDesconhecido, Onde
 from avesrag_assistant.api.pausa import Pausa
 from avesrag_assistant.api.sessoes import RepositorioSessoes
 from avesrag_assistant.api.uso_diario import UsoDiario
@@ -599,6 +600,18 @@ def criar_app(
             raise ErroApi(500, textos.erro) from None
 
     if municipios is not None:
+        filtro_onde = Onde(servicos.db, municipios, config.regioes_imediatas)
+
+        @app.get("/api/onde")
+        def aves_do_lugar(
+            uf: str | None = None, geocodigo: str | None = None, _: str = Depends(convite_atual)
+        ) -> dict[str, Any]:
+            """O filtro "Onde" do Explorar: as aves com listas do eBird no estado ou na região da
+            cidade, com a frequência delas ali (api/onde.py)."""
+            try:
+                return filtro_onde.buscar(uf=uf, geocodigo=geocodigo)
+            except LugarDesconhecido:
+                raise ErroApi(400, textos.lugar_invalido) from None
 
         @app.post("/api/lugar")
         def buscar_lugar(

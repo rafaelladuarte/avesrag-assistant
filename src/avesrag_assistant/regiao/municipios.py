@@ -36,6 +36,8 @@ class Municipio:
     geocodigo: str
     nome: str
     uf: str
+    regiao: str = ""  # a região imediata do IBGE (o filtro "Onde" do Explorar conta por ela)
+    regiao_nome: str = ""
 
     def como_dict(self) -> dict[str, str]:
         return {"geocodigo": self.geocodigo, "nome": self.nome, "uf": self.uf}
@@ -123,7 +125,8 @@ class Municipios:
 
     @classmethod
     def de_dados(cls, dados: dict[str, Any]) -> Municipios:
-        municipios = [Municipio(str(g), n, u) for g, n, u in dados["municipios"]]
+        # [geocódigo, nome, UF] ou, desde 05/12, [..., região imediata, nome dela]
+        municipios = [Municipio(str(m[0]), *m[1:5]) for m in dados["municipios"]]
         por_codigo = {m.geocodigo: m for m in municipios}
         topo = dados["malha"]
         arcos = _decodificar_arcos(topo)
