@@ -50,7 +50,9 @@
     chatAberto: false, // o painel do chat da espécie
     focoChat: null, // o id que recebe o foco depois de abrir ou fechar o painel
     chat: null, // A5.7: { species_id, trocas: [{ pergunta, tipo, texto, fontes }], rascunho, ocupado, erro }
-    retratoLigado: false, // NA3: a API oferece o "Monte o retrato da ave" (retrato.js)
+    // NA3: a API oferece o "Monte o retrato da ave" (retrato.js); null enquanto não se sabe: a escolha
+    // aparece logo e não cai no formulário de texto por uma resposta lenta ou falha (05/12)
+    retratoLigado: null,
     acerto: null, // A5.9: { retrato, texto, medida, origem }, do config/api.yaml pela API
     modoTexto: false, // com o retrato ligado, o formulário de texto só aparece em #descrever
   };
@@ -825,10 +827,13 @@
     };
     return el(
       "div", {},
-      aviso(), blocoErro(),
+      blocoErro(),
       el("div", { class: "escolha" },
+        // o escopo entra no subtítulo (05/12): o aviso azul em cima competia com o título
         el("div", {}, el("h1", { texto: "Que ave você viu?" }),
-          el("p", { class: "sub", texto: "Escolha como contar o que você viu. Não precisa de foto nem de gravação." })),
+          el("p", { class: "sub", texto: "Escolha como contar o que você viu. Não precisa de foto nem de gravação." }),
+          el("p", { class: "sub sub-escopo" }, icone(["M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z", "M12 7.5v3", "M12 13h.01"], 18),
+            el("span", { class: "texto-escopo", texto: textoDoEscopo() }))),
         el("div", { class: "entradas" },
           entrada({
             href: "#retrato", id: "entrar-retrato", chave: "retrato", principal: true, anim: animRetrato(),
@@ -846,7 +851,7 @@
   }
 
   function telaInicio() {
-    if (estado.retratoLigado && !estado.modoTexto) return telaEscolha();
+    if (estado.retratoLigado !== false && !estado.modoTexto) return telaEscolha();
     var area = el("textarea", {
       id: "descricao", rows: "4", maxlength: String(LIMITE), "data-foco": "1",
       placeholder: "Pequena, barriga amarela, uma faixa branca na cabeça. Estava num fio gritando alto.",
@@ -2008,6 +2013,7 @@
 
   // NA3: o retrato mora em retrato.js; o nó é o mesmo entre os desenhos (o retrato fica montado)
   function telaRetrato() {
+    if (estado.retratoLigado === null) return el("div", {}, el("p", { class: "nota", texto: "Carregando o retrato…" }));
     if (!window.AvesRetrato || !estado.retratoLigado) {
       return el("div", {}, el("p", { class: "nota", texto: "O retrato não está disponível agora." }));
     }
@@ -2090,11 +2096,18 @@
     redesenharLugar();
     if (window.AvesRetrato && window.AvesRetrato.lugarMudou) window.AvesRetrato.lugarMudou();
   }).catch(function () {});
-  api("GET", "/api/retrato/ligado").then(function (r) {
-    estado.retratoLigado = !!r.ligado;
-    estado.acerto = r.acerto || null;
-    if (estado.retratoLigado && (estado.tela === "inicio" || estado.tela === "retrato")) desenhar();
-  }).catch(function () {});
+  // até 3 tentativas (1 s e 3 s depois); só sem resposta nenhuma a inicial fica só com o texto
+  (function perguntarRetrato(tentativa) {
+    api("GET", "/api/retrato/ligado").then(function (r) {
+      estado.retratoLigado = !!r.ligado;
+      estado.acerto = r.acerto || null;
+      if (estado.tela === "inicio" || estado.tela === "retrato") desenhar();
+    }).catch(function () {
+      if (tentativa < 2) { setTimeout(function () { perguntarRetrato(tentativa + 1); }, tentativa ? 3000 : 1000); return; }
+      estado.retratoLigado = false;
+      if (estado.tela === "inicio" || estado.tela === "retrato") desenhar();
+    });
+  })(0);
   api("GET", "/api/eu").then(function (e) { estado.papel = e.papel; if (estado.tela === "detalhe" || estado.tela === "explorar") desenhar(); }).catch(function () {});
 
   // retoma a sessão ao recarregar a página (e abre a tela do hash, se houver)

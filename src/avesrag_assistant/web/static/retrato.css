@@ -122,7 +122,9 @@ body.tela-retrato main { max-width: 1500px; padding-top: 16px; padding-bottom: 2
 .retrato .resumo-movel { display: none; }
 
 /* a escolha na tela de início: duas entradas, o retrato primeiro */
-.escolha { display: flex; flex-direction: column; gap: 28px; max-width: 920px; }
+.escolha { display: flex; flex-direction: column; gap: 28px; } /* os cartões na largura da página (05/12) */
+.escolha .sub.sub-escopo { display: flex; gap: 8px; align-items: flex-start; font-size: 15px; line-height: 1.5; margin-top: 10px; max-width: 70ch; }
+.escolha .sub-escopo svg { flex: none; margin-top: 3px; }
 .escolha h1 { font-size: clamp(38px, 7vw, 64px); line-height: .98; letter-spacing: -.02em; }
 .escolha .sub { max-width: 54ch; font-size: 18px; line-height: 1.6; color: var(--texto-2); margin-top: 12px; }
 .entradas { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
