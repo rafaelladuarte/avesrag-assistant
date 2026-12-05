@@ -140,50 +140,59 @@ body.tela-retrato main { max-width: 1500px; padding-top: 16px; padding-bottom: 2
 
 /* A5.9: a animação de cada entrada e a taxa de acerto. Um ciclo de 8 s, igual nas duas. */
 .entrada .anim { display: block; height: 144px; border-radius: 14px; overflow: hidden; position: relative; }
-.entrada .anim-retrato { background: rgba(255,255,255,.08); }
-.entrada .anim-retrato svg { width: 100%; height: 100%; display: block; }
-.anim-retrato .ave > * { fill: rgba(255,255,255,.16); stroke: rgba(255,255,255,.85); stroke-width: 2; stroke-linejoin: round; }
-.anim-retrato .p-olho { fill: #fff; stroke: none; }
-.anim-retrato .p-pernas { fill: none; stroke-linecap: round; }
-.anim-retrato .p-cabeca { animation: rt-cabeca 8s infinite; }
-.anim-retrato .p-peito  { animation: rt-peito 8s infinite; }
-.anim-retrato .p-asa    { animation: rt-asa 8s infinite; }
-.anim-retrato .p-cauda  { animation: rt-cauda 8s infinite; }
-@keyframes rt-cabeca { 0%, 13% { fill: rgba(255,255,255,.16); } 16%, 90% { fill: #1f2a24; } 100% { fill: rgba(255,255,255,.16); } }
-@keyframes rt-peito  { 0%, 27% { fill: rgba(255,255,255,.16); } 30%, 90% { fill: var(--amarelo); } 100% { fill: rgba(255,255,255,.16); } }
-@keyframes rt-asa    { 0%, 41% { fill: rgba(255,255,255,.16); } 44%, 90% { fill: #8a5a35; } 100% { fill: rgba(255,255,255,.16); } }
-@keyframes rt-cauda  { 0%, 55% { fill: rgba(255,255,255,.16); } 58%, 90% { fill: #8a5a35; } 100% { fill: rgba(255,255,255,.16); } }
-/* o dedo: vai a cada parte e "toca" (encolhe) logo antes de ela ganhar a cor */
-.anim-retrato .toque { fill: rgba(255,255,255,.9); stroke: var(--verde-escuro); stroke-width: 2; animation: rt-toque 8s infinite; }
+.entrada .anim-retrato { background: rgba(255,255,255,.08); display: flex; align-items: center;
+  justify-content: center; gap: 18px; padding: 8px 12px; }
+/* os quadros empilhados: cada um traz uma parte a mais pintada e aparece por cima do anterior */
+.anim-retrato .quadro { position: relative; height: 100%; aspect-ratio: 336 / 292; flex: 0 0 auto; }
+.anim-retrato .q { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
+  filter: drop-shadow(0 2px 6px rgba(0,0,0,.25)); }
+.anim-retrato .q1, .anim-retrato .q2, .anim-retrato .q3, .anim-retrato .q4 { opacity: 0; }
+.anim-retrato .q1 { animation: rt-q1 8s infinite; }
+.anim-retrato .q2 { animation: rt-q2 8s infinite; }
+.anim-retrato .q3 { animation: rt-q3 8s infinite; }
+.anim-retrato .q4 { animation: rt-q4 8s infinite; }
+@keyframes rt-q1 { 0%, 13% { opacity: 0; } 17%, 90% { opacity: 1; } 96%, 100% { opacity: 0; } }
+@keyframes rt-q2 { 0%, 28% { opacity: 0; } 32%, 90% { opacity: 1; } 96%, 100% { opacity: 0; } }
+@keyframes rt-q3 { 0%, 42% { opacity: 0; } 46%, 90% { opacity: 1; } 96%, 100% { opacity: 0; } }
+@keyframes rt-q4 { 0%, 56% { opacity: 0; } 60%, 90% { opacity: 1; } 96%, 100% { opacity: 0; } }
+/* o dedo: vai ao centro de cada parte (o gerar_animacao_retrato.py mostra os centros) e toca
+   (encolhe) logo antes de ela ganhar a cor */
+.anim-retrato .toque { position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%;
+  background: rgba(255,255,255,.85); border: 2px solid var(--verde-escuro); box-shadow: 0 0 0 6px rgba(255,255,255,.25);
+  left: 27%; top: 15%; opacity: 0; animation: rt-toque 8s infinite; }
 @keyframes rt-toque {
-  0%   { transform: translate(150px, 150px) scale(1); opacity: 0; }
-  6%   { transform: translate(70px, 44px) scale(1); opacity: 1; }
-  12%  { transform: translate(70px, 44px) scale(1); }
-  14%  { transform: translate(70px, 44px) scale(.6); }
-  17%  { transform: translate(70px, 44px) scale(1); }
-  24%  { transform: translate(90px, 92px) scale(1); }
-  27%  { transform: translate(90px, 92px) scale(1); }
-  29%  { transform: translate(90px, 92px) scale(.6); }
-  31%  { transform: translate(90px, 92px) scale(1); }
-  38%  { transform: translate(132px, 74px) scale(1); }
-  41%  { transform: translate(132px, 74px) scale(1); }
-  43%  { transform: translate(132px, 74px) scale(.6); }
-  45%  { transform: translate(132px, 74px) scale(1); }
-  52%  { transform: translate(186px, 70px) scale(1); }
-  55%  { transform: translate(186px, 70px) scale(1); }
-  57%  { transform: translate(186px, 70px) scale(.6); }
-  59%  { transform: translate(186px, 70px) scale(1); opacity: 1; }
-  64%, 100% { transform: translate(186px, 70px) scale(1); opacity: 0; }
+  0%   { left: 60%; top: 110%; opacity: 0; transform: scale(1); }
+  6%   { left: 27%; top: 15%; opacity: 1; transform: scale(1); }
+  12%  { left: 27%; top: 15%; transform: scale(1); }
+  14%  { left: 27%; top: 15%; transform: scale(.6); }
+  17%  { left: 27%; top: 15%; transform: scale(1); }
+  24%  { left: 24%; top: 37%; transform: scale(1); }
+  28%  { left: 24%; top: 37%; transform: scale(1); }
+  30%  { left: 24%; top: 37%; transform: scale(.6); }
+  32%  { left: 24%; top: 37%; transform: scale(1); }
+  38%  { left: 51%; top: 44%; transform: scale(1); }
+  42%  { left: 51%; top: 44%; transform: scale(1); }
+  44%  { left: 51%; top: 44%; transform: scale(.6); }
+  46%  { left: 51%; top: 44%; transform: scale(1); }
+  52%  { left: 79%; top: 73%; transform: scale(1); }
+  56%  { left: 79%; top: 73%; transform: scale(1); }
+  58%  { left: 79%; top: 73%; transform: scale(.6); }
+  60%  { left: 79%; top: 73%; transform: scale(1); opacity: 1; }
+  66%, 100% { left: 79%; top: 73%; transform: scale(1); opacity: 0; }
 }
-.anim-retrato .cand rect { fill: #fff; }
-.anim-retrato .cand circle { fill: var(--amarelo); }
-.anim-retrato .cand path { stroke: var(--texto-2); stroke-width: 3; stroke-linecap: round; }
-.anim-retrato .cand { opacity: 0; animation: rt-cand 8s infinite; }
+/* as candidatas: cartões pequenos que entram um a um enquanto a ave é pintada */
+.anim-retrato .cands { display: flex; flex-direction: column; gap: 8px; flex: 0 1 92px; min-width: 70px; }
+.anim-retrato .cand { display: flex; align-items: center; gap: 6px; padding: 5px 7px; border-radius: 8px;
+  background: #fff; opacity: 0; animation: rt-cand 8s infinite; }
 .anim-retrato .c2 { animation-name: rt-cand2; }
 .anim-retrato .c3 { animation-name: rt-cand3; }
-@keyframes rt-cand  { 0%, 18% { opacity: 0; } 22%, 90% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes rt-cand2 { 0%, 32% { opacity: 0; } 36%, 90% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes rt-cand3 { 0%, 46% { opacity: 0; } 50%, 90% { opacity: 1; } 100% { opacity: 0; } }
+.anim-retrato .cand-foto { flex: 0 0 auto; width: 16px; height: 16px; border-radius: 50%; background: var(--amarelo); }
+.anim-retrato .cand-linhas { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.anim-retrato .cand-linhas span { display: block; height: 3px; border-radius: 2px; background: var(--texto-2); }
+.anim-retrato .cand-linhas span + span { width: 65%; }
+@keyframes rt-cand  { 0%, 18% { opacity: 0; transform: translateX(8px); } 22%, 90% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; } }
+@keyframes rt-cand2 { 0%, 33% { opacity: 0; transform: translateX(8px); } 37%, 90% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; } }
+@keyframes rt-cand3 { 0%, 47% { opacity: 0; transform: translateX(8px); } 51%, 90% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; } }
 
 .entrada .anim-texto { background: var(--areia); display: flex; flex-direction: column; justify-content: center;
   gap: 8px; padding: 12px 14px; font-size: 13px; }
@@ -206,9 +215,7 @@ body.tela-retrato main { max-width: 1500px; padding-top: 16px; padding-bottom: 2
 /* quem pediu menos movimento vê o fim da animação, parado */
 @media (prefers-reduced-motion: reduce) {
   .entrada .anim * { animation: none !important; }
-  .anim-retrato .p-cabeca { fill: #1f2a24; }
-  .anim-retrato .p-peito { fill: var(--amarelo); }
-  .anim-retrato .p-asa, .anim-retrato .p-cauda { fill: #8a5a35; }
+  .anim-retrato .q4 { opacity: 1; }
   .anim-retrato .toque { display: none; }
   .anim-retrato .cand, .anim-texto .balao { opacity: 1; }
   .anim-texto .digitado { width: 100%; border-right: 0; }

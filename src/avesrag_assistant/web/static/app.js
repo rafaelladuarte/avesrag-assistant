@@ -558,27 +558,6 @@
   // A5.9: cada cartão tem uma animação curta do que a entrada faz e a taxa de acerto dela; os
   // números vêm do config/api.yaml (`acerto_entradas`), nunca deste arquivo.
 
-  // a ave é pintada parte por parte, um toque de cada vez, e as candidatas aparecem no fim
-  var ANIM_RETRATO =
-    '<svg viewBox="0 0 300 140" role="presentation" focusable="false">' +
-      '<g class="ave">' +
-        '<path class="p-cauda" d="M150 74 L204 56 L210 74 L156 92 Z"/>' +
-        '<ellipse class="p-corpo" cx="112" cy="80" rx="50" ry="33"/>' +
-        '<ellipse class="p-peito" cx="90" cy="88" rx="30" ry="21"/>' +
-        '<path class="p-asa" d="M100 68 Q132 52 162 72 Q144 98 104 90 Z"/>' +
-        '<circle class="p-cabeca" cx="68" cy="52" r="24"/>' +
-        '<path class="p-bico" d="M46 48 L26 55 L46 60 Z"/>' +
-        '<circle class="p-olho" cx="62" cy="48" r="3.6"/>' +
-        '<path class="p-pernas" d="M100 112 L96 130 M118 112 L120 130"/>' +
-      '</g>' +
-      '<circle class="toque" r="8"/>' +
-      '<g class="cands">' +
-        '<g class="cand c1"><rect x="226" y="22" width="66" height="26" rx="8"/><circle cx="240" cy="35" r="7"/><path d="M252 31h32M252 39h22"/></g>' +
-        '<g class="cand c2"><rect x="226" y="56" width="66" height="26" rx="8"/><circle cx="240" cy="69" r="7"/><path d="M252 65h32M252 73h22"/></g>' +
-        '<g class="cand c3"><rect x="226" y="90" width="66" height="26" rx="8"/><circle cx="240" cy="103" r="7"/><path d="M252 99h32M252 107h22"/></g>' +
-      '</g>' +
-    '</svg>';
-
   // a descrição é digitada, o AvesRAG pergunta o que faltou e a pessoa responde
   function animTexto() {
     return el("span", { class: "anim anim-texto", "aria-hidden": "true" },
@@ -588,10 +567,18 @@
       el("span", { class: "balao resposta", texto: "Não reparei" }));
   }
 
+  // o desenho da tela do retrato pintado parte por parte (cabeça, peito, asas, cauda), um toque de
+  // cada vez, e as candidatas aparecendo; os quadros vêm de scripts/gerar_animacao_retrato.py
   function animRetrato() {
-    var no = el("span", { class: "anim anim-retrato", "aria-hidden": "true" });
-    no.innerHTML = ANIM_RETRATO; // texto fixo deste arquivo, sem nada que venha da pessoa ou da API
-    return no;
+    var quadros = [0, 1, 2, 3, 4].map(function (i) {
+      return el("img", { class: "q q" + i, src: "/static/animacao/retrato_" + i + ".webp", alt: "", width: "336", height: "292", decoding: "async" });
+    });
+    var cand = function (i) {
+      return el("span", { class: "cand c" + i }, el("span", { class: "cand-foto" }), el("span", { class: "cand-linhas" }, el("span"), el("span")));
+    };
+    return el("span", { class: "anim anim-retrato", "aria-hidden": "true" },
+      el("span", { class: "quadro" }, quadros, el("span", { class: "toque" })),
+      el("span", { class: "cands" }, cand(1), cand(2), cand(3)));
   }
 
   function blocoAcerto(valor, emDesenvolvimento) {

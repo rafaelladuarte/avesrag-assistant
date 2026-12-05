@@ -742,7 +742,31 @@
   }
 
   window.AvesRetrato = {
-    // ctx: { api, el, icone, aviso, nomeProprio, abrirEspecie(species_id), irParaTexto(), irParaInicio(),
+    // para a ferramenta que gera os quadros da animação do início (scripts/gerar_animacao_retrato.py):
+    // o desenho pintado pela mesma regra da tela, uma imagem por pintura, e o centro de cada parte
+    // (em fração da largura e da altura), para o "dedo" da animação tocar no lugar certo
+    pintar: function (sil, pinturas, largura) {
+      return script("/static/retrato_modelos.js").then(carregarModelos).then(function () {
+        var m = PIX[sil], centros = {};
+        MOD.partes.forEach(function (p, k) {
+          var sx = 0, sy = 0, q = 0;
+          for (var i = 0; i < m.w * m.h; i++) {
+            if (m.rot[i] === k && m.alfa[i] > 40) { sx += i % m.w; sy += Math.floor(i / m.w); q++; }
+          }
+          if (q) centros[p] = [sx / q / m.w, sy / q / m.h];
+        });
+        var quadros = pinturas.map(function (pintura) {
+          var cv = compor(sil, pintura, 1), saida = document.createElement("canvas");
+          saida.width = largura; saida.height = Math.round(m.h * largura / m.w);
+          var g = saida.getContext("2d");
+          g.imageSmoothingQuality = "high";
+          g.drawImage(cv, 0, 0, saida.width, saida.height);
+          return saida.toDataURL("image/webp", 0.9);
+        });
+        return { quadros: quadros, centros: centros, w: m.w, h: m.h };
+      });
+    },
+    // ctx:{ api, el, icone, aviso, nomeProprio, abrirEspecie(species_id), irParaTexto(), irParaInicio(),
     //        redesenhar() }
     // a ficha aberta pelo retrato pergunta se a ave está entre as candidatas e confirma por aqui
     naLista: function (speciesId) { return !confirmada && !!naLista(speciesId); },
