@@ -331,6 +331,8 @@
 
   function abrirDetalhe(speciesId, origem) {
     estado.origem = origem;
+    // a volta da ficha para o Explorar cai no mesmo ponto da lista (05/12)
+    estado.rolagemExplorar = origem === "explorar" ? window.scrollY : null;
     estado.vindoDe = []; // as aves de onde a pessoa veio pelo "Pode ser confundido com"
     location.hash = "especie/" + encodeURIComponent(speciesId); // o hashchange carrega e desenha
   }
@@ -457,9 +459,11 @@
     } else if (h === "explorar") {
       estado.tela = "explorar";
       estado.erro = null;
+      var rolagem = estado.rolagemExplorar || 0; // voltando de uma ficha aberta daqui
+      estado.rolagemExplorar = null;
       carregarCatalogo()
         .catch(function (e) { estado.erro = { texto: e.message, repetir: null }; })
-        .then(function () { desenhar(); window.scrollTo(0, 0); });
+        .then(function () { desenhar(); window.scrollTo(0, rolagem); });
       desenhar();
     } else if (h === "descrever") {
       estado.modoTexto = true;
@@ -1655,7 +1659,7 @@
         el("span", { class: "dados" },
           el("span", { class: "nome-comum", texto: e.nome }),
           el("span", { class: "cient", texto: e.nome_cientifico }),
-          el("span", { class: "familia", texto: e.familia_popular })));
+          estado.familia ? null : el("span", { class: "familia", texto: e.familia_popular }))); // com a família no filtro, ela se repetiria em todos
     });
     var vazio = !lista.length
       ? el("div", { class: "nenhuma" },
@@ -1677,9 +1681,9 @@
           el("div", { class: "lista-topo" },
             el("div", { class: "titulo-lista" },
               ordemAtual && familiaAtual ? el("span", { class: "caminho", texto: ordemAtual.popular }) : null,
-              el("h2", { texto: titulo || "Todas as espécies" })),
+              el("h2", { texto: titulo || (estado.busca.trim() ? "Resultado para “" + estado.busca.trim() + "”" : "Todas as espécies") })),
             el("div", {},
-              el("span", { class: "restantes", texto: lista.length === 1 ? "1 espécie" : lista.length + " espécies" }),
+              el("span", { class: "restantes", texto: (lista.length === 1 ? "1 espécie" : lista.length + " espécies") + (titulo && estado.busca.trim() ? " com “" + estado.busca.trim() + "”" : "") }),
               estado.ordem || estado.busca ? el("button", { class: "link-botao", type: "button", onclick: function () { estado.ordem = null; estado.familia = null; estado.busca = ""; desenhar(); } }, "Limpar filtros") : null)),
           vazio,
           el("div", { class: "grade" }, cartoes))),
@@ -1768,6 +1772,7 @@
     marcarNavegacao();
     document.body.classList.toggle("com-chat-aberto", estado.tela === "detalhe" && estado.chatAberto);
     document.body.classList.toggle("tela-retrato", estado.tela === "retrato"); // mais largo (retrato.css)
+    document.body.classList.toggle("tela-explorar", estado.tela === "explorar"); // mais largo (tokens.css)
     if (estado.focoChat) {
       id = estado.focoChat; pos = null; estado.focoChat = null;
     }

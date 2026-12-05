@@ -94,7 +94,9 @@ p { margin: 0; }
   display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
 .rodape a { color: var(--texto-2); }
 
-main { flex: 1; width: 100%; max-width: 1180px; margin: 0 auto; padding: 32px 5% 48px; }
+/* a margem é fixa (de 20 a 48 px): em % ela era da janela, e a página estreitava nas telas grandes */
+main { flex: 1; width: 100%; max-width: 1180px; margin: 0 auto; padding: 32px clamp(20px, 4vw, 48px) 48px; }
+body.tela-explorar main { max-width: 1600px; } /* 4 colunas de aves a 1440 px e 5 a 1920 */
 
 /* aviso de escopo */
 .escopo { display: flex; gap: 10px; align-items: flex-start; background: var(--azul-claro);
@@ -356,7 +358,7 @@ dl.reconhecer dd { margin: 0; font-size: 15px; line-height: 1.5; }
 .lista-topo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 16px; margin-bottom: 14px; }
 .lista-topo h2 { font-size: 22px; }
 .lista-topo > div { display: flex; gap: 16px; align-items: baseline; }
-.grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+.grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
 .cartao-especie { display: flex; flex-direction: column; padding: 0; overflow: hidden; text-align: left;
   font: inherit; color: var(--texto); background: var(--papel); border: 1px solid var(--linha);
   border-radius: 14px; cursor: pointer; }
