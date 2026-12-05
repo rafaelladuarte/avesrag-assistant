@@ -260,3 +260,5 @@ body.tela-retrato main { max-width: 1500px; padding-top: 16px; padding-bottom: 2
 }
 /* A3.1: na seção do retrato, o cabeçalho já diz "Onde você viu?" */
 .retrato .lugar .lugar-titulo { display: none; }
+/* a barra fixa do celular some enquanto cobriria as partes ou repetiria as candidatas (vigiarBarra) */
+.retrato.barra-recolhida .resumo-movel { display: none !important; }

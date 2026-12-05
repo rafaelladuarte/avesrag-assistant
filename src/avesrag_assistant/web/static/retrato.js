@@ -733,6 +733,26 @@
       el("a", { class: "resumo-movel", id: "rt-resumo", href: "#retrato", hidden: true,
                 onclick: function (ev) { ev.preventDefault(); $("rt-painel").scrollIntoView({ block: "start" }); } }));
     criarFolha();
+    vigiarBarra();
+  }
+
+  // No celular, a barra fixa "Pode ser: …" cobria os botões das partes logo abaixo do desenho.
+  // Ela some enquanto as partes ou as próprias candidatas estão na tela (ali ela não ajuda) e volta
+  // quando a pessoa rola até as opções.
+  function vigiarBarra() {
+    if (!window.IntersectionObserver) return;
+    // as partes: qualquer pedaço à vista já seria coberto; o painel: só conta quando um quarto dele
+    // está na tela (a borda de cima aparecendo não mostra nenhuma candidata ainda)
+    var vistos = {};
+    var marcar = function (minimo) {
+      return function (entradas) {
+        entradas.forEach(function (e) { vistos[e.target.id] = e.isIntersecting && e.intersectionRatio >= minimo; });
+        no.classList.toggle("barra-recolhida", !!(vistos["rt-partes"] || vistos["rt-painel"]));
+      };
+    };
+    var partes = no.querySelector("#rt-partes"), painel = no.querySelector("#rt-painel");
+    if (partes) new IntersectionObserver(marcar(0), { threshold: [0] }).observe(partes);
+    if (painel) new IntersectionObserver(marcar(0.25), { threshold: [0, 0.25] }).observe(painel);
   }
 
   // A3.1: o lugar mudou (no bloco ou porque a API passou a oferecê-lo): o resumo da seção, a
