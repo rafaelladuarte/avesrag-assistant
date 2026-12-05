@@ -602,6 +602,16 @@ def criar_app(
     if municipios is not None:
         filtro_onde = Onde(servicos.db, municipios, config.regioes_imediatas)
 
+        @app.get("/api/municipios")
+        def completar_cidade(
+            q: str = "", uf: str | None = None, _: str = Depends(convite_atual)
+        ) -> list[dict[str, str]]:
+            """As cidades enquanto a pessoa digita, no filtro "Onde" do Explorar (só a tabela do
+            IBGE do servidor; nada é registrado)."""
+            if len(q) > lugares.MAXIMO_CIDADE or (uf is not None and len(uf) != 2):
+                raise ErroApi(400, textos.lugar_invalido)
+            return [m.como_dict() for m in municipios.completar(q, uf)]
+
         @app.get("/api/onde")
         def aves_do_lugar(
             uf: str | None = None, geocodigo: str | None = None, _: str = Depends(convite_atual)

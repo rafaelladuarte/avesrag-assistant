@@ -335,7 +335,14 @@ dl.reconhecer dd { margin: 0; font-size: 15px; line-height: 1.5; }
 .onde select, .onde input { font: inherit; font-size: 15px; min-height: 40px; padding: 0 10px; border: 1px solid var(--campo);
   border-radius: 10px; background: #fff; color: var(--texto); width: 100%; }
 .onde-cidade { display: flex; gap: 6px; }
-.onde-cidade input { flex: 1; min-width: 0; }
+.onde-campo { position: relative; flex: 1; min-width: 0; }
+.onde-lista { position: absolute; z-index: 5; left: 0; right: -52px; top: calc(100% + 4px); margin: 0; padding: 4px;
+  list-style: none; background: #fff; border: 1px solid var(--campo); border-radius: 10px;
+  box-shadow: 0 6px 18px rgba(31, 42, 36, .14); max-height: 320px; overflow-y: auto; }
+.onde-lista li { display: flex; justify-content: space-between; gap: 10px; padding: 9px 10px; border-radius: 8px;
+  cursor: pointer; font-size: 15px; }
+.onde-lista li .uf { color: var(--texto-2); font-size: 13px; }
+.onde-lista li:hover, .onde-lista li[aria-selected="true"] { background: var(--verde-claro); }
 .onde-aviso { font-size: 13px; color: var(--terra-escuro); }
 .onde-opcoes { display: flex; flex-wrap: wrap; gap: 6px; }
 .onde-opcoes .chip-filtro { min-height: 34px; font-size: 13px; padding: 0 10px; }

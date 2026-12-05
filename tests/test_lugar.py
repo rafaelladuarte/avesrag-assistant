@@ -294,3 +294,21 @@ def test_tabela_real_tem_a_regiao_imediata():
     m = carregar_municipios(ROOT_DIR / "config" / "regiao" / "municipios.json.gz")
     araguari = m.por_geocodigo["3103504"]
     assert (araguari.regiao, araguari.regiao_nome) == ("310059", "Uberlândia")
+
+
+def test_completar_cidade_comeco_palavra_e_meio(municipios):
+    assert [m.nome for m in municipios.completar("uber")] == ["Uberlândia"]
+    assert [m.nome for m in municipios.completar("alegre")] == ["Monte Alegre de Minas"]  # palavra
+    assert [m.uf for m in municipios.completar("santa rita")] == ["MA", "PB"]
+    assert [m.uf for m in municipios.completar("santa rita", "pb")] == ["PB"]
+    assert municipios.completar("u") == []  # uma letra não basta
+
+
+def test_rota_de_completar_pede_convite_e_recusa_entrada_ruim(montar, municipios):
+    m = montar(municipios=municipios)
+    assert m.cliente.get("/api/municipios?q=uber").status_code == 401
+    _entrar(m)
+    r = m.cliente.get("/api/municipios?q=uberl")
+    assert r.json() == [{"geocodigo": "3170206", "nome": "Uberlândia", "uf": "MG"}]
+    assert m.cliente.get("/api/municipios?q=" + "x" * 81).status_code == 400
+    assert m.cliente.get("/api/municipios?q=uber&uf=Minas").status_code == 400

@@ -1807,9 +1807,57 @@
         Object.keys(NOMES_UF).sort(function (a, b) { return NOMES_UF[a].localeCompare(NOMES_UF[b], "pt-BR"); })
           .map(function (k) { return el("option", { value: k, selected: k === ufAtual ? "" : null }, NOMES_UF[k]); }));
       var campo = el("input", { id: "onde-cidade", type: "text", placeholder: ufAtual ? "Cidade (" + ufAtual + ")" : "Cidade", autocomplete: "off", maxlength: "80",
-        "aria-label": "Cidade", oninput: function () { ui.cidade = campo.value; },
-        onkeydown: function (ev) { if (ev.key === "Enter") { ev.preventDefault(); buscarCidade(); } } });
+        "aria-label": "Cidade", role: "combobox", "aria-autocomplete": "list", "aria-expanded": "false",
+        "aria-controls": "onde-lista",
+        oninput: function () { ui.cidade = campo.value; pedirOpcoes(); },
+        onkeydown: function (ev) {
+          var n = completar.itens.length;
+          if (ev.key === "ArrowDown" && n) { ev.preventDefault(); marcar((completar.ativo + 1) % n); }
+          else if (ev.key === "ArrowUp" && n) { ev.preventDefault(); marcar((completar.ativo - 1 + n) % n); }
+          else if (ev.key === "Escape") { fecharOpcoes(); }
+          else if (ev.key === "Enter") {
+            ev.preventDefault();
+            if (completar.ativo >= 0) escolherOnde({ cidade: completar.itens[completar.ativo].geocodigo });
+            else buscarCidade();
+          }
+        },
+        onblur: function () { setTimeout(fecharOpcoes, 150); } }); // o clique na opção chega antes
       campo.value = ui.cidade;
+      // As opções enquanto a pessoa digita (05/12): GET /api/municipios, 200 ms depois da última
+      // tecla; a lista é trocada sem redesenhar a página, para o campo não perder o foco.
+      var lista = el("ul", { id: "onde-lista", class: "onde-lista", role: "listbox", hidden: "" });
+      var completar = { itens: [], ativo: -1, espera: null, pedido: 0 };
+      var fecharOpcoes = function () {
+        completar.itens = []; completar.ativo = -1;
+        lista.hidden = true; lista.replaceChildren();
+        campo.setAttribute("aria-expanded", "false"); campo.removeAttribute("aria-activedescendant");
+      };
+      var marcar = function (i) {
+        completar.ativo = i;
+        Array.prototype.forEach.call(lista.children, function (li, k) { li.setAttribute("aria-selected", k === i ? "true" : "false"); });
+        campo.setAttribute("aria-activedescendant", "onde-op-" + i);
+      };
+      var mostrarOpcoes = function (itens) {
+        completar.itens = itens; completar.ativo = -1;
+        lista.replaceChildren.apply(lista, itens.map(function (m, i) {
+          return el("li", { id: "onde-op-" + i, role: "option", "aria-selected": "false",
+            onmousedown: function (ev) { ev.preventDefault(); escolherOnde({ cidade: m.geocodigo }); } },
+            el("span", { texto: m.nome }), el("span", { class: "uf", texto: m.uf }));
+        }));
+        lista.hidden = !itens.length;
+        campo.setAttribute("aria-expanded", itens.length ? "true" : "false");
+      };
+      var pedirOpcoes = function () {
+        clearTimeout(completar.espera);
+        var texto = campo.value.trim();
+        if (texto.length < 2) { fecharOpcoes(); return; }
+        completar.espera = setTimeout(function () {
+          var meu = ++completar.pedido; // só a resposta do último pedido conta
+          api("GET", "/api/municipios?q=" + encodeURIComponent(texto) + (ufAtual ? "&uf=" + ufAtual : ""))
+            .then(function (itens) { if (meu === completar.pedido && document.activeElement === campo) mostrarOpcoes(itens); })
+            .catch(function () { if (meu === completar.pedido) fecharOpcoes(); });
+        }, 200);
+      };
       var buscarCidade = function () {
         var texto = campo.value.trim();
         if (!texto) return;
@@ -1830,7 +1878,7 @@
       return el("div", { class: "onde" }, titulo,
         atual || el("p", { class: "onde-ajuda", texto: "As aves com listas do eBird no estado ou na região da cidade." }),
         uf,
-        el("div", { class: "onde-cidade" }, campo,
+        el("div", { class: "onde-cidade" }, el("div", { class: "onde-campo" }, campo, lista),
           el("button", { class: "botao-contorno botao-compacto", type: "button", disabled: ui.ocupado ? "" : null, onclick: buscarCidade }, "Ver")),
         ui.aviso ? el("p", { class: "onde-aviso", role: "status", texto: ui.aviso }) : null,
         escolhas.length

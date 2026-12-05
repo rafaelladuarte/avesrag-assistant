@@ -27,6 +27,7 @@ UFS = {
 # palavras que a pessoa pode pôr ou tirar sem mudar a cidade ("Monte Alegre de Minas")
 LIGACOES = {"de", "da", "do", "das", "dos", "d", "e"}
 SUGESTOES = 5
+COMPLETAR = 8  # as opções que aparecem enquanto a pessoa digita a cidade
 
 Anel = list[tuple[float, float]]
 
@@ -150,6 +151,34 @@ class Municipios:
                 if any(_dentro(lon, lat, p) for p in f.poligonos):
                     return f.municipio
         return None
+
+    def completar(
+        self, texto: str, uf: str | None = None, quantos: int = COMPLETAR
+    ) -> list[Municipio]:
+        """As cidades enquanto a pessoa digita ("uber" -> Uberaba, Uberlândia): primeiro as que
+        começam pelo texto, depois as que têm uma palavra que começa por ele, depois as que o têm
+        no meio; sem acento e sem as palavras de ligação, como em `por_nome`."""
+        chave = normalizar(texto)
+        if len(chave) < 2:
+            return []
+        uf = uf.upper() if uf else None
+        grupos: tuple[list[Municipio], list[Municipio], list[Municipio]] = ([], [], [])
+        for nome, ms in self._por_nome.items():
+            if nome.startswith(chave):
+                destino = grupos[0]
+            elif (" " + chave) in (" " + nome):
+                destino = grupos[1]
+            elif chave in nome:
+                destino = grupos[2]
+            else:
+                continue
+            destino.extend(m for m in ms if not uf or m.uf == uf)
+        saida: list[Municipio] = []
+        for g in grupos:
+            saida += sorted(g, key=lambda m: (len(m.nome), m.nome, m.uf))
+            if len(saida) >= quantos:
+                break
+        return saida[:quantos]
 
     def por_nome(self, texto: str, uf: str | None = None) -> ResultadoNome:
         nome, uf_no_texto = separar_uf(texto)
