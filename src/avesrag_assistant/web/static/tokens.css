@@ -227,15 +227,19 @@ input[type="text"], input[type="url"] { height: 48px; padding: 0 14px; font-size
 .dois span { font-size: 15px; line-height: 1.5; }
 .botoes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
 .outras { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
-.outra { background: var(--papel); border: 1px solid var(--linha); border-radius: 16px; padding: 20px;
-  display: flex; gap: 16px; }
-.outra .foto { flex: none; width: 96px; height: 96px; border-radius: 12px; overflow: hidden; }
-.outra .foto .credito { display: none; }
-.outra .corpo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+/* da 2ª à 5ª: grade com a foto grande em cima (A5.6, 05/12: a foto de 96 px não deixava reconhecer
+   a ave); o crédito fica sobre a foto, como na 1ª, e os botões no pé, alinhados entre os cartões */
+.outra { background: var(--papel); border: 1px solid var(--linha); border-radius: 16px; overflow: hidden;
+  display: flex; flex-direction: column; }
+.outra .foto { width: 100%; aspect-ratio: 4 / 3; }
+.outra .foto .credito { font-size: 11px; padding: 4px 10px; }
+.outra .corpo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 16px 20px 20px; }
 .outra .pos { font-size: 13px; font-weight: 500; color: var(--terra-escuro); }
 .outra h2 { font-size: 22px; line-height: 1.15; }
-.outra .botoes { flex-wrap: nowrap; gap: 8px; }
-.outra .botoes .botao, .outra .botoes .botao-contorno { height: 40px; padding: 0 14px; font-size: 15px; white-space: nowrap; }
+.outra .restantes { font-size: 14px; line-height: 1.5; }
+.outra .botoes { margin-top: auto; padding-top: 4px; gap: 8px; }
+.outra .botoes .botao, .outra .botoes .botao-contorno { height: 44px; padding: 0 16px; font-size: 15px; white-space: nowrap; }
+@media (max-width: 520px) { .outra .foto { aspect-ratio: 3 / 2; } }
 .nenhuma { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
   background: var(--papel-2); border: 1px solid var(--linha); border-radius: 12px; padding: 16px 20px; }
 
