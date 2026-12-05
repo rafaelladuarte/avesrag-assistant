@@ -245,7 +245,7 @@ CAMPOS_ESPECIE = {
 }
 CAMPOS_CATALOGO = {
     "species_id", "nome", "nome_cientifico", "familia", "familia_popular", "ordem", "ordem_popular",
-    "foto",
+    "foto", "frequencia",
 }  # fmt: skip
 CAMPOS_TEXTO = {"chave", "titulo", "texto", "origem"}
 CAMPOS_ILUSTRACAO = {"url", "credito", "link", "rotulo"}

@@ -223,8 +223,25 @@ def ficha_publica(
     return conferir_especie(saida)
 
 
+def frequencia_na_regiao(
+    ocorrencia: Mapping[str, Any] | None, regioes: Sequence[str]
+) -> float | None:
+    """A fração das listas do eBird das `regioes` que registram a ave (somando as regiões), com 4
+    casas; None sem lista nenhuma nelas (sem dado não é zero)."""
+    por_regiao = (ocorrencia or {}).get("regioes") or {}
+    listas = total = 0
+    for codigo in regioes:
+        r = por_regiao.get(codigo) or {}
+        listas += r.get("listas") or 0
+        total += r.get("total") or 0
+    return round(listas / total, 4) if total else None
+
+
 def catalogo(
-    db: Database, familias: Mapping[str, str], ordens: Mapping[str, str] | None = None
+    db: Database,
+    familias: Mapping[str, str],
+    ordens: Mapping[str, str] | None = None,
+    regioes: Sequence[str] = (),
 ) -> list[dict[str, Any]]:
     """As espécies aptas, para o "Explorar aves": nome, ordem, família (com os nomes populares, para
     a lateral) e uma miniatura, por ordem de nome. Sem nome popular, fica o científico."""
@@ -233,6 +250,7 @@ def catalogo(
         {"_meta.dq_status": "apta"},
         {"_id": 0, "species_id": 1, "nome_cientifico": 1, "nomes.pt": 1, "taxonomia.familia": 1}
         | {"taxonomia.ordem": 1}
+        | ({"ocorrencia.regioes": 1} if regioes else {})
         | {"midia.foto": 1},
     )
     itens = []
@@ -248,6 +266,7 @@ def catalogo(
                 "familia_popular": familias.get(familia, familia),
                 "ordem": ordem,
                 "ordem_popular": ordens.get(ordem, ordem),
+                "frequencia": frequencia_na_regiao(d.get("ocorrencia"), regioes),
                 "foto": _foto((d.get("midia") or {}).get("foto"), miniatura=True),
             }
         )

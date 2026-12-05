@@ -143,6 +143,8 @@ class ConfigApi(_Base):
     exibir_textos_gerados: bool = True
     exibir_confusoes: bool = False
     regiao: str = Field(default="Triângulo Mineiro (MG)", min_length=1)  # P15, ciclo 3b
+    # as regiões imediatas do escopo, para a ordem "Mais vistas" do catálogo (sem elas, ela some)
+    regioes_imediatas: list[str] = Field(default_factory=list)
     tempo_limite_segundos: float = Field(gt=0)
     chat_especie: ConfigChatEspecie | None = None  # sem a seção, o chat da espécie não existe
     acerto_entradas: AcertoEntradas | None = None  # sem a seção, a escolha não mostra a taxa

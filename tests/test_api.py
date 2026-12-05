@@ -1451,3 +1451,21 @@ def test_como_reconhecer_mostra_a_femea():
     assert itens[-1]["rotulo"] == "Fêmea"
     assert itens[-1]["valor"].startswith("Marrom, bege; barriga bege; listrado")
     assert _como_reconhecer({"cores": ["preto"]}) == [{"rotulo": "Cores", "valor": "preto"}]
+
+
+def test_frequencia_na_regiao_soma_as_regioes_e_sem_dado_e_none():
+    from avesrag_assistant.api.especies import frequencia_na_regiao
+
+    oc = {"regioes": {"1": {"listas": 30, "total": 100}, "2": {"listas": 10, "total": 100},
+                      "3": {"listas": 99, "total": 99}}}  # fmt: skip
+    assert frequencia_na_regiao(oc, ["1", "2"]) == 0.2
+    assert frequencia_na_regiao(oc, ["9"]) is None
+    assert frequencia_na_regiao(None, ["1"]) is None
+    assert frequencia_na_regiao(oc, []) is None
+
+
+def test_config_real_tem_as_regioes_do_escopo():
+    from avesrag_assistant.api.config import carregar_api
+
+    cfg = carregar_api(ROOT_DIR / "config" / "api.yaml")
+    assert len(cfg.regioes_imediatas) == 5 and "310059" in cfg.regioes_imediatas  # Uberlândia

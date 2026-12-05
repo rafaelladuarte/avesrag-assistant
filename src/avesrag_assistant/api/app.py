@@ -473,7 +473,7 @@ def criar_app(
         with catalogo_trava:
             if "itens" not in catalogo_pronto:
                 catalogo_pronto["itens"] = especies.catalogo(
-                    servicos.db, familias or {}, ordens or {}
+                    servicos.db, familias or {}, ordens or {}, config.regioes_imediatas
                 )
             return catalogo_pronto["itens"]
 

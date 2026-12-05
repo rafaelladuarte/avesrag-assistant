@@ -21,6 +21,8 @@
     escopo: null, // { especies, regiao }: quantas aves a busca conhece (P15)
     busca: "",
     familia: null,
+    ordenar: "nome", // a ordem das aves no Explorar: "nome" ou "vistas" (eBird da região)
+    rolarParaLista: false, // no celular, depois de escolher um grupo, a página desce até a lista
     ordem: null, // o filtro da lateral do "Explorar aves": uma ordem ou uma família (nomes populares)
     ordensAbertas: {}, // as ordens com as famílias à vista na lateral
     lateralAberta: false, // no celular, a lateral fica recolhida
@@ -333,6 +335,7 @@
     estado.origem = origem;
     // a volta da ficha para o Explorar cai no mesmo ponto da lista (05/12)
     estado.rolagemExplorar = origem === "explorar" ? window.scrollY : null;
+    if (origem === "explorar") estado.hashExplorar = decodeURIComponent(location.hash.replace(/^#/, "")) || "explorar"; // o filtro, para o "Voltar"
     estado.vindoDe = []; // as aves de onde a pessoa veio pelo "Pode ser confundido com"
     location.hash = "especie/" + encodeURIComponent(speciesId); // o hashchange carrega e desenha
   }
@@ -456,14 +459,21 @@
         .catch(function (e) { estado.erro = { texto: e.message, repetir: null }; })
         .then(function () { desenhar(); window.scrollTo(0, 0); });
       desenhar();
-    } else if (h === "explorar") {
+    } else if (h === "explorar" || h.indexOf("explorar/") === 0) {
       estado.tela = "explorar";
       estado.erro = null;
       var rolagem = estado.rolagemExplorar || 0; // voltando de uma ficha aberta daqui
-      estado.rolagemExplorar = null;
+      var paraLista = estado.rolarParaLista;
+      estado.rolagemExplorar = null; estado.rolarParaLista = false;
       carregarCatalogo()
         .catch(function (e) { estado.erro = { texto: e.message, repetir: null }; })
-        .then(function () { desenhar(); window.scrollTo(0, rolagem); });
+        .then(function () {
+          filtroDoHash(h.split("/").slice(1));
+          desenhar();
+          var alvo = document.getElementById("explorar-lista");
+          if (paraLista && alvo) alvo.scrollIntoView({ block: "start" }); else window.scrollTo(0, rolagem);
+        });
+      if (estado.catalogo) filtroDoHash(h.split("/").slice(1));
       desenhar();
     } else if (h === "descrever") {
       estado.modoTexto = true;
@@ -1465,7 +1475,7 @@
       : deFila ? "Voltar para a fila de revisão" : deRetrato ? "Voltar para o retrato" : deExplorar ? "Voltar para Explorar aves" : v && v.etapa === "confirmacao" ? "Voltar para as candidatas" : v && v.etapa === "fim" ? "Voltar" : "Voltar para o início"; // 05/12: aberta pelo link, sem candidatas, dizia "candidatas"
     var voltar = function () {
       if (anterior) location.hash = "especie/" + encodeURIComponent(anterior.species_id);
-      else location.hash = deFila ? "revisao" : deRetrato ? "retrato" : deExplorar ? "explorar" : "";
+      else location.hash = deFila ? "revisao" : deRetrato ? "retrato" : deExplorar ? estado.hashExplorar || "explorar" : "";
     };
     // A5.1: as vizinhas com o que as separa; o nome abre a ficha dela para comparar as fotos
     var confusoes = (d.confusoes || []).length
@@ -1576,11 +1586,80 @@
     return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
   }
 
+  // O filtro do Explorar no endereço (#explorar/<ordem>/<família>), pelos nomes populares em slug:
+  // dá para guardar ou mandar o link, e o voltar do navegador desfaz o filtro (05/12).
+  function slug(s) {
+    return semAcento(s || "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  }
+
+  function hashDoFiltro(ordem, familia) {
+    var cat = estado.catalogo || [];
+    var achar = function (campo, valor, popular) {
+      for (var i = 0; i < cat.length; i++) if (cat[i][campo] === valor) return slug(cat[i][popular] || valor);
+      return slug(valor);
+    };
+    if (!ordem) return "explorar";
+    return "explorar/" + achar("ordem", ordem, "ordem_popular") + (familia ? "/" + achar("familia", familia, "familia_popular") : "");
+  }
+
+  function filtroDoHash(partes) {
+    estado.ordem = null; estado.familia = null;
+    (estado.catalogo || []).some(function (e) {
+      if (slug(e.ordem_popular || e.ordem) !== partes[0]) return false;
+      estado.ordem = e.ordem;
+      return true;
+    });
+    if (estado.ordem && partes[1]) {
+      (estado.catalogo || []).some(function (e) {
+        if (e.ordem !== estado.ordem || slug(e.familia_popular || e.familia) !== partes[1]) return false;
+        estado.familia = e.familia;
+        return true;
+      });
+    }
+    if (estado.ordem) estado.ordensAbertas[estado.ordem] = true;
+  }
+
+  // Nomes parecidos para a busca sem resultado ("bentivi" → bem-te-vi): a distância de edição entre
+  // o termo e o nome sem espaços nem hífens (inteiro, o começo dele e cada palavra), de 0 a 1.
+  function distancia(a, b) {
+    var linha = [];
+    for (var j = 0; j <= b.length; j++) linha[j] = j;
+    for (var i = 1; i <= a.length; i++) {
+      var diag = linha[0];
+      linha[0] = i;
+      for (var k = 1; k <= b.length; k++) {
+        var tmp = linha[k];
+        linha[k] = Math.min(linha[k] + 1, linha[k - 1] + 1, diag + (a[i - 1] === b[k - 1] ? 0 : 1));
+        diag = tmp;
+      }
+    }
+    return linha[b.length];
+  }
+
+  function parecidas(termo, catalogo, quantas) {
+    var t = termo.replace(/[^a-z0-9]/g, "");
+    if (t.length < 3) return [];
+    var nota = function (a) { return a ? 1 - distancia(t, a) / Math.max(t.length, a.length) : 0; };
+    return catalogo.map(function (e) {
+      var nome = semAcento(e.nome), compacto = nome.replace(/[^a-z0-9]/g, "");
+      var melhor = Math.max(nota(compacto), nota(compacto.slice(0, t.length)));
+      nome.split(/[^a-z0-9]+/).forEach(function (p) { if (p.length >= 3) melhor = Math.max(melhor, nota(p)); });
+      return { e: e, nota: melhor };
+    }).filter(function (x) { return x.nota >= 0.7; })
+      .sort(function (a, b) { return b.nota - a.nota || a.e.nome.length - b.e.nome.length; })
+      .slice(0, quantas).map(function (x) { return x.e; })
+      // entre as parecidas, as mais vistas na região primeiro: "bentivi" sugere o bem-te-vi antes dos bentevizinhos
+      .sort(function (a, b) { return (b.frequencia || 0) - (a.frequencia || 0); });
+  }
+
   function telaExplorar() {
     var todas = estado.catalogo || [];
     var termo = semAcento(estado.busca.trim());
     var passaBusca = function (e) {
-      return !termo || semAcento(e.nome).indexOf(termo) !== -1 || semAcento(e.nome_cientifico).indexOf(termo) !== -1;
+      // sem espaços nem hífens dos dois lados: "picapau" acha o pica-pau, "bem te vi" o bem-te-vi
+      var compacto = termo.replace(/[^a-z0-9]/g, "");
+      return !termo || semAcento(e.nome).indexOf(termo) !== -1 || semAcento(e.nome_cientifico).indexOf(termo) !== -1
+        || (compacto.length >= 3 && semAcento(e.nome).replace(/[^a-z0-9]/g, "").indexOf(compacto) !== -1);
     };
     var base = todas.filter(passaBusca); // os totais da lateral respeitam a busca
     // A lateral (05/12): ordem > família, pelos nomes populares (config/familias.yaml), da maior
@@ -1601,13 +1680,23 @@
     var lista = base.filter(function (e) {
       return (!estado.ordem || e.ordem === estado.ordem) && (!estado.familia || e.familia === estado.familia);
     });
-    var achada = function () {
-      for (var i = 0; i < ordens.length; i++) if (ordens[i].ordem === estado.ordem) return ordens[i];
-      return null;
+    // "Mais vistas": a fração das listas do eBird da região que registram a ave; sem dado, no fim
+    var temFrequencia = todas.some(function (e) { return e.frequencia !== null && e.frequencia !== undefined; });
+    var porVistas = temFrequencia && estado.ordenar === "vistas";
+    if (porVistas) {
+      lista = lista.slice().sort(function (a, b) {
+        var fa = a.frequencia === null || a.frequencia === undefined ? -1 : a.frequencia;
+        var fb = b.frequencia === null || b.frequencia === undefined ? -1 : b.frequencia;
+        return fb - fa || a.nome.localeCompare(b.nome, "pt-BR");
+      });
+    }
+    // o grupo pode não ter nenhuma ave com a busca (e não estar na lateral): o nome vem do catálogo
+    var doCatalogo = function (campo, valor, popular) {
+      for (var i = 0; i < todas.length; i++) if (todas[i][campo] === valor) return todas[i][popular] || valor;
+      return valor;
     };
-    var ordemAtual = estado.ordem ? achada() : null;
-    var familiaAtual = ordemAtual && estado.familia ? ordemAtual.familias[estado.familia] : null;
-    var titulo = familiaAtual ? familiaAtual.popular : ordemAtual ? ordemAtual.popular : null;
+    var titulo = estado.familia ? doCatalogo("familia", estado.familia, "familia_popular")
+      : estado.ordem ? doCatalogo("ordem", estado.ordem, "ordem_popular") : null;
 
     var campo = el("input", {
       id: "busca", type: "text", placeholder: "Bem-te-vi ou Pitangus", autocomplete: "off", maxlength: "60",
@@ -1615,12 +1704,10 @@
     });
     campo.value = estado.busca;
     var escolher = function (ordem, familia) {
-      estado.ordem = ordem; estado.familia = familia;
       if (ordem) estado.ordensAbertas[ordem] = true;
       estado.lateralAberta = false; // no celular, a lista aparece logo depois da escolha
-      desenhar();
-      var alvo = document.getElementById("explorar-lista");
-      if (alvo && celular()) alvo.scrollIntoView({ block: "start" });
+      estado.rolarParaLista = celular();
+      location.hash = hashDoFiltro(ordem, familia); // o hashchange aplica o filtro e desenha
     };
     var item = function (classe, rotulo, total, ativo, aoClicar) {
       return el("button", { class: classe, type: "button", "aria-pressed": ativo ? "true" : "false", onclick: aoClicar },
@@ -1653,18 +1740,51 @@
       el("summary", {}, el("span", { texto: "Filtrar por grupo" }), el("span", { class: "atual", texto: titulo || "Todas as aves" })),
       el("h2", { class: "lateral-titulo", texto: "Grupos de aves" }),
       arvore);
+    var textoVistas = function (f) {
+      if (f === null || f === undefined) return "Sem listas do eBird na região";
+      var pct = f * 100;
+      return "Em " + (pct >= 1 ? Math.round(pct) + "%" : "menos de 1%") + " das listas do eBird"; // as da região, como diz o botão
+    };
     var cartoes = lista.map(function (e) {
       return el("button", { class: "cartao-especie", type: "button", onclick: function () { abrirDetalhe(e.species_id, "explorar"); } },
         el("span", { class: "miniatura" }, e.foto ? el("img", { src: e.foto.url, alt: "", loading: "lazy", referrerpolicy: "no-referrer" }) : el("span", { texto: "Sem foto" })),
         el("span", { class: "dados" },
           el("span", { class: "nome-comum", texto: e.nome }),
           el("span", { class: "cient", texto: e.nome_cientifico }),
-          estado.familia ? null : el("span", { class: "familia", texto: e.familia_popular }))); // com a família no filtro, ela se repetiria em todos
+          estado.familia ? null : el("span", { class: "familia", texto: e.familia_popular }), // com a família no filtro, ela se repetiria em todos
+          porVistas ? el("span", { class: "vistas", texto: textoVistas(e.frequencia) }) : null));
     });
-    var vazio = !lista.length
-      ? el("div", { class: "nenhuma" },
-          el("div", {}, el("b", { texto: "Nenhuma espécie encontrada" }), el("p", { texto: "Tire um filtro, tente outro nome ou descreva a ave para o AvesRAG identificar." })),
-          el("button", { class: "botao-contorno", type: "button", onclick: novaConversa }, "Identificar por descrição"))
+    var termoVisivel = estado.busca.trim();
+    var limparBusca = function () { estado.busca = ""; desenhar(); var c = document.getElementById("busca"); if (c) c.focus(); };
+    var sugestoes = !lista.length && termoVisivel ? parecidas(semAcento(termoVisivel), todas, 4) : [];
+    var vazio = !lista.length && estado.catalogo
+      ? el("div", { class: "nenhuma vazio-explorar" },
+          el("div", {},
+            el("b", { texto: termoVisivel
+              ? "Nenhuma ave com “" + termoVisivel + "”" + (titulo ? " em " + titulo : "") + "."
+              : "Nenhuma ave neste grupo." }),
+            sugestoes.length
+              ? el("div", { class: "sugestoes" }, el("span", { texto: "Você quis dizer:" }),
+                  sugestoes.map(function (e) {
+                    return el("button", { class: "chip-filtro", type: "button", onclick: function () {
+                      estado.busca = e.nome;
+                      if (estado.ordem && e.ordem !== estado.ordem) location.hash = "explorar"; else desenhar();
+                    } }, e.nome);
+                  }))
+              : el("p", { texto: "Confira o nome, ou descreva a ave e o AvesRAG sugere quais podem ser." })),
+          el("div", { class: "botoes" },
+            titulo && termoVisivel
+              ? el("button", { class: "botao-contorno", type: "button", onclick: function () { location.hash = "explorar"; } }, "Buscar em todas as aves")
+              : termoVisivel ? el("button", { class: "botao-contorno", type: "button", onclick: limparBusca }, "Limpar a busca") : null,
+            el("button", { class: "botao-contorno", type: "button", onclick: novaConversa }, "Identificar por descrição")))
+      : null;
+    var ordenacao = temFrequencia
+      ? el("div", { class: "ordenar", role: "group", "aria-label": "Ordenar as aves" },
+          ["nome", "vistas"].map(function (modo) {
+            return el("button", { class: "chip-filtro", type: "button", "aria-pressed": (estado.ordenar || "nome") === modo ? "true" : "false",
+              onclick: function () { estado.ordenar = modo; desenhar(); } },
+              modo === "nome" ? "A a Z" : "Mais vistas na região");
+          }))
       : null;
     return el("div", { class: "explorar" },
       blocoErro(),
@@ -1680,11 +1800,12 @@
         el("div", { class: "explorar-lista", id: "explorar-lista" },
           el("div", { class: "lista-topo" },
             el("div", { class: "titulo-lista" },
-              ordemAtual && familiaAtual ? el("span", { class: "caminho", texto: ordemAtual.popular }) : null,
+              estado.ordem && estado.familia ? el("span", { class: "caminho", texto: doCatalogo("ordem", estado.ordem, "ordem_popular") }) : null,
               el("h2", { texto: titulo || (estado.busca.trim() ? "Resultado para “" + estado.busca.trim() + "”" : "Todas as espécies") })),
-            el("div", {},
+            el("div", { class: "lista-acoes" },
+              ordenacao,
               el("span", { class: "restantes", texto: (lista.length === 1 ? "1 espécie" : lista.length + " espécies") + (titulo && estado.busca.trim() ? " com “" + estado.busca.trim() + "”" : "") }),
-              estado.ordem || estado.busca ? el("button", { class: "link-botao", type: "button", onclick: function () { estado.ordem = null; estado.familia = null; estado.busca = ""; desenhar(); } }, "Limpar filtros") : null)),
+              estado.ordem || estado.busca ? el("button", { class: "link-botao", type: "button", onclick: function () { estado.busca = ""; if (estado.ordem) location.hash = "explorar"; else desenhar(); } }, "Limpar filtros") : null)),
           vazio,
           el("div", { class: "grade" }, cartoes))),
       estado.catalogo ? null : el("p", { class: "restantes", texto: "Carregando as espécies..." })
