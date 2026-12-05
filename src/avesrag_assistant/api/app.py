@@ -657,8 +657,11 @@ def criar_app(
         )
 
     @app.get("/api/retrato/ligado")
-    def retrato_ligado(_: str = Depends(convite_atual)) -> dict[str, bool]:
-        return {"ligado": retrato is not None and retratos is not None}
+    def retrato_ligado(_: str = Depends(convite_atual)) -> dict[str, Any]:
+        resposta: dict[str, Any] = {"ligado": retrato is not None and retratos is not None}
+        if resposta["ligado"] and config.acerto_entradas is not None:
+            resposta["acerto"] = config.acerto_entradas.model_dump()  # A5.9, a escolha do início
+        return resposta
 
     app.mount("/static", StaticFiles(directory=WEB / "static"), name="static")
     return app

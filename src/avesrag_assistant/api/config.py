@@ -119,6 +119,19 @@ class ConfigChatEspecie(_Base):
     textos: TextosChatEspecie
 
 
+class AcertoEntradas(_Base):
+    """A taxa de acerto de cada entrada, mostrada na escolha do início (A5.9).
+
+    Os dois números têm de vir do mesmo conjunto e da mesma medida (`medida`, `origem`); a página
+    só os mostra, nunca os escreve.
+    """
+
+    retrato: int = Field(ge=0, le=100)
+    texto: int = Field(ge=0, le=100)
+    medida: str = Field(min_length=1)
+    origem: str = Field(min_length=1)
+
+
 class ConfigApi(_Base):
     versao: str
     historico: list[str] = Field(default_factory=list)
@@ -131,6 +144,7 @@ class ConfigApi(_Base):
     regiao: str = Field(default="Triângulo Mineiro (MG)", min_length=1)  # P15, ciclo 3b
     tempo_limite_segundos: float = Field(gt=0)
     chat_especie: ConfigChatEspecie | None = None  # sem a seção, o chat da espécie não existe
+    acerto_entradas: AcertoEntradas | None = None  # sem a seção, a escolha não mostra a taxa
     textos: Textos
 
 

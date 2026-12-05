@@ -391,7 +391,11 @@ def test_sem_o_servico_as_rotas_nao_existem(montar):
 def test_retrato_de_ponta_a_ponta(montar):
     m = montar()
     _entrar(m)
-    assert m.cliente.get("/api/retrato/ligado").json() == {"ligado": True}
+    ligado = m.cliente.get("/api/retrato/ligado").json()
+    assert ligado["ligado"] is True
+    # A5.9: a taxa de acerto de cada entrada vem do config/api.yaml, os dois números juntos
+    assert set(ligado["acerto"]) == {"retrato", "texto", "medida", "origem"}
+    assert 0 <= ligado["acerto"]["texto"] <= ligado["acerto"]["retrato"] <= 100
     config = m.cliente.get("/api/retrato/config").json()
     assert {"partes", "cores", "silhuetas", "marcas", "bico", "caudas", "forma_cauda"} <= set(
         config

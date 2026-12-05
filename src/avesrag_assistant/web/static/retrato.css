@@ -138,6 +138,98 @@ body.tela-retrato main { max-width: 1500px; padding-top: 16px; padding-bottom: 2
 .entrada-destaque .texto-entrada { color: var(--verde-claro); }
 .trocar-entrada { margin-top: 10px; color: var(--texto-2); }
 
+/* A5.9: a animação de cada entrada e a taxa de acerto. Um ciclo de 8 s, igual nas duas. */
+.entrada .anim { display: block; height: 144px; border-radius: 14px; overflow: hidden; position: relative; }
+.entrada .anim-retrato { background: rgba(255,255,255,.08); }
+.entrada .anim-retrato svg { width: 100%; height: 100%; display: block; }
+.anim-retrato .ave > * { fill: rgba(255,255,255,.16); stroke: rgba(255,255,255,.85); stroke-width: 2; stroke-linejoin: round; }
+.anim-retrato .p-olho { fill: #fff; stroke: none; }
+.anim-retrato .p-pernas { fill: none; stroke-linecap: round; }
+.anim-retrato .p-cabeca { animation: rt-cabeca 8s infinite; }
+.anim-retrato .p-peito  { animation: rt-peito 8s infinite; }
+.anim-retrato .p-asa    { animation: rt-asa 8s infinite; }
+.anim-retrato .p-cauda  { animation: rt-cauda 8s infinite; }
+@keyframes rt-cabeca { 0%, 13% { fill: rgba(255,255,255,.16); } 16%, 90% { fill: #1f2a24; } 100% { fill: rgba(255,255,255,.16); } }
+@keyframes rt-peito  { 0%, 27% { fill: rgba(255,255,255,.16); } 30%, 90% { fill: var(--amarelo); } 100% { fill: rgba(255,255,255,.16); } }
+@keyframes rt-asa    { 0%, 41% { fill: rgba(255,255,255,.16); } 44%, 90% { fill: #8a5a35; } 100% { fill: rgba(255,255,255,.16); } }
+@keyframes rt-cauda  { 0%, 55% { fill: rgba(255,255,255,.16); } 58%, 90% { fill: #8a5a35; } 100% { fill: rgba(255,255,255,.16); } }
+/* o dedo: vai a cada parte e "toca" (encolhe) logo antes de ela ganhar a cor */
+.anim-retrato .toque { fill: rgba(255,255,255,.9); stroke: var(--verde-escuro); stroke-width: 2; animation: rt-toque 8s infinite; }
+@keyframes rt-toque {
+  0%   { transform: translate(150px, 150px) scale(1); opacity: 0; }
+  6%   { transform: translate(70px, 44px) scale(1); opacity: 1; }
+  12%  { transform: translate(70px, 44px) scale(1); }
+  14%  { transform: translate(70px, 44px) scale(.6); }
+  17%  { transform: translate(70px, 44px) scale(1); }
+  24%  { transform: translate(90px, 92px) scale(1); }
+  27%  { transform: translate(90px, 92px) scale(1); }
+  29%  { transform: translate(90px, 92px) scale(.6); }
+  31%  { transform: translate(90px, 92px) scale(1); }
+  38%  { transform: translate(132px, 74px) scale(1); }
+  41%  { transform: translate(132px, 74px) scale(1); }
+  43%  { transform: translate(132px, 74px) scale(.6); }
+  45%  { transform: translate(132px, 74px) scale(1); }
+  52%  { transform: translate(186px, 70px) scale(1); }
+  55%  { transform: translate(186px, 70px) scale(1); }
+  57%  { transform: translate(186px, 70px) scale(.6); }
+  59%  { transform: translate(186px, 70px) scale(1); opacity: 1; }
+  64%, 100% { transform: translate(186px, 70px) scale(1); opacity: 0; }
+}
+.anim-retrato .cand rect { fill: #fff; }
+.anim-retrato .cand circle { fill: var(--amarelo); }
+.anim-retrato .cand path { stroke: var(--texto-2); stroke-width: 3; stroke-linecap: round; }
+.anim-retrato .cand { opacity: 0; animation: rt-cand 8s infinite; }
+.anim-retrato .c2 { animation-name: rt-cand2; }
+.anim-retrato .c3 { animation-name: rt-cand3; }
+@keyframes rt-cand  { 0%, 18% { opacity: 0; } 22%, 90% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes rt-cand2 { 0%, 32% { opacity: 0; } 36%, 90% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes rt-cand3 { 0%, 46% { opacity: 0; } 50%, 90% { opacity: 1; } 100% { opacity: 0; } }
+
+.entrada .anim-texto { background: var(--areia); display: flex; flex-direction: column; justify-content: center;
+  gap: 8px; padding: 12px 14px; font-size: 13px; }
+.anim-texto .caixa { display: block; background: var(--papel); border: 1px solid var(--linha); border-radius: 10px;
+  padding: 8px 10px; color: var(--texto); }
+/* a frase é revelada da esquerda para a direita, com o cursor na ponta */
+.anim-texto .digitado { display: inline-block; max-width: 100%; vertical-align: bottom; overflow: hidden;
+  white-space: nowrap; border-right: 2px solid var(--verde); animation: tx-digitar 8s steps(40) infinite, tx-cursor .8s step-end infinite; }
+.anim-texto .digitado span { display: inline-block; }
+@keyframes tx-digitar { 0%, 4% { width: 0; } 40%, 92% { width: 100%; } 100% { width: 0; } }
+@keyframes tx-cursor { 50% { border-color: transparent; } }
+.anim-texto .balao { display: block; max-width: 80%; padding: 6px 10px; border-radius: 12px; opacity: 0; }
+.anim-texto .pergunta { align-self: flex-start; background: var(--verde-claro); color: var(--verde-escuro);
+  border-bottom-left-radius: 4px; animation: tx-pergunta 8s infinite; }
+.anim-texto .resposta { align-self: flex-end; background: var(--verde); color: #fff;
+  border-bottom-right-radius: 4px; animation: tx-resposta 8s infinite; }
+@keyframes tx-pergunta { 0%, 46% { opacity: 0; transform: translateY(6px); } 50%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@keyframes tx-resposta { 0%, 62% { opacity: 0; transform: translateY(6px); } 66%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+
+/* quem pediu menos movimento vê o fim da animação, parado */
+@media (prefers-reduced-motion: reduce) {
+  .entrada .anim * { animation: none !important; }
+  .anim-retrato .p-cabeca { fill: #1f2a24; }
+  .anim-retrato .p-peito { fill: var(--amarelo); }
+  .anim-retrato .p-asa, .anim-retrato .p-cauda { fill: #8a5a35; }
+  .anim-retrato .toque { display: none; }
+  .anim-retrato .cand, .anim-texto .balao { opacity: 1; }
+  .anim-texto .digitado { width: 100%; border-right: 0; }
+}
+
+.selo-dev { align-self: flex-start; font-size: 12px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase;
+  padding: 3px 10px; border-radius: 999px; background: var(--amarelo-2); color: var(--amarelo-texto); }
+.entrada .rodape-entrada { display: flex; flex-direction: column; gap: 8px; margin-top: auto; padding-top: 6px; }
+.entrada .acerto { display: flex; flex-direction: column; gap: 6px; }
+.entrada .acerto-linha { display: flex; align-items: baseline; gap: 8px; }
+.entrada .acerto-num { font: 700 32px/1 var(--titulo); }
+.entrada .acerto-rot { font-size: 15px; }
+.entrada .acerto-barra { display: block; height: 8px; border-radius: 999px; background: var(--areia-2); overflow: hidden; }
+.entrada .acerto-barra > span { display: block; height: 100%; border-radius: inherit; background: var(--verde); }
+.entrada-destaque .acerto-barra { background: rgba(255,255,255,.2); }
+.entrada-destaque .acerto-barra > span { background: var(--amarelo); }
+.entrada .acerto-menor .acerto-barra > span { background: var(--terra); }
+.entrada .nota-acerto { font-size: 14px; line-height: 1.45; color: var(--texto-2); min-height: 2.9em; }
+.entrada-destaque .nota-acerto { color: var(--verde-claro); }
+.fonte-acerto { font-size: 13px; color: var(--texto-2); }
+
 /* tela média: o desenho e as opções à esquerda, as candidatas à direita */
 @media (max-width: 1100px) {
   .retrato .layout { grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);

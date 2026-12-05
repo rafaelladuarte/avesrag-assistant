@@ -42,6 +42,7 @@
     focoChat: null, // o id que recebe o foco depois de abrir ou fechar o painel
     chat: null, // A5.7: { species_id, trocas: [{ pergunta, tipo, texto, fontes }], rascunho, ocupado, erro }
     retratoLigado: false, // NA3: a API oferece o "Monte o retrato da ave" (retrato.js)
+    acerto: null, // A5.9: { retrato, texto, medida, origem }, do config/api.yaml pela API
     modoTexto: false, // com o retrato ligado, o formulário de texto só aparece em #descrever
   };
   // A5.7: o chat da espécie manda as últimas perguntas da pessoa, nunca as respostas (plano §3.3)
@@ -553,12 +554,67 @@
   // -- telas --------------------------------------------------------------------
 
   // NA3: com o retrato ligado, o início é só a escolha entre as duas entradas; cada uma abre a
-  // própria tela (#retrato ou #descrever), e o voltar do navegador traz a escolha de novo
+  // própria tela (#retrato ou #descrever), e o voltar do navegador traz a escolha de novo.
+  // A5.9: cada cartão tem uma animação curta do que a entrada faz e a taxa de acerto dela; os
+  // números vêm do config/api.yaml (`acerto_entradas`), nunca deste arquivo.
+
+  // a ave é pintada parte por parte, um toque de cada vez, e as candidatas aparecem no fim
+  var ANIM_RETRATO =
+    '<svg viewBox="0 0 300 140" role="presentation" focusable="false">' +
+      '<g class="ave">' +
+        '<path class="p-cauda" d="M150 74 L204 56 L210 74 L156 92 Z"/>' +
+        '<ellipse class="p-corpo" cx="112" cy="80" rx="50" ry="33"/>' +
+        '<ellipse class="p-peito" cx="90" cy="88" rx="30" ry="21"/>' +
+        '<path class="p-asa" d="M100 68 Q132 52 162 72 Q144 98 104 90 Z"/>' +
+        '<circle class="p-cabeca" cx="68" cy="52" r="24"/>' +
+        '<path class="p-bico" d="M46 48 L26 55 L46 60 Z"/>' +
+        '<circle class="p-olho" cx="62" cy="48" r="3.6"/>' +
+        '<path class="p-pernas" d="M100 112 L96 130 M118 112 L120 130"/>' +
+      '</g>' +
+      '<circle class="toque" r="8"/>' +
+      '<g class="cands">' +
+        '<g class="cand c1"><rect x="226" y="22" width="66" height="26" rx="8"/><circle cx="240" cy="35" r="7"/><path d="M252 31h32M252 39h22"/></g>' +
+        '<g class="cand c2"><rect x="226" y="56" width="66" height="26" rx="8"/><circle cx="240" cy="69" r="7"/><path d="M252 65h32M252 73h22"/></g>' +
+        '<g class="cand c3"><rect x="226" y="90" width="66" height="26" rx="8"/><circle cx="240" cy="103" r="7"/><path d="M252 99h32M252 107h22"/></g>' +
+      '</g>' +
+    '</svg>';
+
+  // a descrição é digitada, o AvesRAG pergunta o que faltou e a pessoa responde
+  function animTexto() {
+    return el("span", { class: "anim anim-texto", "aria-hidden": "true" },
+      el("span", { class: "caixa" },
+        el("span", { class: "digitado" }, el("span", { texto: "barriga amarela, faixa branca na cabeça" }))),
+      el("span", { class: "balao pergunta", texto: "Ela tinha topete?" }),
+      el("span", { class: "balao resposta", texto: "Não reparei" }));
+  }
+
+  function animRetrato() {
+    var no = el("span", { class: "anim anim-retrato", "aria-hidden": "true" });
+    no.innerHTML = ANIM_RETRATO; // texto fixo deste arquivo, sem nada que venha da pessoa ou da API
+    return no;
+  }
+
+  function blocoAcerto(valor, emDesenvolvimento) {
+    if (typeof valor !== "number") return null;
+    return el("span", { class: "acerto" + (emDesenvolvimento ? " acerto-menor" : "") },
+      el("span", { class: "acerto-linha" },
+        el("span", { class: "acerto-num", texto: valor + "%" }),
+        el("span", { class: "acerto-rot", texto: "de acerto" })),
+      el("span", { class: "acerto-barra", "aria-hidden": "true" },
+        el("span", { style: "width:" + valor + "%" })));
+  }
+
   function telaEscolha() {
-    var entrada = function (href, id, titulo, texto, principal) {
-      return el("a", { class: "entrada" + (principal ? " entrada-destaque" : ""), href: href, id: id },
-        el("span", { class: "titulo-entrada" }, titulo, icone(SETA, 22)),
-        el("span", { class: "texto-entrada", texto: texto }));
+    var a = estado.acerto;
+    var entrada = function (o) {
+      return el("a", { class: "entrada" + (o.principal ? " entrada-destaque" : ""), href: o.href, id: o.id },
+        o.anim,
+        el("span", { class: "titulo-entrada" }, o.titulo, icone(SETA, 22)),
+        o.selo ? el("span", { class: "selo-dev", texto: o.selo }) : null,
+        el("span", { class: "texto-entrada", texto: o.texto }),
+        el("span", { class: "rodape-entrada" },
+          blocoAcerto(a && a[o.chave], !o.principal),
+          o.nota ? el("span", { class: "nota-acerto", texto: o.nota }) : null));
     };
     return el(
       "div", {},
@@ -567,10 +623,19 @@
         el("div", {}, el("h1", { texto: "Que ave você viu?" }),
           el("p", { class: "sub", texto: "Escolha como contar o que você viu. Não precisa de foto nem de gravação." })),
         el("div", { class: "entradas" },
-          entrada("#retrato", "entrar-retrato", "Montar o retrato da ave",
-            "Toque nas cores e nas formas que você lembra. As candidatas aparecem enquanto você monta.", true),
-          entrada("#descrever", "entrar-texto", "Prefiro descrever em texto",
-            "Escreva com suas palavras. Se faltar algo, o AvesRAG faz até 3 perguntas."))));
+          entrada({
+            href: "#retrato", id: "entrar-retrato", chave: "retrato", principal: true, anim: animRetrato(),
+            titulo: "Montar o retrato da ave",
+            texto: "Toque nas cores e nas formas que você lembra. As candidatas aparecem enquanto você monta.",
+            nota: a ? "O jeito que mais acerta hoje: as cores de cada parte dizem mais que as palavras." : null,
+          }),
+          entrada({
+            href: "#descrever", id: "entrar-texto", chave: "texto", anim: animTexto(),
+            titulo: "Prefiro descrever em texto", selo: "Em desenvolvimento",
+            texto: "Escreva com suas palavras. Se faltar algo, o AvesRAG faz até 3 perguntas.",
+            nota: a ? "Acerta menos que o retrato: ainda estamos ensinando o AvesRAG a entender descrições livres." : null,
+          })),
+        a ? el("p", { class: "fonte-acerto", texto: "Taxa de acerto: " + a.medida + ", em " + a.origem + "." }) : null));
   }
 
   function telaInicio() {
@@ -1512,6 +1577,7 @@
   }).catch(function () {});
   api("GET", "/api/retrato/ligado").then(function (r) {
     estado.retratoLigado = !!r.ligado;
+    estado.acerto = r.acerto || null;
     if (estado.retratoLigado && (estado.tela === "inicio" || estado.tela === "retrato")) desenhar();
   }).catch(function () {});
   api("GET", "/api/eu").then(function (e) { estado.papel = e.papel; if (estado.tela === "detalhe" || estado.tela === "explorar") desenhar(); }).catch(function () {});
