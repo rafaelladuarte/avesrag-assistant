@@ -1,7 +1,40 @@
 # Nome popular de cada família, para o filtro do "Explorar aves" (plano_assistant4.md §5).
 # Chave: a família científica da ficha (`taxonomia.familia`). Família que faltar aqui
 # aparece com o nome científico, sem quebrar nada.
-versao: "1.1"  # 1.1 (28/11/2026): Platyrinchidae e Xenopidae, que ganharam espécies aptas na revisão das fichas
+versao: "1.2"  # 1.1 (28/11/2026): Platyrinchidae e Xenopidae, que ganharam espécies aptas na revisão das fichas
+# 1.2 (05/12/2026): as ordens, para a lateral do "Explorar aves" (ordem > família, só nomes populares),
+# e Oxyruncidae, Recurvirostridae e Scleruridae, que apareciam com o nome científico.
+
+# Nome popular de cada ordem (`taxonomia.ordem`), o primeiro nível da lateral.
+ordens:
+  Accipitriformes: Gaviões, águias e águia-pescadora
+  Anseriformes: Patos, marrecas e tachãs
+  Apodiformes: Beija-flores e andorinhões
+  Caprimulgiformes: Bacuraus e curiangos
+  Cariamiformes: Seriemas
+  Cathartiformes: Urubus
+  Charadriiformes: Quero-queros, maçaricos e trinta-réis
+  Ciconiiformes: Cegonhas e tuiuiú
+  Columbiformes: Pombas e rolinhas
+  Coraciiformes: Martins-pescadores e udus
+  Cuculiformes: Anus, cucos e alma-de-gato
+  Eurypygiformes: Pavãozinho-do-pará
+  Falconiformes: Falcões e carcarás
+  Galbuliformes: Arirambas e joões-bobos
+  Galliformes: Jacus, mutuns e aracuãs
+  Gruiformes: Saracuras, frangos-d'água e carão
+  Nyctibiiformes: Urutaus
+  Passeriformes: Pássaros (passarinhos e canoros)
+  Pelecaniformes: Garças, socós e colhereiros
+  Piciformes: Pica-paus e tucanos
+  Podicipediformes: Mergulhões
+  Psittaciformes: Papagaios, araras e periquitos
+  Rheiformes: Emas
+  Strigiformes: Corujas
+  Suliformes: Biguás e biguatingas
+  Tinamiformes: Inhambus, perdizes e codornas
+  Trogoniformes: Surucuás
+
 familias:
   Accipitridae: Gaviões e águias
   Alcedinidae: Martins-pescadores
@@ -72,3 +105,6 @@ familias:
   Tytonidae: Corujas-de-igreja
   Vireonidae: Juruvíaras e pitiguaris
   Xenopidae: Bicos-virados
+  Oxyruncidae: Araponga-do-horizonte
+  Recurvirostridae: Pernilongos
+  Scleruridae: Vira-folhas

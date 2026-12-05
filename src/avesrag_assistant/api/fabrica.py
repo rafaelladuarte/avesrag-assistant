@@ -139,6 +139,7 @@ def criar_app_do_ambiente(
     voc, regras = vocabulario.carregar()
     config = carregar_api(settings.CONFIG_DIR / "api.yaml")
     familias = carregar_familias(settings.CONFIG_DIR / "familias.yaml")
+    ordens = carregar_familias(settings.CONFIG_DIR / "familias.yaml", "ordens")
     confusoes = carregar_confusoes(settings.CONFIG_DIR / "confusoes_geradas.yaml")
     legenda_ocorrencia = carregar_legenda(settings.compartilhado_dir / "ocorrencia.yaml")
     servicos = construir_servicos(settings, voc, regras)
@@ -183,6 +184,7 @@ def criar_app_do_ambiente(
         ModeradorOpenAI(settings.OPENAI_API_KEY.get_secret_value()),
         uso_diario=uso_diario,
         familias=familias,
+        ordens=ordens,
         curadoria=curadoria,
         pausa=pausa,
         metricas=metricas,

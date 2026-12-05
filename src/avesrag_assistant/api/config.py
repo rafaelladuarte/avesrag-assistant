@@ -159,15 +159,16 @@ def carregar_api(path: Path) -> ConfigApi:
         raise ConfigInvalida(f"{path}: {e}") from e
 
 
-def carregar_familias(path: Path) -> dict[str, str]:
-    """`config/familias.yaml`: família científica → nome popular, para o filtro do catálogo."""
+def carregar_familias(path: Path, chave: str = "familias") -> dict[str, str]:
+    """`config/familias.yaml`: família científica → nome popular, para o filtro do catálogo;
+    com `chave="ordens"`, a ordem científica → nome popular (o primeiro nível da lateral)."""
     try:
         bruto = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
-        familias = bruto["familias"]
+        familias = bruto[chave]
         if not isinstance(familias, dict) or not all(
             isinstance(k, str) and isinstance(v, str) and v.strip() for k, v in familias.items()
         ):
-            raise ValueError("familias deve mapear texto para texto não vazio")
+            raise ValueError(f"{chave} deve mapear texto para texto não vazio")
         return familias
     except FileNotFoundError as e:
         raise ConfigInvalida(f"{path} não encontrado") from e

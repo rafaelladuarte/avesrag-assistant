@@ -147,6 +147,7 @@ def criar_app(
     dia: Callable[[], str] | None = None,
     uso_diario: UsoDiario | None = None,
     familias: Mapping[str, str] | None = None,
+    ordens: Mapping[str, str] | None = None,
     curadoria: Curadoria | None = None,
     pausa: Pausa | None = None,
     metricas: Gravador | None = None,
@@ -471,7 +472,9 @@ def criar_app(
         """O catálogo do "Explorar aves": montado uma vez por processo (a base não muda no ar)."""
         with catalogo_trava:
             if "itens" not in catalogo_pronto:
-                catalogo_pronto["itens"] = especies.catalogo(servicos.db, familias or {})
+                catalogo_pronto["itens"] = especies.catalogo(
+                    servicos.db, familias or {}, ordens or {}
+                )
             return catalogo_pronto["itens"]
 
     @app.get("/api/curadoria/fila")

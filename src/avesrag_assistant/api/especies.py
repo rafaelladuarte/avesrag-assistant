@@ -223,16 +223,22 @@ def ficha_publica(
     return conferir_especie(saida)
 
 
-def catalogo(db: Database, familias: Mapping[str, str]) -> list[dict[str, Any]]:
-    """As espécies aptas, para o "Explorar aves": nome, família e uma miniatura, por ordem de nome."""
+def catalogo(
+    db: Database, familias: Mapping[str, str], ordens: Mapping[str, str] | None = None
+) -> list[dict[str, Any]]:
+    """As espécies aptas, para o "Explorar aves": nome, ordem, família (com os nomes populares, para
+    a lateral) e uma miniatura, por ordem de nome. Sem nome popular, fica o científico."""
+    ordens = ordens or {}
     cursor = db[SPECIES].find(
         {"_meta.dq_status": "apta"},
         {"_id": 0, "species_id": 1, "nome_cientifico": 1, "nomes.pt": 1, "taxonomia.familia": 1}
+        | {"taxonomia.ordem": 1}
         | {"midia.foto": 1},
     )
     itens = []
     for d in cursor:
         familia = (d.get("taxonomia") or {}).get("familia") or ""
+        ordem = (d.get("taxonomia") or {}).get("ordem") or ""
         itens.append(
             {
                 "species_id": d["species_id"],
@@ -240,6 +246,8 @@ def catalogo(db: Database, familias: Mapping[str, str]) -> list[dict[str, Any]]:
                 "nome_cientifico": d["nome_cientifico"],
                 "familia": familia,
                 "familia_popular": familias.get(familia, familia),
+                "ordem": ordem,
+                "ordem_popular": ordens.get(ordem, ordem),
                 "foto": _foto((d.get("midia") or {}).get("foto"), miniatura=True),
             }
         )

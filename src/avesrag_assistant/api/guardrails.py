@@ -243,7 +243,10 @@ CAMPOS_ESPECIE = {
     "url_wikiaves",
     "chat",  # o chat da espécie está ligado (A5.7)
 }
-CAMPOS_CATALOGO = {"species_id", "nome", "nome_cientifico", "familia", "familia_popular", "foto"}
+CAMPOS_CATALOGO = {
+    "species_id", "nome", "nome_cientifico", "familia", "familia_popular", "ordem", "ordem_popular",
+    "foto",
+}  # fmt: skip
 CAMPOS_TEXTO = {"chave", "titulo", "texto", "origem"}
 CAMPOS_ILUSTRACAO = {"url", "credito", "link", "rotulo"}
 CAMPOS_ITEM = {"rotulo", "valor"}

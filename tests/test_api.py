@@ -90,6 +90,7 @@ def montar(tmp_path, vocab_regras):
         extrator=None,
         uso=None,
         familias=None,
+        ordens=None,
         pausa=None,
         metricas=None,
         confusoes=None,
@@ -144,6 +145,7 @@ def montar(tmp_path, vocab_regras):
             dia=lambda: "2026-11-25",
             uso_diario=uso,
             familias=familias,
+            ordens=ordens,
             pausa=pausa,
             metricas=metricas,
             confusoes=confusoes,
@@ -308,7 +310,9 @@ def test_especie_e_catalogo_exigem_convite(montar):
 
 
 def test_catalogo_lista_as_aptas_com_familia_popular(montar):
-    m = montar(familias={"Tyrannidae": "Bem-te-vis e tiranídeos"})
+    m = montar(
+        familias={"Tyrannidae": "Bem-te-vis e tiranídeos"}, ordens={"Passeriformes": "Pássaros"}
+    )
     _entrar(m)
     itens = m.cliente.get("/api/especies").json()
     conferir_catalogo(itens)
@@ -317,6 +321,8 @@ def test_catalogo_lista_as_aptas_com_familia_popular(montar):
     assert primeiro["familia_popular"] == "Bem-te-vis e tiranídeos"
     assert primeiro["foto"]["credito"] == FOTO["credito"]
     assert itens[1]["familia_popular"] == "Thraupidae"  # sem nome popular: a própria família
+    assert (primeiro["ordem"], primeiro["ordem_popular"]) == ("Passeriformes", "Pássaros")
+    assert itens[1]["ordem_popular"] == ""  # a ficha sem ordem
     assert itens[2]["foto"] is None
     assert "NUNCA DEVE SAIR" not in str(itens)
 
@@ -975,6 +981,8 @@ def test_familias_yaml_carrega_e_valida(tmp_path):
 
     reais = carregar_familias(ROOT_DIR / "config" / "familias.yaml")
     assert reais["Tyrannidae"] == "Bem-te-vis e tiranídeos" and len(reais) >= 67
+    ordens = carregar_familias(ROOT_DIR / "config" / "familias.yaml", "ordens")
+    assert ordens["Strigiformes"] == "Corujas" and len(ordens) >= 27
     (tmp_path / "f.yaml").write_text("familias: {A: ''}\n", encoding="utf-8")
     with pytest.raises(ConfigInvalida):
         carregar_familias(tmp_path / "f.yaml")

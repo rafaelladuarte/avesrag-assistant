@@ -313,6 +313,7 @@ dl.reconhecer dd { margin: 0; font-size: 15px; line-height: 1.5; }
 .explorar-topo h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.05; }
 .explorar-topo .sub { color: var(--texto-2); max-width: 56ch; margin-top: 8px; }
 .explorar-topo .campo { flex: 1 1 280px; max-width: 420px; }
+/* o botão de alternar (as opções da conversa e do retrato) */
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip-filtro { font: inherit; font-size: 14px; font-weight: 500; min-height: 40px; padding: 0 14px;
   border-radius: 999px; cursor: pointer; background: var(--papel); color: var(--texto);
@@ -320,6 +321,38 @@ dl.reconhecer dd { margin: 0; font-size: 15px; line-height: 1.5; }
 .chip-filtro .total { color: var(--texto-2); font-weight: 400; }
 .chip-filtro[aria-pressed="true"] { background: var(--verde); border-color: var(--verde); color: #fff; }
 .chip-filtro[aria-pressed="true"] .total { color: var(--verde-claro); }
+/* a lateral (05/12): ordem > família, só nomes populares; fixa ao rolar no computador */
+.explorar-corpo { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 28px; align-items: start; }
+.lateral { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; background: var(--papel);
+  border: 1px solid var(--linha); border-radius: 16px; padding: 16px 12px; }
+.lateral > summary { display: none; }
+.lateral-titulo { font-size: 15px; font-weight: 700; color: var(--texto-2); padding: 0 8px 8px; }
+.arvore, .arvore ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.arvore .familias { margin: 2px 0 6px 14px; padding-left: 8px; border-left: 2px solid var(--linha); }
+.linha-ordem { display: flex; align-items: stretch; gap: 2px; }
+.grupo-todas, .grupo-ordem, .grupo-familia { flex: 1; min-width: 0; font: inherit; font-size: 15px; text-align: left;
+  display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 40px; padding: 6px 10px;
+  border: 0; border-radius: 10px; background: none; color: var(--texto); cursor: pointer; }
+.grupo-todas, .grupo-ordem { font-weight: 500; }
+.grupo-familia { font-size: 14px; min-height: 36px; }
+.arvore .total { flex: none; font-size: 13px; color: var(--texto-2); font-weight: 400; }
+.arvore button:hover { background: var(--areia-2); }
+.arvore button[aria-pressed="true"] { background: var(--verde); color: #fff; }
+.arvore button[aria-pressed="true"] .total { color: var(--verde-claro); }
+.abrir-ordem { flex: none; width: 36px; font: inherit; font-size: 18px; line-height: 1; border: 0; border-radius: 10px;
+  background: none; color: var(--texto-2); cursor: pointer; }
+.lista-topo > .titulo-lista { display: block; }
+.lista-topo .caminho { display: block; font-size: 13px; color: var(--texto-2); }
+@media (max-width: 820px) {
+  .explorar-corpo { grid-template-columns: 1fr; gap: 16px; }
+  .lateral { position: static; max-height: none; padding: 0; }
+  .lateral > summary { display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    min-height: 48px; padding: 8px 16px; cursor: pointer; font-weight: 500; }
+  .lateral > summary .atual { color: var(--verde-escuro); font-weight: 400; font-size: 14px; text-align: right; }
+  .lateral[open] > summary { border-bottom: 1px solid var(--linha); }
+  .lateral-titulo { display: none; }
+  .lateral .arvore { padding: 8px; }
+}
 .lista-topo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 16px; margin-bottom: 14px; }
 .lista-topo h2 { font-size: 22px; }
 .lista-topo > div { display: flex; gap: 16px; align-items: baseline; }

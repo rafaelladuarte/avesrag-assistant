@@ -21,6 +21,9 @@
     escopo: null, // { especies, regiao }: quantas aves a busca conhece (P15)
     busca: "",
     familia: null,
+    ordem: null, // o filtro da lateral do "Explorar aves": uma ordem ou uma família (nomes populares)
+    ordensAbertas: {}, // as ordens com as famílias à vista na lateral
+    lateralAberta: false, // no celular, a lateral fica recolhida
     papel: null, // "curadoria" libera a edição da ficha
     editando: false,
     edicao: null, // os campos editáveis da espécie aberta
@@ -29,7 +32,6 @@
     rascunhoMotivo: "",
     avisoCuradoria: null,
     novaFoto: { url: "", autor: "", licenca: "", link: "" },
-    todasFamilias: false, // o filtro mostra só as maiores até pedirem todas
     rascunho: "",
     // A3.1 (plano_ciclo4.md §3.1): onde e quando a pessoa viu a ave, o mesmo nas duas entradas.
     // { geocodigo, nome, uf, origem, data } depois de confirmado; a coordenada nunca fica aqui
@@ -1576,41 +1578,77 @@
     var passaBusca = function (e) {
       return !termo || semAcento(e.nome).indexOf(termo) !== -1 || semAcento(e.nome_cientifico).indexOf(termo) !== -1;
     };
-    var base = todas.filter(passaBusca); // os totais dos chips respeitam a busca
-    var porFamilia = {};
+    var base = todas.filter(passaBusca); // os totais da lateral respeitam a busca
+    // A lateral (05/12): ordem > família, pelos nomes populares (config/familias.yaml), da maior
+    // para a menor. Uma ordem com uma família só não abre: a família repetiria a ordem.
+    var porOrdem = {};
     base.forEach(function (e) {
-      var f = porFamilia[e.familia] || (porFamilia[e.familia] = { familia: e.familia, popular: e.familia_popular, total: 0 });
+      var o = porOrdem[e.ordem] || (porOrdem[e.ordem] = { ordem: e.ordem, popular: e.ordem_popular || "Outras", total: 0, familias: {} });
+      o.total++;
+      var f = o.familias[e.familia] || (o.familias[e.familia] = { familia: e.familia, popular: e.familia_popular, total: 0 });
       f.total++;
     });
-    var familias = Object.keys(porFamilia).map(function (k) { return porFamilia[k]; })
-      .sort(function (a, b) { return b.total - a.total || a.popular.localeCompare(b.popular, "pt-BR"); });
-    var lista = base.filter(function (e) { return !estado.familia || e.familia === estado.familia; });
-    var nomeFamilia = estado.familia && porFamilia[estado.familia] ? porFamilia[estado.familia].popular : null;
+    var porTotal = function (a, b) { return b.total - a.total || a.popular.localeCompare(b.popular, "pt-BR"); };
+    var ordens = Object.keys(porOrdem).map(function (k) {
+      var o = porOrdem[k];
+      o.lista = Object.keys(o.familias).map(function (f) { return o.familias[f]; }).sort(porTotal);
+      return o;
+    }).sort(porTotal);
+    var lista = base.filter(function (e) {
+      return (!estado.ordem || e.ordem === estado.ordem) && (!estado.familia || e.familia === estado.familia);
+    });
+    var achada = function () {
+      for (var i = 0; i < ordens.length; i++) if (ordens[i].ordem === estado.ordem) return ordens[i];
+      return null;
+    };
+    var ordemAtual = estado.ordem ? achada() : null;
+    var familiaAtual = ordemAtual && estado.familia ? ordemAtual.familias[estado.familia] : null;
+    var titulo = familiaAtual ? familiaAtual.popular : ordemAtual ? ordemAtual.popular : null;
 
     var campo = el("input", {
       id: "busca", type: "text", placeholder: "Bem-te-vi ou Pitangus", autocomplete: "off", maxlength: "60",
       oninput: function () { estado.busca = campo.value; desenhar(); },
     });
     campo.value = estado.busca;
-    var chip = function (rotulo, total, ativo, aoClicar) {
-      return el("button", { class: "chip-filtro", type: "button", "aria-pressed": ativo ? "true" : "false", onclick: aoClicar },
-        rotulo + " ", el("span", { class: "total", texto: String(total) }));
+    var escolher = function (ordem, familia) {
+      estado.ordem = ordem; estado.familia = familia;
+      if (ordem) estado.ordensAbertas[ordem] = true;
+      estado.lateralAberta = false; // no celular, a lista aparece logo depois da escolha
+      desenhar();
+      var alvo = document.getElementById("explorar-lista");
+      if (alvo && celular()) alvo.scrollIntoView({ block: "start" });
     };
-    var VISIVEIS = 14;
-    var mostradas = estado.todasFamilias ? familias : familias.slice(0, VISIVEIS);
-    if (estado.familia && mostradas.every(function (f) { return f.familia !== estado.familia; }) && porFamilia[estado.familia]) {
-      mostradas = mostradas.concat([porFamilia[estado.familia]]); // a escolhida nunca some
-    }
-    var chips = el("div", { class: "chips", role: "group", "aria-label": "Filtrar por família" },
-      chip("Todas", base.length, !estado.familia, function () { estado.familia = null; desenhar(); }),
-      mostradas.map(function (f) {
-        return chip(f.popular, f.total, estado.familia === f.familia, function () { estado.familia = f.familia; desenhar(); });
-      }),
-      familias.length > VISIVEIS
-        ? el("button", { class: "link-botao", type: "button", "aria-expanded": estado.todasFamilias ? "true" : "false",
-            onclick: function () { estado.todasFamilias = !estado.todasFamilias; desenhar(); } },
-            estado.todasFamilias ? "Mostrar menos" : "Ver todas as " + familias.length + " famílias")
-        : null);
+    var item = function (classe, rotulo, total, ativo, aoClicar) {
+      return el("button", { class: classe, type: "button", "aria-pressed": ativo ? "true" : "false", onclick: aoClicar },
+        el("span", { class: "rotulo", texto: rotulo }), el("span", { class: "total", texto: String(total) }));
+    };
+    var arvore = el("ul", { class: "arvore", role: "list" },
+      el("li", {}, item("grupo-todas", "Todas as aves", base.length, !estado.ordem, function () { escolher(null, null); })),
+      ordens.map(function (o) {
+        var varias = o.lista.length > 1;
+        var aberta = varias && !!estado.ordensAbertas[o.ordem];
+        var idSub = "fam-" + o.ordem;
+        return el("li", {},
+          el("div", { class: "linha-ordem" },
+            item("grupo-ordem", o.popular, o.total, estado.ordem === o.ordem && !estado.familia, function () { escolher(o.ordem, null); }),
+            varias
+              ? el("button", { class: "abrir-ordem", type: "button", "aria-expanded": aberta ? "true" : "false", "aria-controls": idSub,
+                  "aria-label": (aberta ? "Esconder" : "Mostrar") + " as famílias de " + o.popular,
+                  onclick: function () { estado.ordensAbertas[o.ordem] = !aberta; desenhar(); } },
+                  el("span", { "aria-hidden": "true", texto: aberta ? "−" : "+" }))
+              : el("span", { class: "abrir-ordem", "aria-hidden": "true" })), // alinha os totais
+          aberta
+            ? el("ul", { class: "familias", id: idSub, role: "list" }, o.lista.map(function (f) {
+                return el("li", {}, item("grupo-familia", f.popular, f.total, estado.familia === f.familia, function () { escolher(o.ordem, f.familia); }));
+              }))
+            : null);
+      }));
+    // no computador a lateral está sempre aberta; no celular, um <details> recolhido mostra o filtro atual
+    var lateral = el("details", { class: "lateral", open: !celular() || estado.lateralAberta ? "" : null,
+        ontoggle: function () { if (celular()) estado.lateralAberta = lateral.open; } },
+      el("summary", {}, el("span", { texto: "Filtrar por grupo" }), el("span", { class: "atual", texto: titulo || "Todas as aves" })),
+      el("h2", { class: "lateral-titulo", texto: "Grupos de aves" }),
+      arvore);
     var cartoes = lista.map(function (e) {
       return el("button", { class: "cartao-especie", type: "button", onclick: function () { abrirDetalhe(e.species_id, "explorar"); } },
         el("span", { class: "miniatura" }, e.foto ? el("img", { src: e.foto.url, alt: "", loading: "lazy", referrerpolicy: "no-referrer" }) : el("span", { texto: "Sem foto" })),
@@ -1628,20 +1666,23 @@
       blocoErro(),
       el("div", { class: "explorar-topo" },
         el("div", {}, el("h1", { texto: "Explorar aves" }),
-          el("p", { class: "sub", texto: "Busque pelo nome ou filtre por família e escolha uma espécie para ver a ficha. São as " + todas.length + " aves de " + (estado.escopo ? estado.escopo.regiao : "Triângulo Mineiro (MG)") + " que o AvesRAG conhece." })),
+          el("p", { class: "sub", texto: "Busque pelo nome ou filtre pelo grupo e escolha uma espécie para ver a ficha. São as " + todas.length + " aves de " + (estado.escopo ? estado.escopo.regiao : "Triângulo Mineiro (MG)") + " que o AvesRAG conhece." })),
         el("div", { class: "campo" }, el("label", { for: "busca", texto: "Buscar espécie" }), campo),
         estado.papel === "curadoria"
           ? el("button", { class: "botao-contorno", type: "button", onclick: function () { location.hash = "revisao"; } }, "Fila de revisão das fichas")
           : null),
-      chips,
-      el("div", { class: "explorar-lista" },
-        el("div", { class: "lista-topo" },
-          el("h2", { texto: nomeFamilia || "Todas as espécies" }),
-          el("div", {},
-            el("span", { class: "restantes", texto: lista.length === 1 ? "1 espécie" : lista.length + " espécies" }),
-            estado.familia || estado.busca ? el("button", { class: "link-botao", type: "button", onclick: function () { estado.familia = null; estado.busca = ""; desenhar(); } }, "Limpar filtros") : null)),
-        vazio,
-        el("div", { class: "grade" }, cartoes)),
+      el("div", { class: "explorar-corpo" },
+        lateral,
+        el("div", { class: "explorar-lista", id: "explorar-lista" },
+          el("div", { class: "lista-topo" },
+            el("div", { class: "titulo-lista" },
+              ordemAtual && familiaAtual ? el("span", { class: "caminho", texto: ordemAtual.popular }) : null,
+              el("h2", { texto: titulo || "Todas as espécies" })),
+            el("div", {},
+              el("span", { class: "restantes", texto: lista.length === 1 ? "1 espécie" : lista.length + " espécies" }),
+              estado.ordem || estado.busca ? el("button", { class: "link-botao", type: "button", onclick: function () { estado.ordem = null; estado.familia = null; estado.busca = ""; desenhar(); } }, "Limpar filtros") : null)),
+          vazio,
+          el("div", { class: "grade" }, cartoes))),
       estado.catalogo ? null : el("p", { class: "restantes", texto: "Carregando as espécies..." })
     );
   }
