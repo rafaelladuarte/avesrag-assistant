@@ -518,6 +518,10 @@
 
   // -- peças --------------------------------------------------------------------
 
+  function textoExplorar() {
+    return "Explore as " + (estado.escopo ? estado.escopo.especies + " aves" : "aves") + " da base";
+  }
+
   function textoDoEscopo() {
     var e = estado.escopo;
     return (e
@@ -786,7 +790,11 @@
       el("span", { class: "caixa" },
         el("span", { class: "digitado" }, el("span", { texto: "barriga amarela, faixa branca na cabeça" }))),
       el("span", { class: "balao pergunta", texto: "Ela tinha topete?" }),
-      el("span", { class: "balao resposta", texto: "Não reparei" }));
+      el("span", { class: "balao resposta", texto: "Não reparei" }),
+      // o fim da história (05/12): as candidatas chegam, e o quadro não fica com um vazio embaixo
+      el("span", { class: "cands-texto" }, [1, 2, 3].map(function (i) {
+        return el("span", { class: "cand-t t" + i }, el("span", { class: "cand-foto" }), el("span", { class: "cand-linha" }));
+      })));
   }
 
   // o desenho da tela do retrato pintado parte por parte (cabeça, peito, asas, cauda), um toque de
@@ -837,7 +845,7 @@
         el("div", { class: "entradas" },
           entrada({
             href: "#retrato", id: "entrar-retrato", chave: "retrato", principal: true, anim: animRetrato(),
-            titulo: "Montar o retrato da ave",
+            titulo: "Montar o retrato da ave", selo: "Em desenvolvimento",
             texto: "Toque nas cores e nas formas que você lembra. As candidatas aparecem enquanto você monta.",
             nota: a ? "O jeito que mais acerta hoje: as cores de cada parte dizem mais que as palavras." : null,
           }),
@@ -847,6 +855,10 @@
             texto: "Escreva com suas palavras. Se faltar algo, o AvesRAG faz até 3 perguntas.",
             nota: a ? "Acerta menos que o retrato: ainda estamos ensinando o AvesRAG a entender descrições livres." : null,
           })),
+        // quem já sabe o nome vai direto às fichas (05/12)
+        el("p", { class: "ir-explorar" }, "Já sabe qual é? ",
+          el("a", { href: "#explorar", class: "link-explorar" }, textoExplorar()),
+          " e veja a ficha, as fotos e onde cada uma aparece."),
         a ? el("p", { class: "fonte-acerto", texto: "Taxa de acerto: " + a.medida + ", em " + a.origem + "." }) : null));
   }
 
@@ -2093,6 +2105,7 @@
   api("GET", "/api/escopo").then(function (e) {
     estado.escopo = e;
     Array.prototype.forEach.call(document.querySelectorAll(".texto-escopo"), function (n) { n.textContent = textoDoEscopo(); });
+    Array.prototype.forEach.call(document.querySelectorAll(".link-explorar"), function (n) { n.textContent = textoExplorar(); });
     redesenharLugar();
     if (window.AvesRetrato && window.AvesRetrato.lugarMudou) window.AvesRetrato.lugarMudou();
   }).catch(function () {});
