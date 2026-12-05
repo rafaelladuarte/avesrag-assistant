@@ -117,10 +117,10 @@ def test_arquivo_real_e_gzip_com_os_campos():
 def test_confirmar_confere_geocodigo_origem_e_janela_de_30_dias(municipios):
     hoje = dt.date(2026, 12, 5)
     lugar = confirmar(municipios, CorpoLugar(geocodigo="3170206", origem="navegador"), hoje)
-    assert (lugar.nome, lugar.uf, lugar.data) == ("Uberlândia", "MG", hoje)
+    assert (lugar.nome, lugar.uf, lugar.data) == ("Uberlândia", "MG", "2026-12-05")
     trinta = (hoje - dt.timedelta(days=30)).isoformat()
     corpo = CorpoLugar(geocodigo="3170206", origem="digitado", data=trinta)
-    assert confirmar(municipios, corpo, hoje).data.isoformat() == trinta
+    assert confirmar(municipios, corpo, hoje).data == trinta
     for ruim in (
         CorpoLugar(geocodigo="9999999", origem="digitado"),
         CorpoLugar(geocodigo="3170206", origem="ip"),
@@ -225,3 +225,18 @@ def test_pagina_arredonda_a_posicao_e_nao_pede_alta_precisao():
     js = (ROOT_DIR / "src" / "avesrag_assistant" / "web" / "static" / "app.js").read_text()
     assert "enableHighAccuracy: false" in js and "/api/lugar" in js
     assert "Math.round(" in js and "* 100) / 100" in js
+
+
+def test_lugar_grava_no_mongo_sem_tipo_que_o_bson_recusa(municipios):
+    # 05/12: o dia era `datetime.date`, e o RepositorioMongo (model_dump) não conseguia gravar
+    import bson
+
+    from avesrag_assistant.conversa.estado import EstadoConversa
+    from avesrag_assistant.retrato.sessao import SessaoRetrato
+
+    lugar = confirmar(municipios, CorpoLugar(geocodigo="3170206", origem="navegador"))
+    for sessao in (
+        EstadoConversa(id="a1", lugar=lugar),
+        SessaoRetrato(id="b2", convite="x", lugar=lugar),
+    ):
+        bson.encode(sessao.model_dump())  # levanta InvalidDocument se houver um tipo estranho

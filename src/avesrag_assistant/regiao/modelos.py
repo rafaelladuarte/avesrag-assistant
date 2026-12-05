@@ -28,4 +28,6 @@ class Lugar(BaseModel):
     nome: str
     uf: str = Field(pattern=r"^[A-Z]{2}$")
     origem: Literal["navegador", "digitado"]
-    data: dt.date  # o dia em que viu (padrão: hoje no fuso de Brasília)
+    # o dia em que viu (padrão: hoje no fuso de Brasília), em texto AAAA-MM-DD, como o
+    # `data_observacao`: o MongoDB não grava `datetime.date`
+    data: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")

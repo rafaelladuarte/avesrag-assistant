@@ -78,10 +78,12 @@ def confirmar(municipios: Municipios, corpo: CorpoLugar, hoje: dt.date | None = 
         raise LugarInvalido("data inválida") from None
     if not hoje - dt.timedelta(days=DIAS_PARA_TRAS) <= dia <= hoje:
         raise LugarInvalido("data fora da janela")
-    return Lugar(geocodigo=m.geocodigo, nome=m.nome, uf=m.uf, origem=corpo.origem, data=dia)
+    return Lugar(
+        geocodigo=m.geocodigo, nome=m.nome, uf=m.uf, origem=corpo.origem, data=dia.isoformat()
+    )
 
 
 def para_tela(lugar: Lugar | None) -> dict[str, str] | None:
     if lugar is None:
         return None
-    return {"nome": lugar.nome, "uf": lugar.uf, "data": lugar.data.isoformat()}
+    return {"nome": lugar.nome, "uf": lugar.uf, "data": lugar.data}
