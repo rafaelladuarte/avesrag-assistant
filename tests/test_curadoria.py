@@ -5,7 +5,7 @@ import copy
 import pytest
 
 from avesrag_assistant.api import especies
-from avesrag_assistant.api.curadoria import Curadoria, ErroCuradoria
+from avesrag_assistant.api.curadoria import TIPOS_FORA_DA_PAGINA, Curadoria, ErroCuradoria
 from avesrag_assistant.comum import overrides as ov
 from avesrag_assistant.comum.colecoes import SPECIES, SPECIES_OVERRIDES, SPECIES_RETRIEVAL_DOCS
 from test_orquestrador import _banco
@@ -74,7 +74,10 @@ def campo(retorno, caminho):
 def test_lista_todos_os_campos_editaveis_com_as_opcoes(curadoria):
     c, _ = curadoria
     r = c.campos("sp_a")
-    assert [x["caminho"] for x in r["campos"]] == list(ov.EDITAVEIS)
+    # A plumagem da fêmea é editável pela regra, mas a página ainda não a mostra.
+    esperados = [c for c, t in ov.EDITAVEIS.items() if t not in TIPOS_FORA_DA_PAGINA]
+    assert [x["caminho"] for x in r["campos"]] == esperados
+    assert "atributos.femea" not in esperados
     cores = campo(r, "atributos.cores")
     assert cores["tipo"] == "lista" and cores["valor"] == ["amarelo"]
     assert {"valor": "amarelo", "rotulo": "amarelo"} in cores["opcoes"]

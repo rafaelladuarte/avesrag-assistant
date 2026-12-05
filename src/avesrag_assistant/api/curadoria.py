@@ -39,6 +39,7 @@ from avesrag_assistant.settings import get_settings
 ROTULOS = {
     "atributos.cores": "Cores",
     "atributos.cores_por_parte": "Cor de cada parte",
+    "atributos.femea": "Plumagem da fêmea",
     "atributos.marcas": "Marcas",
     "atributos.cauda": "Cauda",
     "atributos.tamanho": "Tamanho",
@@ -56,6 +57,9 @@ ROTULOS = {
     "voz": "Voz e hábitos",
     "midia.fotos": "Fotos",
 }
+# Tipos que a curadoria aceita, mas a página ainda não sabe editar: a plumagem da fêmea
+# (ciclo 3b) é corrigida pelo `scripts/aplicar_revisao.py`, com a mesma regra.
+TIPOS_FORA_DA_PAGINA = ("plumagem",)
 # Domínio do documento de busca de cada texto (o texto gerado que a ficha mostra sem correção).
 DOMINIO_DO_TEXTO = {
     "descricao": "aparencia",
@@ -198,6 +202,8 @@ class Curadoria:
         gerados = textos_gerados(self.db, species_id)
         saida = []
         for caminho, tipo in ov.EDITAVEIS.items():
+            if tipo in TIPOS_FORA_DA_PAGINA:
+                continue
             entrada = corrigidos.get(ov.chave_de(caminho))
             manual = None
             if entrada:

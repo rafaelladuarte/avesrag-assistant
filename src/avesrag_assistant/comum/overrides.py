@@ -22,7 +22,9 @@ from avesrag_assistant.comum.modelos import Foto, Prov
 from avesrag_assistant.comum.regras_midia import RegrasMidia
 from avesrag_assistant.comum.vocabulario import RegrasBico, Vocabulario
 
-Tipo = Literal["lista", "pares", "escolha", "bico", "numero", "texto_curto", "texto_longo", "fotos"]
+Tipo = Literal[
+    "lista", "pares", "plumagem", "escolha", "bico", "numero", "texto_curto", "texto_longo", "fotos"
+]
 
 # Atributos de lista do vocabulário (o mesmo nome no vocabulário e na ficha).
 LISTAS = (
@@ -43,6 +45,7 @@ DESCRICAO_MAXIMO = 1500
 EDITAVEIS: dict[str, Tipo] = {
     **{f"atributos.{nome}": "lista" for nome in LISTAS},
     "atributos.cores_por_parte": "pares",
+    "atributos.femea": "plumagem",  # a plumagem da fêmea inteira (B19); `None` a remove
     "atributos.bico_tipo": "escolha",
     "atributos.bico": "bico",
     "perfil.massa_g": "numero",
@@ -53,6 +56,8 @@ EDITAVEIS: dict[str, Tipo] = {
     "midia.fotos": "fotos",
 }
 TEXTOS = ("descricao", "comportamento", "voz")
+# Os campos de `atributos.femea` (os de `Plumagem` no modelo da ficha).
+CAMPOS_PLUMAGEM = ("cores", "cores_por_parte", "marcas")
 FOTOS_MAXIMO = 6
 CAMPOS_FOTO = ("url", "autor", "licenca", "licenca_url", "fonte", "link", "credito", "local")
 
@@ -119,6 +124,51 @@ def _validar_fotos(caminho: str, valor: Any, regras: RegrasMidia) -> list[dict[s
     return saida
 
 
+def _validar_lista(caminho: str, nome: str, valor: Any, vocab: Vocabulario) -> list[str]:
+    if not isinstance(valor, list) or not valor or not all(isinstance(v, str) for v in valor):
+        raise OverrideInvalido(f"{caminho}: use uma lista de valores do vocabulário")
+    for v in valor:
+        if not vocab.contem(nome, v):
+            raise OverrideInvalido(f"{caminho}: {v!r} não está no vocabulário")
+    ordem = vocab.valores(nome)
+    return sorted(_unicos(valor), key=ordem.index)
+
+
+def _validar_pares(caminho: str, valor: Any, vocab: Vocabulario) -> list[dict[str, str]]:
+    if not isinstance(valor, list) or not valor:
+        raise OverrideInvalido(f"{caminho}: use uma lista de pares parte e cor")
+    partes, cores = vocab.partes(), vocab.valores("cores")
+    vistos, saida = set(), []
+    for item in valor:
+        if not isinstance(item, Mapping) or set(item) != {"parte", "cor"}:
+            raise OverrideInvalido(f"{caminho}: cada item precisa de parte e cor")
+        if item["parte"] not in partes or item["cor"] not in cores:
+            raise OverrideInvalido(f"{caminho}: {dict(item)} fora do vocabulário")
+        if item["parte"] in vistos:
+            raise OverrideInvalido(f"{caminho}: a parte {item['parte']!r} se repete")
+        vistos.add(item["parte"])
+        saida.append({"parte": item["parte"], "cor": item["cor"]})
+    return sorted(saida, key=lambda i: partes.index(i["parte"]))
+
+
+def _validar_plumagem(caminho: str, valor: Any, vocab: Vocabulario) -> dict[str, Any]:
+    """A plumagem da fêmea (B19): `cores`, `cores_por_parte` e `marcas`, ao menos um deles."""
+    if not isinstance(valor, Mapping) or not valor or not set(valor) <= set(CAMPOS_PLUMAGEM):
+        raise OverrideInvalido(f"{caminho}: use cores, cores_por_parte e marcas da fêmea")
+    saida: dict[str, Any] = {}
+    for nome in CAMPOS_PLUMAGEM:
+        if valor.get(nome) is None:
+            continue
+        sub = f"{caminho}.{nome}"
+        if nome == "cores_por_parte":
+            saida[nome] = _validar_pares(sub, valor[nome], vocab)
+        else:
+            saida[nome] = _validar_lista(sub, nome, valor[nome], vocab)
+    if not saida:
+        raise OverrideInvalido(f"{caminho}: use cores, cores_por_parte e marcas da fêmea")
+    return saida
+
+
 def validar_valor(
     caminho: str,
     valor: Any,
@@ -137,29 +187,11 @@ def validar_valor(
     if tipo == "fotos":
         return _validar_fotos(caminho, valor, midia)
     if tipo == "lista":
-        nome = caminho.removeprefix("atributos.")
-        if not isinstance(valor, list) or not valor or not all(isinstance(v, str) for v in valor):
-            raise OverrideInvalido(f"{caminho}: use uma lista de valores do vocabulário")
-        for v in valor:
-            if not vocab.contem(nome, v):
-                raise OverrideInvalido(f"{caminho}: {v!r} não está no vocabulário")
-        ordem = vocab.valores(nome)
-        return sorted(_unicos(valor), key=ordem.index)
+        return _validar_lista(caminho, caminho.removeprefix("atributos."), valor, vocab)
     if tipo == "pares":
-        if not isinstance(valor, list) or not valor:
-            raise OverrideInvalido(f"{caminho}: use uma lista de pares parte e cor")
-        partes, cores = vocab.partes(), vocab.valores("cores")
-        vistos, saida = set(), []
-        for item in valor:
-            if not isinstance(item, Mapping) or set(item) != {"parte", "cor"}:
-                raise OverrideInvalido(f"{caminho}: cada item precisa de parte e cor")
-            if item["parte"] not in partes or item["cor"] not in cores:
-                raise OverrideInvalido(f"{caminho}: {dict(item)} fora do vocabulário")
-            if item["parte"] in vistos:
-                raise OverrideInvalido(f"{caminho}: a parte {item['parte']!r} se repete")
-            vistos.add(item["parte"])
-            saida.append({"parte": item["parte"], "cor": item["cor"]})
-        return sorted(saida, key=lambda i: partes.index(i["parte"]))
+        return _validar_pares(caminho, valor, vocab)
+    if tipo == "plumagem":
+        return _validar_plumagem(caminho, valor, vocab)
     if tipo == "bico":
         return _validar_bico(caminho, valor, bico)
     if tipo == "escolha":

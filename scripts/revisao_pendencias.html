@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AvesRAG · revisão das pendências</title>
+<style>
+:root {
+  --areia: #f6f1e7; --areia-2: #ede5d5; --papel: #fff; --papel-2: #fbf8f2; --linha: #e2dacb;
+  --texto: #1f2a24; --texto-2: #5c6660; --verde: #2f5d3a; --verde-claro: #dce8dc;
+  --azul: #356c99; --azul-claro: #e3edf5; --amarelo: #e8b931; --amarelo-claro: #fbf0cc;
+  --terra: #b5552b; --terra-claro: #fbeae4;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--areia); color: var(--texto);
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header.topo { position: sticky; top: 0; z-index: 5; background: var(--verde); color: #fff;
+  padding: 10px 20px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+header.topo h1 { font-size: 17px; margin: 0; font-weight: 650; }
+header.topo .info { font-size: 13px; opacity: .85; }
+header.topo .acoes { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+button { font: inherit; cursor: pointer; border-radius: 6px; border: 1px solid var(--linha);
+  background: var(--papel); color: var(--texto); padding: 5px 11px; }
+button:hover { border-color: var(--texto-2); }
+button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible,
+a:focus-visible { outline: 2px solid var(--azul); outline-offset: 2px; }
+header.topo button { background: transparent; color: #fff; border-color: rgba(255,255,255,.5); }
+header.topo button:hover { background: rgba(255,255,255,.12); border-color: #fff; }
+nav.abas { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 20px 0; }
+nav.abas button { background: var(--areia-2); border-color: transparent; border-radius: 8px 8px 0 0;
+  padding: 7px 12px; }
+nav.abas button[aria-selected="true"] { background: var(--papel); border-color: var(--linha);
+  border-bottom-color: var(--papel); font-weight: 600; }
+nav.abas .cont { font-size: 12px; color: var(--texto-2); margin-left: 6px; }
+nav.abas .feita .cont { color: var(--verde); font-weight: 600; }
+main { background: var(--papel); margin: 0 20px 40px; border: 1px solid var(--linha);
+  border-radius: 0 8px 8px 8px; padding: 16px 20px; }
+.descricao { margin: 0 0 4px; max-width: 900px; }
+.origem { font-size: 12px; color: var(--texto-2); margin: 0 0 12px; }
+.barra-progresso { height: 6px; background: var(--areia-2); border-radius: 3px; overflow: hidden;
+  margin: 0 0 12px; max-width: 900px; }
+.barra-progresso div { height: 100%; background: var(--verde); }
+.filtros { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 10px 0 14px;
+  border-bottom: 1px solid var(--linha); margin-bottom: 14px; position: sticky; top: 46px;
+  background: var(--papel); z-index: 4; }
+.filtros label { font-size: 13px; color: var(--texto-2); display: flex; gap: 6px; align-items: center; }
+select, input[type=search] { font: inherit; padding: 4px 8px; border: 1px solid var(--linha);
+  border-radius: 6px; background: var(--papel); }
+input[type=search] { width: 220px; }
+.filtros .mostrando { font-size: 13px; color: var(--texto-2); margin-left: auto; }
+section.ave { border: 1px solid var(--linha); border-radius: 10px; margin: 0 0 16px;
+  background: var(--papel-2); }
+.ave-topo { display: flex; gap: 14px; padding: 12px; align-items: flex-start; flex-wrap: wrap; }
+.ave-topo img { width: 120px; height: 120px; object-fit: cover; border-radius: 8px;
+  background: var(--areia-2); flex: none; }
+.ave-topo .sem-foto { width: 120px; height: 120px; border-radius: 8px; background: var(--areia-2); }
+.ave-nome { font-size: 17px; font-weight: 650; margin: 0; }
+.ave-cient { font-style: italic; color: var(--texto-2); }
+.ave-links { display: flex; gap: 12px; font-size: 13px; margin: 4px 0 6px; flex-wrap: wrap; }
+.ave-links a { color: var(--azul); }
+.credito { font-size: 11px; color: var(--texto-2); }
+table.ficha { border-collapse: collapse; font-size: 13px; margin-top: 4px; }
+table.ficha th { text-align: left; font-weight: 500; color: var(--texto-2); padding: 1px 10px 1px 0;
+  vertical-align: top; white-space: nowrap; }
+table.ficha td { padding: 1px 8px 1px 0; }
+.fonte { font-size: 11px; color: var(--texto-2); margin-left: 4px; }
+.ave-acao { margin-left: auto; }
+.ave-acao button { font-size: 13px; }
+.item { border-top: 1px solid var(--linha); padding: 12px; background: var(--papel);
+  border-left: 5px solid transparent; }
+.item:last-child { border-radius: 0 0 10px 10px; }
+.item.d-pos { border-left-color: var(--verde); }
+.item.d-neg { border-left-color: var(--terra); }
+.item.d-duv { border-left-color: var(--amarelo); }
+dl.campos { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 6px 18px; margin: 0 0 8px; }
+dl.campos div { min-width: 0; }
+dl.campos dt { font-size: 12px; color: var(--texto-2); }
+dl.campos dd { margin: 0; overflow-wrap: anywhere; }
+dl.campos dd.vazio { color: var(--texto-2); }
+.longo { margin: 0 0 8px; }
+.longo h4, .lado h4 { font-size: 12px; font-weight: 500; color: var(--texto-2); margin: 0 0 2px; }
+.longo p { margin: 0; white-space: pre-wrap; max-width: 1000px; }
+.lados { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 8px; }
+@media (max-width: 800px) { .lados { grid-template-columns: 1fr; } }
+.lado { background: var(--papel-2); border: 1px solid var(--linha); border-radius: 6px; padding: 8px 10px; }
+.lado p { margin: 0; white-space: pre-wrap; }
+.lado ul { margin: 0; padding-left: 18px; }
+.mini { display: inline-flex; gap: 8px; align-items: center; }
+.mini img { width: 44px; height: 44px; object-fit: cover; border-radius: 5px; }
+.decisao { display: flex; gap: 8px; align-items: flex-start; flex-wrap: wrap; }
+.decisao .opcoes { display: flex; gap: 6px; flex-wrap: wrap; }
+.decisao button[aria-pressed="true"].pos { background: var(--verde-claro); border-color: var(--verde); font-weight: 600; }
+.decisao button[aria-pressed="true"].neg { background: var(--terra-claro); border-color: var(--terra); font-weight: 600; }
+.decisao button[aria-pressed="true"].duv { background: var(--amarelo-claro); border-color: var(--amarelo); font-weight: 600; }
+.decisao textarea { flex: 1; min-width: 240px; min-height: 34px; font: inherit; font-size: 14px;
+  padding: 5px 8px; border: 1px solid var(--linha); border-radius: 6px; resize: vertical; }
+.vazio-lista { color: var(--texto-2); padding: 30px 0; text-align: center; }
+.aviso { font-size: 13px; color: var(--texto-2); }
+</style>
+</head>
+<body>
+<header class="topo">
+  <h1>AvesRAG · revisão das pendências</h1>
+  <span class="info" id="info"></span>
+  <div class="acoes">
+    <span class="info" id="salvo"></span>
+    <button type="button" id="exportar">Exportar decisões</button>
+    <button type="button" id="importar">Importar</button>
+    <input type="file" id="arquivo" accept="application/json,.json" hidden>
+  </div>
+</header>
+<nav class="abas" role="tablist" id="abas"></nav>
+<main id="painel" role="tabpanel"></main>
+<noscript><main><p>Esta página precisa de JavaScript. Ative-o para este arquivo ou abra em outro navegador.</p></main></noscript>
+<script>
+// Qualquer erro aparece na própria página, em vez de deixá-la vazia.
+window.addEventListener("error", (e) => {
+  const p = document.getElementById("painel");
+  if (!p || String(e.message).includes("modelo sem dados")) return;
+  const caixa = document.createElement("pre");
+  caixa.style.cssText = "white-space:pre-wrap;color:#7a3417;background:#fbeae4;padding:10px;border-radius:6px";
+  caixa.textContent = `A página encontrou um erro: ${e.message}\n${e.filename || ""}:${e.lineno || ""}`;
+  p.prepend(caixa);
+});
+</script>
+<script>
+"use strict";
+const DADOS = /*DADOS*/null;
+if (!DADOS) {
+  document.getElementById("painel").textContent =
+    "Este é o modelo da página, sem os dados. Abra o arquivo gerado: " +
+    "avesrag-assistant/reports/revisao/pendencias.html (rode antes scripts/revisao_pendencias.py).";
+  throw new Error("modelo sem dados");
+}
+const LS = "avesrag-revisao-v1";
+const POS = new Set(["sim", "ficha_ok", "manter", "ok", "fiel", "boa"]);
+const NEG = new Set(["nao", "corrigir", "tirar", "problema", "infiel", "ruim"]);
+const tom = (d) => (POS.has(d) ? "pos" : NEG.has(d) ? "neg" : d ? "duv" : "");
+
+let estado = {};
+try { estado = JSON.parse(localStorage.getItem(LS) || "{}") || {}; } catch (e) { estado = {}; }
+for (const l of DADOS.listas) {
+  estado[l.id] = estado[l.id] || {};
+  for (const it of l.itens) {
+    if (it.inicial && !(it.k in estado[l.id])) estado[l.id][it.k] = { ...it.inicial, em: "arquivo" };
+  }
+}
+const filtros = {};
+let aba = location.hash.slice(1) || DADOS.listas[0].id;
+if (!DADOS.listas.some((l) => l.id === aba)) aba = DADOS.listas[0].id;
+
+function salvar() {
+  localStorage.setItem(LS, JSON.stringify(estado));
+  document.getElementById("salvo").textContent = "salvo no navegador " + new Date().toLocaleTimeString("pt-BR");
+}
+const decidido = (l, k) => !!(estado[l.id][k] && estado[l.id][k].d);
+const contar = (l) => l.itens.filter((it) => decidido(l, it.k)).length;
+
+function el(tag, attrs, ...filhos) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k === "class") n.className = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v === true ? "" : v);
+  }
+  for (const f of filhos.flat()) if (f !== null && f !== undefined && f !== "") n.append(f instanceof Node ? f : String(f));
+  return n;
+}
+const link = (href, texto) => (href ? el("a", { href, target: "_blank", rel: "noopener noreferrer" }, texto) : null);
+
+function desenharAbas() {
+  const nav = document.getElementById("abas");
+  nav.replaceChildren(...DADOS.listas.map((l) => {
+    const n = contar(l), t = l.itens.length;
+    return el("button", {
+      type: "button", role: "tab", "aria-selected": l.id === aba ? "true" : "false",
+      class: n === t ? "feita" : null,
+      onclick: () => { aba = l.id; location.hash = l.id; desenhar(); window.scrollTo(0, 0); },
+    }, l.titulo, el("span", { class: "cont" }, `${n}/${t}`));
+  }));
+  const total = DADOS.listas.reduce((s, l) => s + l.itens.length, 0);
+  const feitos = DADOS.listas.reduce((s, l) => s + contar(l), 0);
+  document.getElementById("info").textContent =
+    `${feitos} de ${total} decididos · listas de ${DADOS.gerado_em}`;
+}
+
+function miniAve(sid) {
+  const a = DADOS.aves[sid];
+  if (!a) return sid;
+  return el("span", { class: "mini" },
+    a.foto ? el("img", { src: a.foto, alt: "", loading: "lazy" }) : null,
+    el("span", {}, link(a.wikiaves, a.nome) || a.nome, " ", el("span", { class: "ave-cient" }, a.cientifico)));
+}
+
+function topoAve(l, sid, itens) {
+  const a = DADOS.aves[sid] || { nome: sid, cientifico: "", ficha: [] };
+  const ficha = l.ficha && a.ficha && a.ficha.length
+    ? el("table", { class: "ficha" }, el("caption", { class: "aviso", style: "text-align:left" }, "Ficha de agora"),
+        a.ficha.map(([c, v, f]) => el("tr", {}, el("th", {}, c.replace(/_/g, " ")), el("td", {}, v, f ? el("span", { class: "fonte" }, f) : null))))
+    : null;
+  const [cod, rot] = l.opcoes[0];
+  return el("div", { class: "ave-topo" },
+    a.foto ? link(a.foto_link || a.foto, el("img", { src: a.foto, alt: `Foto de ${a.nome}`, loading: "lazy" })) : el("div", { class: "sem-foto" }),
+    el("div", {},
+      el("p", { class: "ave-nome" }, a.nome),
+      el("div", {}, el("span", { class: "ave-cient" }, a.cientifico), a.familia ? ` · ${a.familia}` : ""),
+      el("div", { class: "ave-links" }, link(a.wikiaves, "WikiAves"), link(a.wikiaves_fotos, "Fotos no WikiAves"), link(a.foto_link, "Foto da ficha")),
+      a.foto_credito ? el("div", { class: "credito" }, a.foto_credito) : null,
+      ficha),
+    itens.length > 1 ? el("div", { class: "ave-acao" }, el("button", {
+      type: "button", onclick: () => {
+        for (const it of itens) if (!decidido(l, it.k)) decidir(l, it.k, cod, false);
+        salvar(); desenhar(true);
+      },
+    }, `Pendentes desta ave: ${rot}`)) : null);
+}
+
+function valor(l, it, col) {
+  const v = it.linha[col] || "";
+  if (l.extras.includes(col) && v) return miniAve(v);
+  if (l.quebrar.includes(col) && v.includes(" | ")) return el("ul", {}, v.split(" | ").map((x) => el("li", {}, x)));
+  return v;
+}
+
+function decidir(l, k, d, alternar) {
+  const atual = estado[l.id][k] || { d: "", t: "" };
+  const novo = { d: alternar && atual.d === d ? "" : d, t: atual.t || "", em: new Date().toISOString() };
+  if (!novo.d && !novo.t) delete estado[l.id][k]; else estado[l.id][k] = novo;
+}
+
+// Depois de um clique: o item muda no lugar (só sai da lista quando o filtro mudar).
+function atualizarItem(no, l, it) {
+  const d = (estado[l.id][it.k] || {}).d || "";
+  no.className = `item ${d ? "d-" + tom(d) : ""}`;
+  for (const b of no.querySelectorAll(".opcoes button")) b.setAttribute("aria-pressed", b.dataset.cod === d ? "true" : "false");
+  desenharAbas();
+  const n = contar(l);
+  document.getElementById("progresso-texto").textContent = `${n} de ${l.itens.length} decididos`;
+  document.getElementById("progresso-barra").style.width = `${(100 * n) / Math.max(1, l.itens.length)}%`;
+}
+
+function item(l, it) {
+  const dec = estado[l.id][it.k] || { d: "", t: "" };
+  const campos = l.campos.map(([c, rot, corig]) => {
+    const v = valor(l, it, c);
+    return el("div", {}, el("dt", {}, rot),
+      el("dd", { class: v ? null : "vazio" }, v || "—", corig && it.linha[corig] ? el("span", { class: "fonte" }, it.linha[corig]) : null));
+  });
+  const longos = l.longos.filter(([c]) => it.linha[c]).map(([c, rot]) =>
+    el("div", { class: "longo" }, el("h4", {}, rot), el("p", {}, it.linha[c])));
+  const lados = l.lado_a_lado ? el("div", { class: "lados" }, l.lado_a_lado.map((c) =>
+    el("div", { class: "lado" }, el("h4", {}, c === "original" ? "Original (WikiAves)" : c),
+      l.quebrar.includes(c) ? el("ul", {}, (it.linha[c] || "").split(" | ").filter(Boolean).map((x) => el("li", {}, x)))
+        : el("p", {}, it.linha[c] || "—")))) : null;
+  let espera;
+  const caixa = el("textarea", {
+    placeholder: "Observação (o que corrigir, por quê)", "aria-label": "Observação",
+    oninput: (e) => {
+      clearTimeout(espera);
+      espera = setTimeout(() => {
+        const a = estado[l.id][it.k] || { d: "" };
+        const t = e.target.value;
+        if (!a.d && !t.trim()) delete estado[l.id][it.k];
+        else estado[l.id][it.k] = { d: a.d || "", t, em: new Date().toISOString() };
+        salvar(); desenharAbas();
+      }, 400);
+    },
+  });
+  caixa.value = dec.t || "";
+  const no = el("div", { class: `item ${dec.d ? "d-" + tom(dec.d) : ""}`, "data-k": it.k },
+    campos.length ? el("dl", { class: "campos" }, campos) : null, longos, lados,
+    el("div", { class: "decisao" },
+      el("div", { class: "opcoes", role: "group", "aria-label": "Decisão" }, l.opcoes.map(([cod, rot]) =>
+        el("button", { type: "button", class: tom(cod), "data-cod": cod, "aria-pressed": dec.d === cod ? "true" : "false",
+          onclick: () => { decidir(l, it.k, cod, true); salvar(); atualizarItem(no, l, it); } }, rot))),
+      caixa));
+  return no;
+}
+
+function desenhar(manterRolagem) {
+  const y = window.scrollY;
+  desenharAbas();
+  const l = DADOS.listas.find((x) => x.id === aba);
+  const f = (filtros[l.id] = filtros[l.id] || { status: "pendentes", valor: l.filtro_padrao || "", busca: "" });
+  const painel = document.getElementById("painel");
+  const valores = l.filtro ? [...new Set(l.itens.map((it) => it.linha[l.filtro]))].sort() : [];
+  const termo = f.busca.trim().toLowerCase();
+  const visiveis = l.itens.filter((it) => {
+    const d = decidido(l, it.k);
+    if (f.status === "pendentes" && d) return false;
+    if (f.status === "decididos" && !d) return false;
+    if (l.filtro && f.valor && it.linha[l.filtro] !== f.valor) return false;
+    if (termo) {
+      const a = DADOS.aves[it.linha[l.especie]] || {};
+      const texto = [a.nome, a.cientifico, ...Object.values(it.linha)].join(" ").toLowerCase();
+      if (!texto.includes(termo)) return false;
+    }
+    return true;
+  });
+  const grupos = new Map();
+  for (const it of visiveis) {
+    const sid = it.linha[l.especie];
+    if (!grupos.has(sid)) grupos.set(sid, []);
+    grupos.get(sid).push(it);
+  }
+  const n = contar(l);
+  painel.replaceChildren(
+    el("p", { class: "descricao" }, l.descricao),
+    el("p", { class: "origem" }, `${l.origem} · arquivo: ${l.arquivo} · `, el("span", { id: "progresso-texto" }, `${n} de ${l.itens.length} decididos`)),
+    el("div", { class: "barra-progresso" }, el("div", { id: "progresso-barra", style: `width:${(100 * n) / Math.max(1, l.itens.length)}%` })),
+    el("div", { class: "filtros" },
+      el("label", {}, "Mostrar", el("select", { onchange: (e) => { f.status = e.target.value; desenhar(); } },
+        [["pendentes", "Pendentes"], ["decididos", "Decididos"], ["todos", "Todos"]].map(([v, t]) =>
+          el("option", { value: v, selected: f.status === v }, t)))),
+      l.filtro ? el("label", {}, l.filtro.replace(/_/g, " "), el("select", { onchange: (e) => { f.valor = e.target.value; desenhar(); } },
+        el("option", { value: "" }, "Todos"),
+        valores.map((v) => el("option", { value: v, selected: f.valor === v },
+          `${v || "(vazio)"} (${l.itens.filter((it) => it.linha[l.filtro] === v).length})`)))) : null,
+      el("label", {}, "Buscar", el("input", { type: "search", value: f.busca, placeholder: "ave ou texto",
+        onchange: (e) => { f.busca = e.target.value; desenhar(); } })),
+      el("span", { class: "mostrando" }, `${visiveis.length} itens em ${grupos.size} aves`)),
+    ...(grupos.size ? [...grupos].map(([sid, itens]) =>
+      el("section", { class: "ave", "aria-label": (DADOS.aves[sid] || {}).nome || sid },
+        topoAve(l, sid, itens), itens.map((it) => item(l, it))))
+      : [el("p", { class: "vazio-lista" }, f.status === "pendentes" ? "Nada pendente com estes filtros." : "Nenhum item com estes filtros.")]));
+  if (manterRolagem) window.scrollTo(0, y);
+}
+
+document.getElementById("exportar").addEventListener("click", () => {
+  const decisoes = {};
+  for (const l of DADOS.listas) {
+    decisoes[l.id] = {};
+    for (const [k, v] of Object.entries(estado[l.id])) if (v.d || (v.t || "").trim()) decisoes[l.id][k] = { d: v.d || "", t: v.t || "" };
+  }
+  const blob = new Blob([JSON.stringify({ versao: 1, exportado_em: new Date().toISOString(), decisoes }, null, 1)], { type: "application/json" });
+  const a = el("a", { href: URL.createObjectURL(blob), download: `decisoes_revisao_${new Date().toISOString().slice(0, 10)}.json` });
+  document.body.append(a); a.click(); a.remove();
+});
+document.getElementById("importar").addEventListener("click", () => document.getElementById("arquivo").click());
+document.getElementById("arquivo").addEventListener("change", async (e) => {
+  const arq = e.target.files[0];
+  if (!arq) return;
+  try {
+    const dados = JSON.parse(await arq.text());
+    for (const [lid, decs] of Object.entries(dados.decisoes || {})) {
+      if (!estado[lid]) continue;
+      for (const [k, v] of Object.entries(decs)) estado[lid][k] = { d: v.d || "", t: v.t || "", em: "importado" };
+    }
+    salvar(); desenhar();
+  } catch (err) {
+    document.getElementById("salvo").textContent = "não consegui ler o arquivo: " + err.message;
+  }
+  e.target.value = "";
+});
+desenhar();
+</script>
+</body>
+</html>
