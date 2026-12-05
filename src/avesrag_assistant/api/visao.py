@@ -14,6 +14,7 @@ from typing import Any
 from avesrag_assistant.api.exibicao import exibir
 from avesrag_assistant.api.guardrails import conferir_visao
 from avesrag_assistant.api.lugar import para_tela
+from avesrag_assistant.api.motivos import Rotular, motivos, rotulo_simples
 from avesrag_assistant.comum.vocabulario import RegrasBico, Vocabulario
 from avesrag_assistant.conversa.estado import EstadoConversa
 from avesrag_assistant.conversa.orquestrador import PEDIR_ESCOLHA, ROTULOS
@@ -62,8 +63,10 @@ def montar_visao(
     mensagens_por_sessao: int,
     vocabulario: Vocabulario,
     regras_bico: RegrasBico,
+    rotular: Rotular = rotulo_simples,
 ) -> dict[str, Any]:
-    """`fotos`: species_id → {url, credito, link} (o `midia.foto` da ficha)."""
+    """`fotos`: species_id → {url, credito, link} (o `midia.foto` da ficha).
+    `rotular`: (atributo, valor) → o motivo em palavras (api/motivos.py)."""
     pergunta = None
     if e.etapa == "coleta" and e.pergunta_texto:
         pergunta = {
@@ -87,8 +90,13 @@ def montar_visao(
                         if foto
                         else None
                     ),
-                    "combina": _rotulos(c.bateram),
-                    "nao_combina": _rotulos(c.conflitaram),
+                    # os valores ("barriga amarela"); as sessões de antes só têm os atributos
+                    "combina": motivos(c.itens_bate, rotular)
+                    if c.itens_bate
+                    else _rotulos(c.bateram),
+                    "nao_combina": motivos(c.itens_conflita, rotular)
+                    if c.itens_conflita
+                    else _rotulos(c.conflitaram),
                 }
             )
     confirmada = None

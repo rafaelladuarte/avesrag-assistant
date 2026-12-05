@@ -257,6 +257,9 @@ def test_conversa_ate_confirmar(montar):
         "link": FOTO["link"],
     }
     assert v["candidatas"][1]["foto"] is None
+    # o cartão diz o que bateu, não o nome do atributo; sem o retrato, sem a concordância
+    assert "barriga: amarelo" in primeira["combina"]
+    assert "cores de cada parte" not in primeira["combina"]
 
     v = _msg(m, sessao, "1").json()
     assert v["etapa"] == "fim" and v["confirmada"]["species_id"] == "sp_a"

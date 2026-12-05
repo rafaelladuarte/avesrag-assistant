@@ -681,3 +681,15 @@ def test_retrato_guarda_o_lugar(montar):
     assert m.retratos.carregar(sessao).lugar.uf == "PB"
     assert m.cliente.delete(f"/api/retratos/{sessao}/lugar").json() == {"lugar": None}
     assert m.retratos.carregar(sessao).lugar is None
+
+
+def test_cartoes_da_conversa_usam_os_rotulos_do_retrato(montar):
+    # com o retrato no app, o "Combina" da conversa concorda com a parte ("barriga amarela")
+    m = montar()
+    _entrar(m)
+    sessao = m.cliente.post("/api/sessoes").json()["id"]
+    url = f"/api/sessoes/{sessao}/mensagens"
+    m.cliente.post(url, json={"texto": "uma ave pequena"})
+    v = m.cliente.post(url, json={"texto": "amarela"}).json()
+    assert v["etapa"] == "confirmacao"
+    assert "barriga amarela" in v["candidatas"][0]["combina"]

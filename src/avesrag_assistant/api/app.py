@@ -50,10 +50,12 @@ from avesrag_assistant.api.metricas import (
     servicos_medidos,
     tokens_agora,
 )
+from avesrag_assistant.api.motivos import rotulador
 from avesrag_assistant.api.pausa import Pausa
 from avesrag_assistant.api.sessoes import RepositorioSessoes
 from avesrag_assistant.api.uso_diario import UsoDiario
 from avesrag_assistant.api.visao import montar_visao
+from avesrag_assistant.busca.modelos import DetalheAtributo
 from avesrag_assistant.conversa import estado as estados
 from avesrag_assistant.conversa.orquestrador import Orquestrador, Servicos
 from avesrag_assistant.uso import CONTADOR, Contador
@@ -172,6 +174,12 @@ def criar_app(
     lim = config.limites
     padroes_injecao = compilar_padroes(config.guardrails.padroes_injecao)
     maximo_perguntas = servicos.conversa.perguntas.maximo
+    # os motivos dos cartões das candidatas com os rótulos do retrato, quando ele existe
+    rotular = rotulador(
+        (lambda a, v: retrato.rotulo(DetalheAtributo(atributo=a, resultado="bate", pontos=0), v))
+        if retrato is not None
+        else None
+    )
     executor = ThreadPoolExecutor(max_workers=8, thread_name_prefix="mensagem")
     travas: dict[str, threading.Lock] = {}
     travas_trava = threading.Lock()
@@ -251,6 +259,7 @@ def criar_app(
             lim.mensagens_por_sessao,
             servicos.vocabulario,
             servicos.regras_bico,
+            rotular,
         )
 
     def _teto_diario() -> None:

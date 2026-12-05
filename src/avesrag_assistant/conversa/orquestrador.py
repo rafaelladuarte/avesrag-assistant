@@ -327,6 +327,13 @@ class Orquestrador:
                 nota_final=c.nota_final,
                 bateram=[d.atributo for d in c.detalhes if d.resultado == "bate"],
                 conflitaram=[d.atributo for d in c.detalhes if d.resultado == "conflita"],
+                itens_bate=[f"{d.atributo}|{v}" for d in c.detalhes for v in d.bateram],
+                itens_conflita=[
+                    f"{d.atributo}|{v}"
+                    for d in c.detalhes
+                    if d.resultado == "conflita"
+                    for v in d.conflitaram
+                ],
             )
             for c in primeiras
         ]

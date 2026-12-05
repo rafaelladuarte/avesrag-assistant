@@ -43,6 +43,10 @@ class CandidataApresentada(_Base):
     nota_final: float
     bateram: list[str] = Field(default_factory=list)  # atributos que bateram
     conflitaram: list[str] = Field(default_factory=list)
+    # cada valor que bateu ou conflitou, como `atributo|valor` ("cores_por_parte|barriga:amarelo"),
+    # para o cartão dizer o motivo ("barriga amarela") e não só o atributo (api/motivos.py)
+    itens_bate: list[str] = Field(default_factory=list)
+    itens_conflita: list[str] = Field(default_factory=list)
 
 
 class EstadoConversa(_Base):
