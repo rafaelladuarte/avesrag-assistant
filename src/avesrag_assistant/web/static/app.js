@@ -1456,7 +1456,7 @@
     var fotos = galeria(d);
     var anterior = estado.vindoDe[estado.vindoDe.length - 1];
     var voltarTexto = anterior ? "Voltar para " + anterior.nome
-      : deFila ? "Voltar para a fila de revisão" : deRetrato ? "Voltar para o retrato" : deExplorar ? "Voltar para Explorar aves" : v && v.etapa === "fim" ? "Voltar" : "Voltar para as candidatas";
+      : deFila ? "Voltar para a fila de revisão" : deRetrato ? "Voltar para o retrato" : deExplorar ? "Voltar para Explorar aves" : v && v.etapa === "confirmacao" ? "Voltar para as candidatas" : v && v.etapa === "fim" ? "Voltar" : "Voltar para o início"; // 05/12: aberta pelo link, sem candidatas, dizia "candidatas"
     var voltar = function () {
       if (anterior) location.hash = "especie/" + encodeURIComponent(anterior.species_id);
       else location.hash = deFila ? "revisao" : deRetrato ? "retrato" : deExplorar ? "explorar" : "";
@@ -1511,7 +1511,7 @@
             ? el("button", { class: "link-botao ver-mais", type: "button", id: "ver-mais-reconhecer",
                 "aria-expanded": String(!resumido), "aria-controls": "lista-reconhecer",
                 onclick: function () { estado.reconhecerAberto = resumido; desenhar(); } },
-                resumido ? "Ver mais " + (todos.length - LIMITE_RECONHECER) : "Ver menos")
+                resumido ? "Ver mais " + (todos.length - LIMITE_RECONHECER) + (todos.length - LIMITE_RECONHECER === 1 ? " item" : " itens") : "Ver menos")
             : null)
       : null;
     var cabecaDeNomes = el("span", { class: "cient" },

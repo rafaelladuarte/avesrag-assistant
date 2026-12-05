@@ -695,3 +695,32 @@ def test_cartoes_da_conversa_usam_os_rotulos_do_retrato(montar):
     v = m.cliente.post(url, json={"texto": "amarela"}).json()
     assert v["etapa"] == "confirmacao"
     assert "barriga amarela" in v["candidatas"][0]["combina"]
+
+
+def test_ficha_usa_o_nome_da_parte_e_a_cor_concordando(montar):
+    # 05/12: a ficha dizia "Cabeça: preto" e "Dorso"; agora segue o retrato ("preta", "Costas")
+    from avesrag_assistant.api import especies
+
+    m = montar()
+    _entrar(m)
+    itens = m.cliente.get("/api/especies/sp_btv").json()["como_reconhecer"]
+    assert {"rotulo": "Cabeça", "valor": "preta"} in itens
+    assert {"rotulo": "Peito", "valor": "amarelo"} in itens
+    assert especies.parte_e_cor_simples("dorso", "marrom") == ("Dorso", "marrom")
+
+
+def test_ficha_costas_no_lugar_de_dorso(cfg):
+    from avesrag_assistant.api.especies import _como_reconhecer
+
+    def parte_e_cor(p, c):
+        return cfg.rotulos.partes[p], cfg.concordancia.cor(p, c)
+
+    itens = _como_reconhecer(
+        {"cores_por_parte": [{"parte": "dorso", "cor": "marrom"}],
+         "femea": {"cores_por_parte": [{"parte": "asas", "cor": "preto"}]}},
+        parte_e_cor,
+    )  # fmt: skip
+    assert itens == [
+        {"rotulo": "Costas", "valor": "marrons"},
+        {"rotulo": "Fêmea", "valor": "Asas pretas"},
+    ]

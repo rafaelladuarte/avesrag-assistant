@@ -180,6 +180,17 @@ def criar_app(
         if retrato is not None
         else None
     )
+    # "Como reconhecer" da ficha: o nome da parte e a cor como no retrato ("Costas: marrons")
+    parte_e_cor = (
+        (
+            lambda p, c: (
+                retrato.config.rotulos.partes.get(p) or especies.parte_e_cor_simples(p, c)[0],
+                retrato.config.concordancia.cor(p, c),
+            )
+        )
+        if retrato is not None
+        else especies.parte_e_cor_simples
+    )
     executor = ThreadPoolExecutor(max_workers=8, thread_name_prefix="mensagem")
     travas: dict[str, threading.Lock] = {}
     travas_trava = threading.Lock()
@@ -499,6 +510,7 @@ def criar_app(
             config.exibir_textos_gerados,
             (confusoes or {}).get(species_id, ()) if config.exibir_confusoes else (),
             legenda_ocorrencia,
+            parte_e_cor,
         )
         if ficha is None:
             raise ErroApi(404, textos.especie_nao_encontrada)

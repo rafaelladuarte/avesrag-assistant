@@ -7,7 +7,7 @@ WikiAves nunca aparece (B8). O WikiAves entra só como link.
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
 from pymongo.database import Database
@@ -25,6 +25,15 @@ TEXTOS = (
     ("voz", "Voz e hábitos", "voz", "voz_habitos"),
 )
 RODAPE_ILUSTRACAO = "Ilustração gerada por IA · Bird Album · CC BY 4.0"
+
+
+# (parte, cor) -> (nome da parte, cor concordando): "dorso", "preto" -> "Costas", "pretas".
+# A página usa a do retrato (os mesmos rótulos e a concordância do `config/retrato.yaml`).
+ParteECor = Callable[[str, str], tuple[str, str]]
+
+
+def parte_e_cor_simples(parte: str, cor: str) -> tuple[str, str]:
+    return _texto(parte).capitalize(), _texto(cor)
 
 
 def _lista(valores: Sequence[Any] | None) -> str:
@@ -54,12 +63,15 @@ def fotos(db: Database, species_ids: Sequence[str]) -> dict[str, dict[str, str]]
     return saida
 
 
-def _femea(femea: dict[str, Any]) -> str:
+def _femea(femea: dict[str, Any], parte_e_cor: ParteECor = parte_e_cor_simples) -> str:
     """A plumagem da fêmea numa linha: as cores, as cores por parte e as marcas (B19)."""
     partes = []
     if femea.get("cores"):
         partes.append(_lista(femea["cores"]))
-    pares = [f"{_texto(p['parte'])} {_texto(p['cor'])}" for p in femea.get("cores_por_parte") or []]
+    pares = [
+        " ".join(parte_e_cor(p["parte"], p["cor"])).lower()
+        for p in femea.get("cores_por_parte") or []
+    ]
     if pares:
         partes.append(", ".join(pares))
     if femea.get("marcas"):
@@ -67,7 +79,9 @@ def _femea(femea: dict[str, Any]) -> str:
     return "; ".join(partes).capitalize()
 
 
-def _como_reconhecer(atributos: dict[str, Any]) -> list[dict[str, str]]:
+def _como_reconhecer(
+    atributos: dict[str, Any], parte_e_cor: ParteECor = parte_e_cor_simples
+) -> list[dict[str, str]]:
     """Os campos de cor são a plumagem de referência; com `femea`, ela é a do macho (B19)."""
     itens = []
     femea = atributos.get("femea")
@@ -75,13 +89,14 @@ def _como_reconhecer(atributos: dict[str, Any]) -> list[dict[str, str]]:
         rotulo = "Cores do macho" if femea else "Cores"
         itens.append({"rotulo": rotulo, "valor": _lista(atributos["cores"])})
     for p in atributos.get("cores_por_parte") or []:
-        itens.append({"rotulo": _texto(p["parte"]).capitalize(), "valor": _texto(p["cor"])})
+        rotulo, cor = parte_e_cor(p["parte"], p["cor"])
+        itens.append({"rotulo": rotulo, "valor": cor})
     if atributos.get("marcas"):
         itens.append({"rotulo": "Marcas", "valor": _lista(atributos["marcas"])})
     if atributos.get("cauda"):
         # o formato; a cor da cauda, quando há, já vem de cores_por_parte com o rótulo "Cauda"
         itens.append({"rotulo": "Formato da cauda", "valor": _lista(atributos["cauda"])})
-    if femea and (texto := _femea(femea)):
+    if femea and (texto := _femea(femea, parte_e_cor)):
         itens.append({"rotulo": "Fêmea", "valor": texto})
     return itens
 
@@ -150,6 +165,7 @@ def ficha_publica(
     exibir_gerados: bool = True,
     confusoes: Sequence[Mapping[str, str]] = (),
     legenda_ocorrencia: Sequence[Mapping[str, str]] = (),
+    parte_e_cor: ParteECor = parte_e_cor_simples,
 ) -> dict[str, Any] | None:
     """`confusoes`: as vizinhas do "Pode ser confundido com" (A5.1), já prontas.
     `legenda_ocorrencia`: as faixas do mapa (`api/ocorrencia.py`); sem ela, o mapa some."""
@@ -195,7 +211,7 @@ def ficha_publica(
             else None
         ),
         "textos": _textos(doc, textos_gerados(db, species_id) if exibir_gerados else {}),
-        "como_reconhecer": _como_reconhecer(doc.get("atributos") or {}),
+        "como_reconhecer": _como_reconhecer(doc.get("atributos") or {}, parte_e_cor),
         "ficha": _ficha(doc),
         "confusoes": [
             {"species_id": c["species_id"], "nome": c["nome"], "diferenca": c["diferenca"]}
